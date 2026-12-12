@@ -28,18 +28,17 @@ export interface ArchitectureService {
   lane: 'read' | 'ingest';
 }
 
-export const STATUS_STYLES: Record<
-  ZoneStatus,
-  {
-    fill: string;
-    fillActive: string;
-    stroke: string;
-    badgeBg: string;
-    badgeText: string;
-    badgeBorder: string;
-    dot: string;
-  }
-> = {
+export interface StatusStyle {
+  fill: string;
+  fillActive: string;
+  stroke: string;
+  badgeBg: string;
+  badgeText: string;
+  badgeBorder: string;
+  dot: string;
+}
+
+export const STATUS_STYLES: Record<ZoneStatus, StatusStyle> = {
   safe: {
     fill: '#ECFDF5',
     fillActive: '#D1FAE5',
@@ -66,6 +65,36 @@ export const STATUS_STYLES: Record<
     badgeText: 'text-[#BE123C]',
     badgeBorder: 'border-[#FECDD3]',
     dot: 'bg-[#BE123C]',
+  },
+};
+
+export const STATUS_STYLES_DARK: Record<ZoneStatus, StatusStyle> = {
+  safe: {
+    fill: '#064E3B',
+    fillActive: '#065F46',
+    stroke: '#34D399',
+    badgeBg: 'bg-[#064E3B]',
+    badgeText: 'text-[#34D399]',
+    badgeBorder: 'border-[#065F46]',
+    dot: 'bg-[#34D399]',
+  },
+  caution: {
+    fill: '#451A03',
+    fillActive: '#78350F',
+    stroke: '#FBBF24',
+    badgeBg: 'bg-[#451A03]',
+    badgeText: 'text-[#FBBF24]',
+    badgeBorder: 'border-[#78350F]',
+    dot: 'bg-[#FBBF24]',
+  },
+  avoid: {
+    fill: '#4C0519',
+    fillActive: '#881337',
+    stroke: '#FB7185',
+    badgeBg: 'bg-[#4C0519]',
+    badgeText: 'text-[#FB7185]',
+    badgeBorder: 'border-[#881337]',
+    dot: 'bg-[#FB7185]',
   },
 };
 

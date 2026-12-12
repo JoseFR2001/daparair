@@ -1,12 +1,32 @@
-export function GeometryComparison() {
+interface GeometryComparisonProps {
+  isDark?: boolean;
+}
+
+export function GeometryComparison({ isDark = false }: GeometryComparisonProps) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <figure className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+      <figure
+        className={`rounded-xl border p-4 transition-colors duration-200 ${
+          isDark
+            ? 'border-[#1F2937] bg-[#111827]'
+            : 'border-[#E2E8F0] bg-[#F8FAFC]'
+        }`}
+      >
         <div className="flex items-center justify-between">
-          <figcaption className="text-sm font-bold text-[#0F172A]">
+          <figcaption
+            className={`text-sm font-bold ${
+              isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
+            }`}
+          >
             Grilla cuadrada tradicional
           </figcaption>
-          <span className="rounded-full bg-[#FFF1F2] px-2.5 py-0.5 text-xs font-semibold text-[#BE123C]">
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+              isDark
+                ? 'bg-[#4C0519] text-[#FB7185]'
+                : 'bg-[#FFF1F2] text-[#BE123C]'
+            }`}
+          >
             Distancias desiguales
           </span>
         </div>
@@ -25,6 +45,30 @@ export function GeometryComparison() {
               const isDiagonal =
                 (row === 0 || row === 2) && (col === 0 || col === 2);
 
+              const fill = isDark
+                ? isCenter
+                  ? '#1E3A8A'
+                  : isDiagonal
+                    ? '#4C0519'
+                    : '#1E293B'
+                : isCenter
+                  ? '#DBEAFE'
+                  : isDiagonal
+                    ? '#FFF1F2'
+                    : '#FFFFFF';
+
+              const stroke = isDark
+                ? isCenter
+                  ? '#3B82F6'
+                  : isDiagonal
+                    ? '#FB7185'
+                    : '#334155'
+                : isCenter
+                  ? '#1D4ED8'
+                  : isDiagonal
+                    ? '#FDA4AF'
+                    : '#CBD5E1';
+
               return (
                 <rect
                   key={`${row}-${col}`}
@@ -33,8 +77,8 @@ export function GeometryComparison() {
                   width={40}
                   height={40}
                   rx={4}
-                  fill={isCenter ? '#DBEAFE' : isDiagonal ? '#FFF1F2' : '#FFFFFF'}
-                  stroke={isCenter ? '#1D4ED8' : isDiagonal ? '#FDA4AF' : '#CBD5E1'}
+                  fill={fill}
+                  stroke={stroke}
                   strokeWidth={isCenter ? 2 : 1.25}
                 />
               );
@@ -46,7 +90,7 @@ export function GeometryComparison() {
             y1="76"
             x2="136"
             y2="76"
-            stroke="#0F172A"
+            stroke={isDark ? '#94A3B8' : '#0F172A'}
             strokeWidth="1.75"
             strokeDasharray="3 2"
           />
@@ -55,12 +99,12 @@ export function GeometryComparison() {
             y1="76"
             x2="136"
             y2="32"
-            stroke="#BE123C"
+            stroke={isDark ? '#FB7185' : '#BE123C'}
             strokeWidth="2"
           />
-          <circle cx="92" cy="76" r="3.5" fill="#1D4ED8" />
-          <circle cx="136" cy="76" r="2.75" fill="#334155" />
-          <circle cx="136" cy="32" r="2.75" fill="#BE123C" />
+          <circle cx="92" cy="76" r="3.5" fill={isDark ? '#3B82F6' : '#1D4ED8'} />
+          <circle cx="136" cy="76" r="2.75" fill={isDark ? '#CBD5E1' : '#334155'} />
+          <circle cx="136" cy="32" r="2.75" fill={isDark ? '#FB7185' : '#BE123C'} />
 
           <g>
             <rect
@@ -69,15 +113,16 @@ export function GeometryComparison() {
               width="44"
               height="20"
               rx="10"
-              fill="#FFFFFF"
-              stroke="#FDA4AF"
+              fill={isDark ? '#1E293B' : '#FFFFFF'}
+              stroke={isDark ? '#FB7185' : '#FDA4AF'}
               strokeWidth="1"
             />
             <text
               x="188"
               y="35.5"
               textAnchor="middle"
-              className="fill-[#BE123C] text-[10px] font-bold"
+              fill={isDark ? '#FB7185' : '#BE123C'}
+              className="text-[10px] font-bold"
             >
               1,41×
             </text>
@@ -90,32 +135,53 @@ export function GeometryComparison() {
               width="44"
               height="20"
               rx="10"
-              fill="#FFFFFF"
-              stroke="#CBD5E1"
+              fill={isDark ? '#1E293B' : '#FFFFFF'}
+              stroke={isDark ? '#475569' : '#CBD5E1'}
               strokeWidth="1"
             />
             <text
               x="188"
               y="79.5"
               textAnchor="middle"
-              className="fill-[#334155] text-[10px] font-bold"
+              fill={isDark ? '#E2E8F0' : '#334155'}
+              className="text-[10px] font-bold"
             >
               1,0×
             </text>
           </g>
         </svg>
 
-        <p className="mt-2 text-xs leading-relaxed text-[#475569]">
+        <p
+          className={`mt-2 text-xs leading-relaxed ${
+            isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
+          }`}
+        >
           En una grilla de cuadrados, las esquinas diagonales quedan un 41% más lejos que los lados. Al comparar alrededores, el radio se deforma.
         </p>
       </figure>
 
-      <figure className="rounded-xl border border-[#99F6E4] bg-[#F0FDFA]/50 p-4">
+      <figure
+        className={`rounded-xl border p-4 transition-colors duration-200 ${
+          isDark
+            ? 'border-[#065F46] bg-[#064E3B]/25'
+            : 'border-[#99F6E4] bg-[#F0FDFA]/50'
+        }`}
+      >
         <div className="flex items-center justify-between">
-          <figcaption className="text-sm font-bold text-[#0F172A]">
+          <figcaption
+            className={`text-sm font-bold ${
+              isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
+            }`}
+          >
             Índice hexagonal H3
           </figcaption>
-          <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-xs font-semibold text-[#0F766E]">
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+              isDark
+                ? 'bg-[#064E3B] text-[#34D399]'
+                : 'bg-[#ECFDF5] text-[#0F766E]'
+            }`}
+          >
             6 vecinos equidistantes
           </span>
         </div>
@@ -148,8 +214,24 @@ export function GeometryComparison() {
               <polygon
                 key={index}
                 points={pts}
-                fill={hex.center ? '#CCFBF1' : '#FFFFFF'}
-                stroke={hex.center ? '#0F766E' : '#5EEAD4'}
+                fill={
+                  isDark
+                    ? hex.center
+                      ? '#064E3B'
+                      : '#1E293B'
+                    : hex.center
+                      ? '#CCFBF1'
+                      : '#FFFFFF'
+                }
+                stroke={
+                  isDark
+                    ? hex.center
+                      ? '#34D399'
+                      : '#059669'
+                    : hex.center
+                      ? '#0F766E'
+                      : '#5EEAD4'
+                }
                 strokeWidth={hex.center ? 2 : 1.35}
                 strokeLinejoin="round"
               />
@@ -170,14 +252,14 @@ export function GeometryComparison() {
               y1="78"
               x2={nx}
               y2={ny}
-              stroke="#0F766E"
+              stroke={isDark ? '#34D399' : '#0F766E'}
               strokeWidth="1.25"
               strokeDasharray="2.5 2.5"
               opacity="0.7"
             />
           ))}
 
-          <circle cx="110" cy="78" r="3.5" fill="#0F766E" />
+          <circle cx="110" cy="78" r="3.5" fill={isDark ? '#34D399' : '#0F766E'} />
           <g>
             <rect
               x="148"
@@ -185,22 +267,27 @@ export function GeometryComparison() {
               width="66"
               height="20"
               rx="10"
-              fill="#FFFFFF"
-              stroke="#99F6E4"
+              fill={isDark ? '#064E3B' : '#FFFFFF'}
+              stroke={isDark ? '#34D399' : '#99F6E4'}
               strokeWidth="1"
             />
             <text
               x="181"
               y="23.5"
               textAnchor="middle"
-              className="fill-[#0F766E] text-[10px] font-bold"
+              fill={isDark ? '#34D399' : '#0F766E'}
+              className="text-[10px] font-bold"
             >
               Todos 1,0×
             </text>
           </g>
         </svg>
 
-        <p className="mt-2 text-xs leading-relaxed text-[#475569]">
+        <p
+          className={`mt-2 text-xs leading-relaxed ${
+            isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
+          }`}
+        >
           Cada celda H3 tiene exactamente 6 vecinos a la misma distancia centro a centro. Eso permite comparar cuadras linderas sin sesgos geométricos.
         </p>
       </figure>

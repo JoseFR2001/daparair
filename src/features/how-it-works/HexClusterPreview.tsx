@@ -6,10 +6,15 @@ import { CloudSun, MapPin, Navigation, Share2 } from 'lucide-react';
 import {
   PREVIEW_HEX_CELLS,
   STATUS_STYLES,
+  STATUS_STYLES_DARK,
   type PreviewHexCell,
 } from './data';
 
 const HEX_RADIUS = 43;
+
+interface HexClusterPreviewProps {
+  isDark?: boolean;
+}
 
 function buildFlatTopHexPoints(cx: number, cy: number, radius: number): string {
   const points: string[] = [];
@@ -22,33 +27,67 @@ function buildFlatTopHexPoints(cx: number, cy: number, radius: number): string {
   return points.join(' ');
 }
 
-export function HexClusterPreview() {
+export function HexClusterPreview({ isDark = false }: HexClusterPreviewProps) {
   const [selectedId, setSelectedId] = useState<string>('center');
   const activeCell: PreviewHexCell =
     PREVIEW_HEX_CELLS.find((cell) => cell.id === selectedId) ?? PREVIEW_HEX_CELLS[0];
-  const activeStyle = STATUS_STYLES[activeCell.status];
+  const palette = isDark ? STATUS_STYLES_DARK : STATUS_STYLES;
+  const activeStyle = palette[activeCell.status];
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-      className="relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_18px_45px_rgba(15,23,42,0.07)]"
+      className={`relative overflow-hidden rounded-2xl border transition-colors duration-200 ${
+        isDark
+          ? 'border-[#1F2937] bg-[#111827] shadow-[0_18px_45px_rgba(0,0,0,0.45)]'
+          : 'border-[#E2E8F0] bg-white shadow-[0_18px_45px_rgba(15,23,42,0.07)]'
+      }`}
     >
-      <div className="flex flex-col gap-1 border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#0F172A]">
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-[#1D4ED8]" aria-hidden="true" />
+      <div
+        className={`flex flex-col gap-1 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${
+          isDark
+            ? 'border-[#1F2937] bg-[#1E293B]'
+            : 'border-[#E2E8F0] bg-[#F8FAFC]'
+        }`}
+      >
+        <div
+          className={`flex items-center gap-2 text-xs font-semibold ${
+            isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
+          }`}
+        >
+          <MapPin
+            className={`h-3.5 w-3.5 shrink-0 ${
+              isDark ? 'text-[#3B82F6]' : 'text-[#1D4ED8]'
+            }`}
+            aria-hidden="true"
+          />
           <span>Vista previa del clúster H3</span>
         </div>
-        <span className="text-xs font-medium text-[#475569]">
+        <span
+          className={`text-xs font-medium ${
+            isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
+          }`}
+        >
           Tocá cualquier hexágono
         </span>
       </div>
 
-      <div className="relative bg-[radial-gradient(circle_at_50%_45%,#FFFFFF_0%,#F8FAFC_70%,#F1F5F9_100%)] px-4 pt-5 pb-3">
+      <div
+        className={`relative px-4 pt-5 pb-3 ${
+          isDark
+            ? 'bg-[radial-gradient(circle_at_50%_45%,#111827_0%,#0B1120_70%,#090E1A_100%)]'
+            : 'bg-[radial-gradient(circle_at_50%_45%,#FFFFFF_0%,#F8FAFC_70%,#F1F5F9_100%)]'
+        }`}
+      >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(15,23,42,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.03)_1px,transparent_1px)] bg-[size:24px_24px]"
+          className={`pointer-events-none absolute inset-0 bg-[size:24px_24px] ${
+            isDark
+              ? 'bg-[linear-gradient(rgba(248,250,252,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(248,250,252,0.04)_1px,transparent_1px)]'
+              : 'bg-[linear-gradient(rgba(15,23,42,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.03)_1px,transparent_1px)]'
+          }`}
         />
 
         <svg
@@ -59,7 +98,7 @@ export function HexClusterPreview() {
         >
           {PREVIEW_HEX_CELLS.map((cell) => {
             const isSelected = cell.id === activeCell.id;
-            const style = STATUS_STYLES[cell.status];
+            const style = palette[cell.status];
             const points = buildFlatTopHexPoints(cell.cx, cell.cy, HEX_RADIUS);
 
             return (
@@ -81,7 +120,13 @@ export function HexClusterPreview() {
                 <polygon
                   points={points}
                   fill={isSelected ? style.fillActive : style.fill}
-                  stroke={isSelected ? '#1D4ED8' : style.stroke}
+                  stroke={
+                    isSelected
+                      ? isDark
+                        ? '#3B82F6'
+                        : '#1D4ED8'
+                      : style.stroke
+                  }
                   strokeWidth={isSelected ? 3 : 1.75}
                   strokeLinejoin="round"
                   className="transition-colors duration-150"
@@ -92,7 +137,8 @@ export function HexClusterPreview() {
                     x={cell.cx}
                     y={cell.cy - 10}
                     textAnchor="middle"
-                    className="fill-[#0F766E] text-[9.5px] font-bold"
+                    fill={isDark ? '#34D399' : '#0F766E'}
+                    className="text-[9.5px] font-bold"
                   >
                     Da para ir
                   </text>
@@ -102,7 +148,7 @@ export function HexClusterPreview() {
                   x={cell.cx}
                   y={cell.isCenter ? cell.cy + 14 : cell.cy + 6}
                   textAnchor="middle"
-                  style={{ fill: style.stroke }}
+                  fill={style.stroke}
                   className="text-[19px] font-extrabold tabular-nums"
                 >
                   {cell.score}
@@ -113,12 +159,33 @@ export function HexClusterPreview() {
         </svg>
       </div>
 
-      <div className="border-t border-[#E2E8F0] bg-white px-4 py-4">
+      <div
+        className={`border-t px-4 py-4 ${
+          isDark
+            ? 'border-[#1F2937] bg-[#111827]'
+            : 'border-[#E2E8F0] bg-white'
+        }`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-sm font-bold text-[#0F172A]">{activeCell.label}</p>
-            <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#475569]">
-              <CloudSun className="h-3.5 w-3.5 text-[#1D4ED8]" aria-hidden="true" />
+            <p
+              className={`text-sm font-bold ${
+                isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
+              }`}
+            >
+              {activeCell.label}
+            </p>
+            <p
+              className={`mt-0.5 flex items-center gap-1.5 text-xs ${
+                isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
+              }`}
+            >
+              <CloudSun
+                className={`h-3.5 w-3.5 ${
+                  isDark ? 'text-[#3B82F6]' : 'text-[#1D4ED8]'
+                }`}
+                aria-hidden="true"
+              />
               <span>{activeCell.weatherNote}</span>
             </p>
           </div>
@@ -132,21 +199,56 @@ export function HexClusterPreview() {
           </span>
         </div>
 
-        <p className="mt-2.5 text-xs leading-relaxed text-[#475569]">
+        <p
+          className={`mt-2.5 text-xs leading-relaxed ${
+            isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
+          }`}
+        >
           {activeCell.contextNote}
         </p>
 
-        <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[#F1F5F9] pt-3">
-          <div className="flex flex-col items-center justify-center gap-1 text-center text-[11px] font-semibold text-[#334155] sm:flex-row sm:gap-1.5">
-            <Share2 className="h-3.5 w-3.5 shrink-0 text-[#1D4ED8]" aria-hidden="true" />
+        <div
+          className={`mt-4 grid grid-cols-3 gap-2 border-t pt-3 ${
+            isDark ? 'border-[#1F2937]' : 'border-[#F1F5F9]'
+          }`}
+        >
+          <div
+            className={`flex flex-col items-center justify-center gap-1 text-center text-[11px] font-semibold sm:flex-row sm:gap-1.5 ${
+              isDark ? 'text-[#CBD5E1]' : 'text-[#334155]'
+            }`}
+          >
+            <Share2
+              className={`h-3.5 w-3.5 shrink-0 ${
+                isDark ? 'text-[#3B82F6]' : 'text-[#1D4ED8]'
+              }`}
+              aria-hidden="true"
+            />
             <span className="whitespace-nowrap">1. Compartís link</span>
           </div>
-          <div className="flex flex-col items-center justify-center gap-1 text-center text-[11px] font-semibold text-[#334155] sm:flex-row sm:gap-1.5">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-[#0F766E]" aria-hidden="true" />
+          <div
+            className={`flex flex-col items-center justify-center gap-1 text-center text-[11px] font-semibold sm:flex-row sm:gap-1.5 ${
+              isDark ? 'text-[#CBD5E1]' : 'text-[#334155]'
+            }`}
+          >
+            <MapPin
+              className={`h-3.5 w-3.5 shrink-0 ${
+                isDark ? 'text-[#34D399]' : 'text-[#0F766E]'
+              }`}
+              aria-hidden="true"
+            />
             <span className="whitespace-nowrap">2. Cruza H3</span>
           </div>
-          <div className="flex flex-col items-center justify-center gap-1 text-center text-[11px] font-semibold text-[#334155] sm:flex-row sm:gap-1.5">
-            <Navigation className="h-3.5 w-3.5 shrink-0 text-[#1D4ED8]" aria-hidden="true" />
+          <div
+            className={`flex flex-col items-center justify-center gap-1 text-center text-[11px] font-semibold sm:flex-row sm:gap-1.5 ${
+              isDark ? 'text-[#CBD5E1]' : 'text-[#334155]'
+            }`}
+          >
+            <Navigation
+              className={`h-3.5 w-3.5 shrink-0 ${
+                isDark ? 'text-[#3B82F6]' : 'text-[#1D4ED8]'
+              }`}
+              aria-hidden="true"
+            />
             <span className="whitespace-nowrap">3. Salís con tu app</span>
           </div>
         </div>

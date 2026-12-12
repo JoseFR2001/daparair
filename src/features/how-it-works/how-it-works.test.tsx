@@ -114,4 +114,36 @@ describe('HowItWorksPage', () => {
       expect(screen.getByText(/ir con cuidado 48/i)).toBeTruthy();
     });
   });
+
+  describe('dark mode toggle', () => {
+    it('switches theme label, dark surface classes, and SVG colors when toggled', () => {
+      const { container } = render(<HowItWorksPage />);
+      const root = container.firstElementChild as HTMLElement | null;
+
+      expect(root?.getAttribute('data-theme')).toBe('light');
+      expect(root?.className).toContain('bg-[#F7F8FA]');
+
+      const toggleToDark = screen.getByRole('button', {
+        name: 'Cambiar a modo oscuro',
+      });
+      expect(toggleToDark.getAttribute('aria-pressed')).toBe('false');
+
+      fireEvent.click(toggleToDark);
+
+      const toggleToLight = screen.getByRole('button', {
+        name: 'Cambiar a modo claro',
+      });
+      expect(toggleToLight.getAttribute('aria-pressed')).toBe('true');
+      expect(root?.getAttribute('data-theme')).toBe('dark');
+      expect(root?.className).toContain('bg-[#090E1A]');
+      expect(container.querySelector('polygon[fill="#065F46"]')).toBeTruthy();
+
+      fireEvent.click(toggleToLight);
+
+      expect(
+        screen.getByRole('button', { name: 'Cambiar a modo oscuro' }),
+      ).toBeTruthy();
+      expect(root?.getAttribute('data-theme')).toBe('light');
+    });
+  });
 });
