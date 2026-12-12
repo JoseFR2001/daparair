@@ -32,7 +32,7 @@ export function LocationModal({
     const trimmed = query.trim();
     if (!trimmed) {
       setValidationError(
-        'Ingresa un enlace de Google Maps, coordenadas o el nombre de una ciudad.',
+        'Ingresá un link de Google Maps, coordenadas o el nombre de una zona.',
       );
       return;
     }
@@ -69,8 +69,8 @@ export function LocationModal({
           ¿Da para ir?
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
-          Pegá un enlace de Google Maps o escribí una zona para ver clima,
-          incidentes y fuentes recientes.
+          Pegá un link de Google Maps o escribí una zona para saber cómo está
+          antes de salir.
         </p>
       </div>
 
@@ -143,8 +143,7 @@ export function LocationModal({
       </div>
 
       <p className="mt-4 text-xs text-[#64748B]">
-        Orientación preventiva basada en clima y fuentes públicas. No reemplaza
-        al 911 ni a servicios de emergencia.
+        Info orientativa. Ante emergencias, llamá al 911.
       </p>
     </section>
   );

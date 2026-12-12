@@ -1,4 +1,4 @@
-import { cellToBoundary, latLngToCell } from 'h3-js';
+import { cellToBoundary, cellToLatLng, gridDisk, latLngToCell } from 'h3-js';
 
 export const H3_RESOLUTION = 8;
 
@@ -15,4 +15,13 @@ export function latLngToH3(lat: number, lng: number): string {
 export function h3ToBoundary(h3Index: string): Array<[number, number]> {
   const boundary = cellToBoundary(h3Index);
   return boundary.map(([lat, lng]) => [lat, lng]);
+}
+
+export function getNeighborH3Cells(h3Index: string): string[] {
+  return gridDisk(h3Index, 1).filter((cell) => cell !== h3Index);
+}
+
+export function h3ToCenter(h3Index: string): { lat: number; lng: number } {
+  const [lat, lng] = cellToLatLng(h3Index);
+  return { lat, lng };
 }

@@ -56,15 +56,15 @@ function createAnalyzeResponse(
 
 describe('formatSemaphoreBadge', () => {
   it('returns green badge for LOW risk', () => {
-    expect(formatSemaphoreBadge('LOW')).toBe('🟢 Precaución Baja');
+    expect(formatSemaphoreBadge('LOW')).toBe('🟢 Da para ir');
   });
 
   it('returns yellow badge for MODERATE risk', () => {
-    expect(formatSemaphoreBadge('MODERATE')).toBe('🟡 Precaución Moderada');
+    expect(formatSemaphoreBadge('MODERATE')).toBe('🟡 Ir con cuidado');
   });
 
   it('returns red badge for HIGH risk', () => {
-    expect(formatSemaphoreBadge('HIGH')).toBe('🔴 Alerta Alta');
+    expect(formatSemaphoreBadge('HIGH')).toBe('🔴 Mejor evitar');
   });
 });
 
@@ -130,7 +130,7 @@ describe('formatBotReply', () => {
     const formatted = formatBotReply(response);
 
     expect(formatted.riskLevel).toBe('LOW');
-    expect(formatted.semaphoreBadge).toBe('🟢 Precaución Baja');
+    expect(formatted.semaphoreBadge).toBe('🟢 Da para ir');
     expect(formatted.sourceBadge).toBe('< 100ms DynamoDB');
     expect(formatted.latencyLabel).toBe('34 ms');
     expect(formatted.cacheHit).toBe(true);
@@ -160,7 +160,7 @@ describe('formatBotReply', () => {
     const formatted = formatBotReply(response);
 
     expect(formatted.riskLevel).toBe('MODERATE');
-    expect(formatted.semaphoreBadge).toBe('🟡 Precaución Moderada');
+    expect(formatted.semaphoreBadge).toBe('🟡 Ir con cuidado');
     expect(formatted.sourceBadge).toBe('Bedrock IA');
     expect(formatted.latencyLabel).toBe('1280 ms');
     expect(formatted.cacheHit).toBe(false);
@@ -184,7 +184,7 @@ describe('formatBotReply', () => {
     const formatted = formatBotReply(response);
 
     expect(formatted.riskLevel).toBe('HIGH');
-    expect(formatted.semaphoreBadge).toBe('🔴 Alerta Alta');
+    expect(formatted.semaphoreBadge).toBe('🔴 Mejor evitar');
     expect(formatted.sourceBadge).toBe('Bedrock IA');
     expect(formatted.locationTitle).toBe('Buenos Aires, Argentina');
     expect(formatted.riskScore).toBe(87);

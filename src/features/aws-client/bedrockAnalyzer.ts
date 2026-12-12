@@ -177,23 +177,43 @@ export class HeuristicZoneAnalyzer implements AiAnalyzer {
     const riskScore = Math.max(0, Math.min(100, Math.round(score)));
     const riskLevel = scoreToRiskLevel(riskScore);
 
-    const locationLabel =
-      input.neighborhood && input.neighborhood !== input.city
-        ? `${input.neighborhood}, ${input.city}`
-        : input.city;
+    const securityCount =
+      securitySources +
+      input.existingEvents.filter((event) => event.type === 'security').length;
+    const weatherCount =
+      weatherSources +
+      input.existingEvents.filter((event) => event.type === 'weather').length;
+    const infraCount =
+      infraSources +
+      input.existingEvents.filter((event) => event.type === 'infrastructure').length;
+    const totalSignals = securityCount + weatherCount + infraCount;
 
-    const weatherPart = input.weather
-      ? `Condición climática actual: ${input.weather.conditionLabel} (${Math.round(input.weather.temperatureC)} °C, viento ${Math.round(input.weather.windSpeedKmh)} km/h).`
-      : 'Sin telemetría climática disponible en este momento.';
+    const affectedLabels: string[] = [];
+    if (infraCount > 0) affectedLabels.push('infraestructura');
+    if (weatherCount > 0) affectedLabels.push('clima');
+    if (securityCount > 0) affectedLabels.push('seguridad');
 
-    const sourcesPart =
-      input.sources.length > 0
-        ? `Se registraron ${input.sources.length} señales recientes en fuentes públicas para la zona.`
-        : 'No se detectaron incidentes recientes en fuentes públicas para esta zona.';
+    const formatCategoryList = (items: string[]): string => {
+      if (items.length === 0) return '';
+      if (items.length === 1) return items[0];
+      if (items.length === 2) return `${items[0]} y ${items[1]}`;
+      return `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
+    };
 
-    const aiSummary = `Evaluación para ${locationLabel}: nivel de riesgo ${
-      riskLevel === 'HIGH' ? 'alto' : riskLevel === 'MODERATE' ? 'moderado' : 'bajo'
-    } (${riskScore}/100). ${weatherPart} ${sourcesPart}`;
+    const signalsSentence =
+      totalSignals > 0
+        ? totalSignals === 1
+          ? `Se registró 1 alerta reciente de ${formatCategoryList(affectedLabels)} en la zona.`
+          : `Se registraron ${totalSignals} alertas recientes de ${formatCategoryList(affectedLabels)} en la zona.`
+        : 'Sin incidentes recientes reportados.';
+
+    const weatherSentence = input.weather
+      ? `${input.weather.conditionLabel} (${Math.round(input.weather.temperatureC)} °C) y viento de ${Math.round(input.weather.windSpeedKmh)} km/h.`
+      : '';
+
+    const aiSummary = weatherSentence
+      ? `${signalsSentence} ${weatherSentence}`
+      : signalsSentence;
 
     const preventiveAdvice = this.buildPreventiveAdvice(riskLevel, input.weather, securitySources);
 

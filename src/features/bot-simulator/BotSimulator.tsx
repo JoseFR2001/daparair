@@ -60,14 +60,14 @@ type ChatMessage =
 const SAMPLE_CHIPS: QuickChip[] = [
   {
     id: 'formosa-centro',
-    label: '📍 Pin: Formosa Centro',
-    userMessage: '📍 Pin compartido: Formosa Centro (-26.1849, -58.1731)',
+    label: '📍 Formosa Centro',
+    userMessage: '📍 Formosa Centro',
     payload: { lat: -26.1849, lng: -58.1731 },
   },
   {
     id: 'obelisco-ba',
-    label: '📍 Pin: Obelisco BA',
-    userMessage: '📍 Pin compartido: Obelisco BA (-34.6037, -58.3816)',
+    label: '📍 Obelisco BA',
+    userMessage: '📍 Obelisco BA',
     payload: { lat: -34.6037, lng: -58.3816 },
   },
 ];
@@ -91,7 +91,7 @@ function createInitialMessages(): ChatMessage[] {
       id: 'welcome-message',
       sender: 'bot',
       kind: 'welcome',
-      text: 'Hola. Soy el asistente situacional de ¿DaParaIr?. Envíame un pin GPS, un enlace de Google Maps, coordenadas o el nombre de una ciudad para evaluar el riesgo urbano y climático al instante.',
+      text: '¡Hola! Pasame una zona o un link de Google Maps y te digo al toque si da para ir.',
       timestamp: 'Ahora',
     },
   ];
@@ -231,7 +231,7 @@ export function BotSimulator({
         {
           id: 'current-location',
           label: '📍 Usar ubicación actual',
-          userMessage: `📍 Ubicación actual (${currentLocation.lat.toFixed(4)}, ${currentLocation.lng.toFixed(4)})`,
+          userMessage: '📍 Ubicación actual',
           payload: { lat: currentLocation.lat, lng: currentLocation.lng },
         },
         ...SAMPLE_CHIPS,
@@ -239,33 +239,49 @@ export function BotSimulator({
     : SAMPLE_CHIPS;
 
   return (
-    <div className="fixed bottom-4 right-4 z-[1100] flex flex-col items-end sm:bottom-5 sm:right-5">
+    <>
       <AnimatePresence>
         {isOpen && (
-          <motion.section
-            key="bot-drawer"
-            initial={{ opacity: 0, y: 20, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.96 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            aria-label="Simulador de Bot ¿DaParaIr?"
-            className="mb-3 flex h-[540px] max-h-[78vh] w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white text-[#0F172A] shadow-[0_20px_60px_rgba(15,23,42,0.16)]"
-          >
-            <header className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F7F8FA] px-4 py-3">
-              <div className="flex items-center gap-3">
-                <div className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#EFF6FF] text-[#1D4ED8] ring-1 ring-[#1D4ED8]/20">
-                  <Radar className="h-5 w-5" />
-                  <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#F7F8FA] bg-[#0D9488]" />
+          <motion.div
+            key="bot-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            aria-hidden="true"
+            onClick={() => setIsOpen(false)}
+            className="fixed inset-0 z-[1090] bg-slate-950/20 backdrop-blur-[1px]"
+          />
+        )}
+      </AnimatePresence>
+
+      <div className="fixed bottom-4 right-4 z-[1100] flex flex-col items-end sm:bottom-5 sm:right-5">
+        <AnimatePresence>
+          {isOpen && (
+            <motion.section
+              key="bot-drawer"
+              initial={{ opacity: 0, y: 20, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.96 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              aria-label="Simulador de Bot ¿Da para ir?"
+              className="mb-3 flex h-[540px] max-h-[78vh] w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white text-[#0F172A] shadow-[0_20px_60px_rgba(15,23,42,0.16)]"
+            >
+              <header className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F7F8FA] px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <div className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#EFF6FF] text-[#1D4ED8] ring-1 ring-[#1D4ED8]/20">
+                    <Radar className="h-5 w-5" />
+                    <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#F7F8FA] bg-[#0D9488]" />
+                  </div>
+                  <div>
+                    <h2 className="text-sm font-semibold tracking-tight text-[#0F172A]">
+                      ¿Da para ir? Bot
+                    </h2>
+                    <p className="text-[11px] font-medium text-[#0F766E]">
+                      Asistente en línea
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h2 className="text-sm font-semibold tracking-tight text-[#0F172A]">
-                    ¿DaParaIr? Bot
-                  </h2>
-                  <p className="text-[11px] font-medium text-[#0F766E]">
-                    Asistente en línea
-                  </p>
-                </div>
-              </div>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
@@ -429,7 +445,7 @@ export function BotSimulator({
                   value={inputValue}
                   onChange={(event) => setInputValue(event.target.value)}
                   disabled={isLoading}
-                  placeholder="Enlace de Google Maps, coordenadas o ciudad..."
+                  placeholder="Escribí una zona o pegá un link"
                   aria-label="Ubicación o enlace de Google Maps"
                   className="flex-1 rounded-xl border border-[#E2E8F0] bg-[#F7F8FA] px-3 py-2 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#1D4ED8] focus:bg-white focus:outline-none disabled:opacity-50"
                 />
@@ -464,6 +480,7 @@ export function BotSimulator({
         </span>
         <span>Probar Bot</span>
       </motion.button>
-    </div>
+      </div>
+    </>
   );
 }

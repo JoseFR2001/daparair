@@ -96,6 +96,7 @@ export function ReportFormPanel({
           cacheHit: parsed.data.cacheHit,
           latencyMs: parsed.data.latencyMs,
           boundary: parsed.data.boundary,
+          neighbors: parsed.data.neighbors,
         });
         setDescription('');
         setSuccessMessage(
@@ -204,7 +205,7 @@ export function ReportFormPanel({
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[11px] text-[#64748B]">
-          Reporte anonimizado conforme a la Ley 25.326
+          Tu reporte es 100% anónimo.
         </span>
         <button
           type="submit"

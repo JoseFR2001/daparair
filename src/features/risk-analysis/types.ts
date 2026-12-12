@@ -78,11 +78,23 @@ export const AnalyzeRequestSchema = z.object({
 });
 export type AnalyzeRequest = z.infer<typeof AnalyzeRequestSchema>;
 
+export const NeighborHexSchema = z.object({
+  h3Index: z.string(),
+  lat: z.number(),
+  lng: z.number(),
+  boundary: z.array(z.tuple([z.number(), z.number()])),
+  riskLevel: RiskLevelSchema.optional(),
+  riskScore: z.number().min(0).max(100).optional(),
+  neighborhood: z.string().optional(),
+});
+export type NeighborHex = z.infer<typeof NeighborHexSchema>;
+
 export const AnalyzeResponseSchema = z.object({
   record: HexagonRiskRecordSchema,
   cacheHit: z.boolean(),
   latencyMs: z.number().nonnegative(),
   boundary: z.array(z.tuple([z.number(), z.number()])),
+  neighbors: z.array(NeighborHexSchema).optional(),
 });
 export type AnalyzeResponse = z.infer<typeof AnalyzeResponseSchema>;
 
@@ -112,5 +124,6 @@ export const SubmitReportResponseSchema = z.object({
   cacheHit: z.boolean(),
   latencyMs: z.number().nonnegative(),
   boundary: z.array(z.tuple([z.number(), z.number()])),
+  neighbors: z.array(NeighborHexSchema).optional(),
 });
 export type SubmitReportResponse = z.infer<typeof SubmitReportResponseSchema>;

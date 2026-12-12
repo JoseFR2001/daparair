@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import {
   AlertTriangle,
+  ArrowLeft,
   CloudSun,
   ExternalLink,
   Loader2,
@@ -25,6 +26,7 @@ export interface HexMapClientProps {
   analysis: AnalyzeResponse;
   isAnalyzing: boolean;
   onMapClick: (lat: number, lng: number) => void;
+  onBackToGlobe: () => void;
   onOpenSearch: () => void;
   onReportSubmitted: (updated: AnalyzeResponse) => void;
 }
@@ -35,6 +37,7 @@ export default function HexMapClient({
   analysis,
   isAnalyzing,
   onMapClick,
+  onBackToGlobe,
   onOpenSearch,
   onReportSubmitted,
 }: HexMapClientProps) {
@@ -94,10 +97,62 @@ export default function HexMapClient({
       return;
     }
 
-    const { record, boundary } = analysis;
+    const { record, boundary, neighbors } = analysis;
     const visual = getRiskVisualConfig(record.riskLevel);
 
     overlayGroup.clearLayers();
+
+    for (const neighbor of neighbors ?? []) {
+      if (!isValidBoundary(neighbor.boundary)) {
+        continue;
+      }
+
+      const neighborLatLngs: L.LatLngExpression[] = neighbor.boundary.map(
+        ([lat, lng]) => [lat, lng],
+      );
+
+      if (neighbor.riskLevel) {
+        const neighborVisual = getRiskVisualConfig(neighbor.riskLevel);
+        const neighborScore = Math.round(neighbor.riskScore ?? 0);
+        const polygon = L.polygon(neighborLatLngs, {
+          color: neighborVisual.hex,
+          weight: 1.5,
+          opacity: 0.78,
+          fillColor: neighborVisual.hex,
+          fillOpacity: 0.16,
+        }).addTo(overlayGroup);
+
+        polygon.bindTooltip(
+          `<div style="font-size:12px;line-height:1.35;"><strong>${escapeHtml(neighborVisual.label)} · ${neighborScore}</strong><div style="font-size:11px;color:#64748B;">Tocar para comparar</div></div>`,
+          { sticky: true, direction: 'top', opacity: 0.96 },
+        );
+
+        polygon.on('click', (event: L.LeafletMouseEvent) => {
+          L.DomEvent.stopPropagation(event);
+          onMapClickRef.current(neighbor.lat, neighbor.lng);
+        });
+      } else {
+        const polygon = L.polygon(neighborLatLngs, {
+          color: '#64748B',
+          dashArray: '5, 6',
+          weight: 1.5,
+          opacity: 0.65,
+          fillColor: '#64748B',
+          fillOpacity: 0.04,
+        }).addTo(overlayGroup);
+
+        polygon.bindTooltip('Tocar para analizar zona vecina', {
+          sticky: true,
+          direction: 'top',
+          opacity: 0.95,
+        });
+
+        polygon.on('click', (event: L.LeafletMouseEvent) => {
+          L.DomEvent.stopPropagation(event);
+          onMapClickRef.current(neighbor.lat, neighbor.lng);
+        });
+      }
+    }
 
     if (isValidBoundary(boundary)) {
       const latLngs: L.LatLngExpression[] = boundary.map(([lat, lng]) => [
@@ -137,7 +192,16 @@ export default function HexMapClient({
       interactive: false,
     }).addTo(overlayGroup);
 
-    map.flyTo([record.lat, record.lng], 14, {
+    const targetZoom = 14;
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const targetCenter = isMobile
+      ? map.unproject(
+          map.project([record.lat, record.lng], targetZoom).add([0, 90]),
+          targetZoom,
+        )
+      : L.latLng(record.lat, record.lng);
+
+    map.flyTo(targetCenter, targetZoom, {
       duration: 1.25,
       easeLinearity: 0.25,
     });
@@ -160,7 +224,17 @@ export default function HexMapClient({
       />
 
       <div className="pointer-events-none fixed left-3 top-3 z-[500] right-16 flex flex-wrap items-center gap-2 sm:left-4 sm:top-4 sm:right-20">
-        <div className="pointer-events-auto inline-flex max-w-full items-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white/95 py-2 pl-3.5 pr-2 shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md">
+        <div className="pointer-events-auto inline-flex max-w-full items-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white/95 py-2 pl-2 pr-2 shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md">
+          <button
+            type="button"
+            onClick={onBackToGlobe}
+            aria-label="Volver al globo"
+            title="Volver al globo"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[#475569] transition hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+
           {isAnalyzing ? (
             <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#1D4ED8]" />
           ) : (

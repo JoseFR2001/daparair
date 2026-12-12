@@ -3,11 +3,13 @@ import { scoreToRiskLevel } from './scoring';
 import { NominatimAdapter } from './adapters/nominatimAdapter';
 import { OpenMeteoAdapter } from './adapters/openMeteoAdapter';
 import type { DataSourceAdapter, LocationMetadata } from './adapters/types';
+import { loadNeighborHexes } from './analyzeZoneUseCase';
 import { h3ToBoundary, latLngToH3 } from './h3Utils';
 import {
   HexagonRiskRecordSchema,
   type BedrockAnalysisOutput,
   type HexagonRiskRecord,
+  type NeighborHex,
   type RecentEvent,
   type ReportRequest,
   type WeatherSnapshot,
@@ -28,6 +30,7 @@ export interface SubmitReportResult {
   cacheHit: boolean;
   latencyMs: number;
   boundary: Array<[number, number]>;
+  neighbors?: NeighborHex[];
 }
 
 export class SubmitReportUseCase {
@@ -71,6 +74,7 @@ export class SubmitReportUseCase {
     });
 
     if (!analysis.isRelevant || analysis.category === 'irrelevant') {
+      const neighbors = await loadNeighborHexes(h3Index, this.repository);
       return {
         accepted: false,
         message:
@@ -80,6 +84,7 @@ export class SubmitReportUseCase {
         cacheHit: Boolean(existing),
         latencyMs: Date.now() - startTime,
         boundary,
+        neighbors,
       };
     }
 
@@ -124,6 +129,7 @@ export class SubmitReportUseCase {
     });
 
     await this.repository.save(record);
+    const neighbors = await loadNeighborHexes(h3Index, this.repository);
 
     return {
       accepted: true,
@@ -133,6 +139,7 @@ export class SubmitReportUseCase {
       cacheHit: false,
       latencyMs: Date.now() - startTime,
       boundary,
+      neighbors,
     };
   }
 }

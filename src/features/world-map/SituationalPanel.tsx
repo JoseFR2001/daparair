@@ -9,11 +9,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import type { AnalyzeResponse } from '@/features/risk-analysis/types';
-import {
-  formatLatencyPill,
-  getCategoryMeta,
-  getRiskVisualConfig,
-} from './mapHelpers';
+import { getCategoryMeta, getRiskVisualConfig } from './mapHelpers';
 import { ReportFormPanel } from './ReportFormPanel';
 
 export interface SituationalPanelProps {
@@ -28,10 +24,12 @@ export function SituationalPanel({
   const [showReportForm, setShowReportForm] = useState(false);
   const [isMobileExpanded, setIsMobileExpanded] = useState(true);
 
-  const { record, cacheHit, latencyMs } = analysis;
+  const { record, cacheHit } = analysis;
   const risk = getRiskVisualConfig(record.riskLevel);
-  const latency = formatLatencyPill(cacheHit, latencyMs);
   const sources = record.sources;
+  const activeCategories = (
+    ['security', 'weather', 'infrastructure'] as const
+  ).filter((key) => record.categories[key] > 0);
 
   return (
     <aside
@@ -53,21 +51,28 @@ export function SituationalPanel({
 
         <div className="flex items-center gap-1.5">
           <div className="hidden flex-wrap items-center gap-1.5 sm:flex">
-            {(['security', 'weather', 'infrastructure'] as const).map((key) => {
-              const meta = getCategoryMeta(key);
-              return (
-                <span
-                  key={key}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F7F8FA] px-2.5 py-1 text-xs font-medium text-[#475569]"
-                >
-                  <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} />
-                  <span>{meta.label}</span>
-                  <span className="font-semibold tabular-nums text-[#0F172A]">
-                    {record.categories[key]}
+            {activeCategories.length === 0 ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F7F8FA] px-2.5 py-1 text-xs font-medium text-[#475569]">
+                <span className="h-2 w-2 rounded-full bg-[#0D9488]" />
+                <span>Sin alertas activas</span>
+              </span>
+            ) : (
+              activeCategories.map((key) => {
+                const meta = getCategoryMeta(key);
+                return (
+                  <span
+                    key={key}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F7F8FA] px-2.5 py-1 text-xs font-medium text-[#475569]"
+                  >
+                    <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} />
+                    <span>{meta.label}</span>
+                    <span className="font-semibold tabular-nums text-[#0F172A]">
+                      {record.categories[key]}
+                    </span>
                   </span>
-                </span>
-              );
-            })}
+                );
+              })
+            )}
           </div>
 
           <button
@@ -107,21 +112,28 @@ export function SituationalPanel({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 sm:hidden">
-          {(['security', 'weather', 'infrastructure'] as const).map((key) => {
-            const meta = getCategoryMeta(key);
-            return (
-              <span
-                key={key}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F7F8FA] px-2.5 py-1 text-xs font-medium text-[#475569]"
-              >
-                <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} />
-                <span>{meta.label}</span>
-                <span className="font-semibold tabular-nums text-[#0F172A]">
-                  {record.categories[key]}
+          {activeCategories.length === 0 ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F7F8FA] px-2.5 py-1 text-xs font-medium text-[#475569]">
+              <span className="h-2 w-2 rounded-full bg-[#0D9488]" />
+              <span>Sin alertas activas</span>
+            </span>
+          ) : (
+            activeCategories.map((key) => {
+              const meta = getCategoryMeta(key);
+              return (
+                <span
+                  key={key}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F7F8FA] px-2.5 py-1 text-xs font-medium text-[#475569]"
+                >
+                  <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} />
+                  <span>{meta.label}</span>
+                  <span className="font-semibold tabular-nums text-[#0F172A]">
+                    {record.categories[key]}
+                  </span>
                 </span>
-              </span>
-            );
-          })}
+              );
+            })
+          )}
         </div>
 
         {sources.length > 0 ? (
@@ -158,9 +170,7 @@ export function SituationalPanel({
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
           <span className="text-xs text-[#64748B]">
-            {latency.isCached
-              ? `Respuesta en caché (${latency.detail})`
-              : `Análisis en vivo (${latency.detail})`}
+            {cacheHit ? 'Cache DynamoDB' : 'Actualizado recién'}
           </span>
 
           <button

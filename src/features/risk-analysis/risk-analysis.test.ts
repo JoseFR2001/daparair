@@ -8,7 +8,13 @@ import {
   mapWmoCodeToWeather,
 } from './adapters/openMeteoAdapter';
 import { AnalyzeZoneUseCase } from './analyzeZoneUseCase';
-import { H3_RESOLUTION, h3ToBoundary, latLngToH3 } from './h3Utils';
+import {
+  H3_RESOLUTION,
+  getNeighborH3Cells,
+  h3ToBoundary,
+  h3ToCenter,
+  latLngToH3,
+} from './h3Utils';
 import {
   parseCoordinatesOrMapsUrl,
   resolveLocationInput,
@@ -36,6 +42,113 @@ describe('H3 geospatial utilities (h3Utils.ts)', () => {
   it('throws RangeError for out-of-range coordinates', () => {
     expect(() => latLngToH3(95, 0)).toThrow(RangeError);
     expect(() => latLngToH3(0, 200)).toThrow(RangeError);
+  });
+});
+
+describe('H3 neighbor cells and use-case neighbor lookup', () => {
+  it('returns 6 distinct valid resolution-8 neighbor cells excluding the center cell', () => {
+    const center = latLngToH3(-26.1849, -58.1731);
+    const neighbors = getNeighborH3Cells(center);
+
+    expect(neighbors).toHaveLength(6);
+    expect(new Set(neighbors).size).toBe(6);
+    expect(neighbors).not.toContain(center);
+
+    for (const cell of neighbors) {
+      expect(cell).toMatch(/^[0-9a-f]{15}$/);
+      const coords = h3ToCenter(cell);
+      expect(coords.lat).toBeGreaterThanOrEqual(-90);
+      expect(coords.lat).toBeLessThanOrEqual(90);
+      expect(coords.lng).toBeGreaterThanOrEqual(-180);
+      expect(coords.lng).toBeLessThanOrEqual(180);
+      expect(latLngToH3(coords.lat, coords.lng)).toBe(cell);
+    }
+  });
+
+  it('populates cached and uncached neighbors in AnalyzeZoneUseCase without invoking analyzer for neighbors', async () => {
+    const repository = new InMemoryHexagonRepository();
+    const analyzer = new HeuristicZoneAnalyzer();
+    const analyzeZoneSpy = vi.spyOn(analyzer, 'analyzeZone');
+
+    const centerIndex = latLngToH3(-26.1849, -58.1731);
+    const [cachedNeighborId] = getNeighborH3Cells(centerIndex);
+    const cachedNeighborCenter = h3ToCenter(cachedNeighborId);
+
+    await repository.save({
+      h3Index: cachedNeighborId,
+      lat: cachedNeighborCenter.lat,
+      lng: cachedNeighborCenter.lng,
+      city: 'Formosa',
+      neighborhood: 'San Martín',
+      country: 'Argentina',
+      riskLevel: 'MODERATE',
+      riskScore: 48,
+      aiSummary: 'Se registró 1 alerta reciente de clima en la zona.',
+      preventiveAdvice: 'Circular con precaución.',
+      categories: { security: 0, weather: 1, infrastructure: 0 },
+      recentEvents: [],
+      sources: [],
+      updatedAt: new Date().toISOString(),
+    });
+
+    const weatherAdapter = {
+      fetchZoneSignals: vi.fn().mockResolvedValue({
+        temperatureC: 23,
+        precipitationMm: 0.4,
+        windSpeedKmh: 14,
+        weatherCode: 51,
+        conditionLabel: 'Llovizna leve',
+        isAlert: false,
+      }),
+    };
+    const geocodeAdapter = {
+      fetchZoneSignals: vi.fn().mockResolvedValue({
+        city: 'Formosa',
+        neighborhood: 'Centro',
+        country: 'Argentina',
+      }),
+    };
+    const newsAdapter = {
+      fetchByLocation: vi.fn().mockResolvedValue([]),
+    };
+
+    const useCase = new AnalyzeZoneUseCase({
+      repository,
+      analyzer,
+      weatherAdapter,
+      geocodeAdapter,
+      newsAdapter,
+    });
+
+    const result = await useCase.execute({ lat: -26.1849, lng: -58.1731 });
+
+    expect(analyzeZoneSpy).toHaveBeenCalledTimes(1);
+    expect(result.neighbors).toHaveLength(6);
+
+    const cachedNeighbor = result.neighbors?.find(
+      (n) => n.h3Index === cachedNeighborId,
+    );
+    expect(cachedNeighbor).toMatchObject({
+      h3Index: cachedNeighborId,
+      riskLevel: 'MODERATE',
+      riskScore: 48,
+      neighborhood: 'San Martín',
+    });
+    expect(cachedNeighbor?.boundary.length).toBeGreaterThanOrEqual(5);
+
+    const uncachedNeighbors =
+      result.neighbors?.filter((n) => n.h3Index !== cachedNeighborId) ?? [];
+    expect(uncachedNeighbors).toHaveLength(5);
+    for (const neighbor of uncachedNeighbors) {
+      expect(neighbor.riskLevel).toBeUndefined();
+      expect(neighbor.riskScore).toBeUndefined();
+      expect(neighbor.boundary.length).toBeGreaterThanOrEqual(5);
+    }
+
+    const cachedResult = await useCase.execute({ lat: -26.1849, lng: -58.1731 });
+    expect(cachedResult.cacheHit).toBe(true);
+    expect(cachedResult.neighbors).toHaveLength(6);
+    expect(analyzeZoneSpy).toHaveBeenCalledTimes(1);
   });
 });
 

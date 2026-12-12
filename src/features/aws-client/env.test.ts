@@ -229,7 +229,9 @@ describe('AI analyzers and Law 25.326 sanitization (bedrockAnalyzer.ts)', () => 
 
     expect(result.riskLevel).toBe('HIGH');
     expect(result.riskScore).toBeGreaterThanOrEqual(65);
-    expect(result.aiSummary).toContain('Formosa');
+    expect(result.aiSummary).toContain('Se registraron 2 alertas recientes');
+    expect(result.aiSummary).toContain('Tormenta eléctrica');
+    expect(result.aiSummary).not.toContain('Evaluación para');
   });
 
   it('falls back to HeuristicZoneAnalyzer when Bedrock client fails', async () => {

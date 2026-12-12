@@ -6,7 +6,12 @@ import {
 import { NominatimAdapter } from './adapters/nominatimAdapter';
 import { OpenMeteoAdapter } from './adapters/openMeteoAdapter';
 import type { DataSourceAdapter, LocationMetadata } from './adapters/types';
-import { h3ToBoundary, latLngToH3 } from './h3Utils';
+import {
+  getNeighborH3Cells,
+  h3ToBoundary,
+  h3ToCenter,
+  latLngToH3,
+} from './h3Utils';
 import {
   LocationResolutionError,
   resolveLocationInput,
@@ -17,6 +22,7 @@ import {
   type AnalyzeRequest,
   type AnalyzeResponse,
   type CategoriesCount,
+  type NeighborHex,
   type RecentEvent,
   type SourceLink,
   type WeatherSnapshot,
@@ -32,6 +38,41 @@ export interface AnalyzeZoneDependencies {
   newsAdapter?: NewsSourceAdapter;
   cacheTtlMs?: number;
   fetchImpl?: typeof fetch;
+}
+
+export async function loadNeighborHexes(
+  h3Index: string,
+  repository: HexagonRepository,
+): Promise<NeighborHex[]> {
+  const neighborIds = getNeighborH3Cells(h3Index);
+  const cachedRecords = await Promise.all(
+    neighborIds.map((id) => repository.getByH3Index(id)),
+  );
+
+  return neighborIds.map((id, index) => {
+    const center = h3ToCenter(id);
+    const boundary = h3ToBoundary(id);
+    const cached = cachedRecords[index];
+
+    if (!cached) {
+      return {
+        h3Index: id,
+        lat: center.lat,
+        lng: center.lng,
+        boundary,
+      };
+    }
+
+    return {
+      h3Index: id,
+      lat: center.lat,
+      lng: center.lng,
+      boundary,
+      riskLevel: cached.riskLevel,
+      riskScore: cached.riskScore,
+      neighborhood: cached.neighborhood || cached.city,
+    };
+  });
 }
 
 function countCategories(
@@ -95,11 +136,13 @@ export class AnalyzeZoneUseCase {
     if (existing && !request.forceRefresh) {
       const updatedMs = Date.parse(existing.updatedAt);
       if (Number.isFinite(updatedMs) && Date.now() - updatedMs < this.cacheTtlMs) {
+        const neighbors = await loadNeighborHexes(h3Index, this.repository);
         return AnalyzeResponseSchema.parse({
           record: existing,
           cacheHit: true,
           latencyMs: Date.now() - startTime,
           boundary,
+          neighbors,
         });
       }
     }
@@ -146,12 +189,14 @@ export class AnalyzeZoneUseCase {
     });
 
     await this.repository.save(record);
+    const neighbors = await loadNeighborHexes(h3Index, this.repository);
 
     return AnalyzeResponseSchema.parse({
       record,
       cacheHit: false,
       latencyMs: Date.now() - startTime,
       boundary,
+      neighbors,
     });
   }
 

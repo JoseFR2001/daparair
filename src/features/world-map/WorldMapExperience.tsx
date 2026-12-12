@@ -157,6 +157,7 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
               analysis={analysis}
               isAnalyzing={isAnalyzing}
               onMapClick={handleMapClick}
+              onBackToGlobe={() => setAnalysis(null)}
               onOpenSearch={() => {
                 setError(null);
                 setShowSearchOverlay(true);

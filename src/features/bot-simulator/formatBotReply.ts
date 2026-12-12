@@ -19,9 +19,9 @@ export interface FormattedBotReply {
 }
 
 const SEMAPHORE_LABELS: Record<RiskLevel, string> = {
-  LOW: '🟢 Precaución Baja',
-  MODERATE: '🟡 Precaución Moderada',
-  HIGH: '🔴 Alerta Alta',
+  LOW: '🟢 Da para ir',
+  MODERATE: '🟡 Ir con cuidado',
+  HIGH: '🔴 Mejor evitar',
 };
 
 export function formatSemaphoreBadge(riskLevel: RiskLevel): string {

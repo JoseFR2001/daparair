@@ -65,18 +65,18 @@ describe('BotSimulator', () => {
     fireEvent.click(screen.getByRole('button', { name: /Probar Bot/i }));
 
     expect(
-      screen.getByText(/Soy el asistente situacional de ¿DaParaIr\?/i),
+      screen.getByText(/Pasame una zona o un link de Google Maps/i),
     ).toBeTruthy();
     expect(
       screen.getByRole('button', { name: /Usar ubicación actual/i }),
     ).toBeTruthy();
 
     fireEvent.click(
-      screen.getByRole('button', { name: /Pin: Formosa Centro/i }),
+      screen.getByRole('button', { name: /Formosa Centro/i }),
     );
 
     await waitFor(() => {
-      expect(screen.getByText('🟡 Precaución Moderada')).toBeTruthy();
+      expect(screen.getByText('🟡 Ir con cuidado')).toBeTruthy();
     });
 
     expect(fetchMock).toHaveBeenCalledWith(
