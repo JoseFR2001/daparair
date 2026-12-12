@@ -378,7 +378,7 @@ function WhatsAppShareMockup({ isDark }: { isDark: boolean }) {
                     : 'bg-white/95 text-[#0F172A]'
                 }`}
               >
-                Palermo Soho, CABA
+                Formosa Centro
               </span>
             </div>
 
@@ -572,7 +572,7 @@ function RadarDecisionMockup({ isDark }: { isDark: boolean }) {
                 aria-hidden="true"
               />
               <span className="truncate text-[9.5px] font-semibold">
-                Palermo Soho
+                Formosa Centro
               </span>
             </span>
             <Search
