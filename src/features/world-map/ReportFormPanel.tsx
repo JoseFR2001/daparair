@@ -13,6 +13,7 @@ import {
   SubmitReportResponseSchema,
   type AnalyzeResponse,
 } from '@/features/risk-analysis/types';
+import { useAppTheme } from '@/features/theme/useAppTheme';
 import { getCategoryMeta, type ReportableCategory } from './mapHelpers';
 
 export interface ReportFormPanelProps {
@@ -34,6 +35,7 @@ export function ReportFormPanel({
   onReportSubmitted,
   onCancel,
 }: ReportFormPanelProps) {
+  const { isDark } = useAppTheme();
   const [category, setCategory] = useState<ReportableCategory>('infrastructure');
   const [description, setDescription] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -115,17 +117,31 @@ export function ReportFormPanel({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-3 rounded-xl border border-[#E2E8F0] bg-[#F7F8FA] p-3.5"
+      className={`space-y-3 rounded-xl border p-3.5 ${
+        isDark
+          ? 'border-[#1F2937] bg-[#0B1220]'
+          : 'border-[#E2E8F0] bg-[#F7F8FA]'
+      }`}
     >
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#0F172A]">
-          <ShieldAlert className="h-4 w-4 text-[#B45309]" />
+        <div
+          className={`flex items-center gap-2 text-xs font-semibold ${
+            isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
+          }`}
+        >
+          <ShieldAlert
+            className={`h-4 w-4 ${isDark ? 'text-[#FBBF24]' : 'text-[#B45309]'}`}
+          />
           <span>Reportar incidente en esta zona</span>
         </div>
         <button
           type="button"
           onClick={onCancel}
-          className="text-xs font-medium text-[#475569] transition hover:text-[#0F172A]"
+          className={`text-xs font-medium transition ${
+            isDark
+              ? 'text-[#94A3B8] hover:text-[#F8FAFC]'
+              : 'text-[#475569] hover:text-[#0F172A]'
+          }`}
         >
           Cerrar
         </button>
@@ -142,8 +158,12 @@ export function ReportFormPanel({
               onClick={() => setCategory(item)}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
                 isSelected
-                  ? 'border-[#1D4ED8] bg-[#EFF6FF] text-[#1E40AF]'
-                  : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-[#CBD5E1] hover:text-[#0F172A]'
+                  ? isDark
+                    ? 'border-[#3B82F6] bg-[#1D4ED8]/20 text-[#93C5FD]'
+                    : 'border-[#1D4ED8] bg-[#EFF6FF] text-[#1E40AF]'
+                  : isDark
+                    ? 'border-[#1F2937] bg-[#111827] text-[#94A3B8] hover:border-[#334155] hover:text-[#F8FAFC]'
+                    : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-[#CBD5E1] hover:text-[#0F172A]'
               }`}
             >
               <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} />
@@ -169,16 +189,28 @@ export function ReportFormPanel({
           }}
           disabled={isSubmitting}
           placeholder="Ej.: Semáforo sin funcionar o calle anegada. Evita incluir nombres o patentes."
-          className="w-full resize-none rounded-xl border border-[#E2E8F0] bg-white p-2.5 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15 disabled:opacity-60"
+          className={`w-full resize-none rounded-xl border p-2.5 text-xs focus:outline-none focus:ring-2 disabled:opacity-60 ${
+            isDark
+              ? 'border-[#1F2937] bg-[#111827] text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#3B82F6] focus:ring-[#3B82F6]/20'
+              : 'border-[#E2E8F0] bg-white text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#1D4ED8] focus:ring-[#1D4ED8]/15'
+          }`}
         />
       </div>
 
       {error ? (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border border-[#E11D48]/25 bg-[#FFF1F2] px-3 py-2 text-xs text-[#BE123C]"
+          className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-xs ${
+            isDark
+              ? 'border-[#E11D48]/40 bg-[#4C0519]/60 text-[#FDA4AF]'
+              : 'border-[#E11D48]/25 bg-[#FFF1F2] text-[#BE123C]'
+          }`}
         >
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E11D48]" />
+          <AlertCircle
+            className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+              isDark ? 'text-[#FB7185]' : 'text-[#E11D48]'
+            }`}
+          />
           <span>{error}</span>
         </div>
       ) : null}
@@ -186,9 +218,17 @@ export function ReportFormPanel({
       {rejectionMessage ? (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-xl border border-[#D97706]/30 bg-[#FFFBEB] px-3 py-2 text-xs text-[#B45309]"
+          className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-xs ${
+            isDark
+              ? 'border-[#D97706]/40 bg-[#451A03]/60 text-[#FCD34D]'
+              : 'border-[#D97706]/30 bg-[#FFFBEB] text-[#B45309]'
+          }`}
         >
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D97706]" />
+          <Info
+            className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+              isDark ? 'text-[#FBBF24]' : 'text-[#D97706]'
+            }`}
+          />
           <span>{rejectionMessage}</span>
         </div>
       ) : null}
@@ -196,21 +236,37 @@ export function ReportFormPanel({
       {successMessage ? (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-xl border border-[#0D9488]/30 bg-[#ECFDF5] px-3 py-2 text-xs text-[#0F766E]"
+          className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-xs ${
+            isDark
+              ? 'border-[#0D9488]/40 bg-[#042F2E]/60 text-[#5EEAD4]'
+              : 'border-[#0D9488]/30 bg-[#ECFDF5] text-[#0F766E]'
+          }`}
         >
-          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0D9488]" />
+          <CheckCircle2
+            className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+              isDark ? 'text-[#2DD4BF]' : 'text-[#0D9488]'
+            }`}
+          />
           <span>{successMessage}</span>
         </div>
       ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[11px] text-[#64748B]">
+        <span
+          className={`text-[11px] ${
+            isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
+          }`}
+        >
           Tu reporte es 100% anónimo.
         </span>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-60"
+          className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60 ${
+            isDark
+              ? 'bg-[#2563EB] hover:bg-[#1D4ED8]'
+              : 'bg-[#1D4ED8] hover:bg-[#1E40AF]'
+          }`}
         >
           {isSubmitting ? (
             <>

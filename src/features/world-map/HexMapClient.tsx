@@ -15,6 +15,7 @@ import {
   Sun,
 } from 'lucide-react';
 import type { AnalyzeResponse } from '@/features/risk-analysis/types';
+import { useAppTheme } from '@/features/theme/useAppTheme';
 import {
   escapeHtml,
   formatLocationTitle,
@@ -43,8 +44,6 @@ const DARK_GRAY_BASE_URL =
 const DARK_GRAY_REF_URL =
   'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
 
-type MapStyle = 'streets' | 'dark';
-
 export default function HexMapClient({
   analysis,
   isAnalyzing,
@@ -55,14 +54,13 @@ export default function HexMapClient({
   onBackToGlobe,
   onOpenSearch,
   onReportSubmitted,
-  initialMapStyle = 'streets',
 }: HexMapClientProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileGroupRef = useRef<L.LayerGroup | null>(null);
   const overlayGroupRef = useRef<L.LayerGroup | null>(null);
   const onMapClickRef = useRef(onMapClick);
-  const [mapStyle, setMapStyle] = useState<MapStyle>(initialMapStyle);
+  const { isDark, toggleTheme } = useAppTheme();
   const [showNavMenu, setShowNavMenu] = useState(false);
   const initialCenterRef = useRef<[number, number]>([
     analysis.record.lat,
@@ -115,7 +113,7 @@ export default function HexMapClient({
       return;
     }
     tileGroup.clearLayers();
-    if (mapStyle === 'dark') {
+    if (isDark) {
       L.tileLayer(DARK_GRAY_BASE_URL, {
         attribution: 'Tiles &copy; Esri',
         maxZoom: 16,
@@ -131,7 +129,7 @@ export default function HexMapClient({
         maxZoom: 19,
       }).addTo(tileGroup);
     }
-  }, [mapStyle]);
+  }, [isDark]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -266,9 +264,14 @@ export default function HexMapClient({
   const sources = record.sources;
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#E2E8F0]">
+    <div
+      className={`relative h-screen w-screen overflow-hidden transition-colors duration-200 ${
+        isDark ? 'bg-[#090E1A]' : 'bg-[#E2E8F0]'
+      }`}
+    >
       <div
         ref={containerRef}
+        style={{ backgroundColor: isDark ? '#090E1A' : '#E2E8F0' }}
         className="relative z-0 isolate h-full w-full"
         aria-label="Mapa interactivo de precaución situacional"
       />
@@ -280,7 +283,11 @@ export default function HexMapClient({
             onClick={onBackToGlobe}
             aria-label="Volver al globo"
             title="Volver al globo"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#E2E8F0] bg-white/95 text-[#475569] shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md transition hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border backdrop-blur-md transition ${
+              isDark
+                ? 'border-[#1F2937] bg-[#111827]/95 text-[#94A3B8] shadow-[0_8px_24px_rgba(0,0,0,0.4)] hover:bg-[#1E293B] hover:text-[#F8FAFC]'
+                : 'border-[#E2E8F0] bg-white/95 text-[#475569] shadow-[0_8px_24px_rgba(15,23,42,0.08)] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+            }`}
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
@@ -291,38 +298,76 @@ export default function HexMapClient({
             onClick={onOpenSearch}
             aria-label="Cambiar zona"
             title="Cambiar zona"
-            className="inline-flex h-10 min-w-0 max-w-[calc(100vw-8rem)] items-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white/95 px-3.5 text-sm font-semibold text-[#0F172A] shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md transition hover:border-[#CBD5E1] hover:bg-[#F8FAFC] disabled:opacity-60 sm:max-w-[340px]"
+            className={`inline-flex h-10 min-w-0 max-w-[calc(100vw-8rem)] items-center gap-2 rounded-2xl border px-3.5 text-sm font-semibold backdrop-blur-md transition disabled:opacity-60 sm:max-w-[340px] ${
+              isDark
+                ? 'border-[#1F2937] bg-[#111827]/95 text-[#F8FAFC] shadow-[0_8px_24px_rgba(0,0,0,0.4)] hover:border-[#334155] hover:bg-[#1E293B]'
+                : 'border-[#E2E8F0] bg-white/95 text-[#0F172A] shadow-[0_8px_24px_rgba(15,23,42,0.08)] hover:border-[#CBD5E1] hover:bg-[#F8FAFC]'
+            }`}
           >
             {isAnalyzing ? (
-              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#1D4ED8]" />
+              <Loader2
+                className={`h-4 w-4 shrink-0 animate-spin ${
+                  isDark ? 'text-[#3B82F6]' : 'text-[#1D4ED8]'
+                }`}
+              />
             ) : (
-              <MapPin className="h-4 w-4 shrink-0 text-[#1D4ED8]" />
+              <MapPin
+                className={`h-4 w-4 shrink-0 ${
+                  isDark ? 'text-[#3B82F6]' : 'text-[#1D4ED8]'
+                }`}
+              />
             )}
             <span className="truncate">
               {isAnalyzing ? 'Analizando zona...' : locationTitle}
             </span>
-            <Search className="ml-0.5 h-3.5 w-3.5 shrink-0 text-[#64748B]" />
+            <Search
+              className={`ml-0.5 h-3.5 w-3.5 shrink-0 ${
+                isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
+              }`}
+            />
           </button>
         </div>
 
         <div className="pointer-events-auto flex items-center gap-1.5">
           {record.weather ? (
             <div
-              className={`inline-flex h-10 items-center gap-2 rounded-2xl border px-3 text-xs font-medium shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md ${
+              className={`inline-flex h-10 items-center gap-2 rounded-2xl border px-3 text-xs font-medium backdrop-blur-md ${
                 record.weather.isAlert
-                  ? 'border-[#D97706]/40 bg-[#FFFBEB]/95 text-[#B45309]'
-                  : 'border-[#E2E8F0] bg-white/95 text-[#0F172A]'
+                  ? isDark
+                    ? 'border-[#D97706]/50 bg-[#451A03]/90 text-[#FCD34D] shadow-[0_8px_24px_rgba(0,0,0,0.4)]'
+                    : 'border-[#D97706]/40 bg-[#FFFBEB]/95 text-[#B45309] shadow-[0_8px_24px_rgba(15,23,42,0.08)]'
+                  : isDark
+                    ? 'border-[#1F2937] bg-[#111827]/95 text-[#F8FAFC] shadow-[0_8px_24px_rgba(0,0,0,0.4)]'
+                    : 'border-[#E2E8F0] bg-white/95 text-[#0F172A] shadow-[0_8px_24px_rgba(15,23,42,0.08)]'
               }`}
             >
               {record.weather.isAlert ? (
-                <AlertTriangle className="h-4 w-4 shrink-0 text-[#D97706]" />
+                <AlertTriangle
+                  className={`h-4 w-4 shrink-0 ${
+                    isDark ? 'text-[#FBBF24]' : 'text-[#D97706]'
+                  }`}
+                />
               ) : (
-                <CloudSun className="h-4 w-4 shrink-0 text-[#1D4ED8]" />
+                <CloudSun
+                  className={`h-4 w-4 shrink-0 ${
+                    isDark ? 'text-[#3B82F6]' : 'text-[#1D4ED8]'
+                  }`}
+                />
               )}
               <span className="font-bold tabular-nums">
                 {record.weather.temperatureC.toFixed(0)}°C
               </span>
-              <span className="hidden text-[#475569] sm:inline">
+              <span
+                className={`hidden sm:inline ${
+                  record.weather.isAlert
+                    ? isDark
+                      ? 'text-[#FDE68A]'
+                      : 'text-[#B45309]'
+                    : isDark
+                      ? 'text-[#94A3B8]'
+                      : 'text-[#475569]'
+                }`}
+              >
                 {record.weather.conditionLabel}
               </span>
             </div>
@@ -330,32 +375,25 @@ export default function HexMapClient({
 
           <button
             type="button"
-            onClick={() =>
-              setMapStyle((current) =>
-                current === 'streets' ? 'dark' : 'streets',
-              )
-            }
-            aria-label={
-              mapStyle === 'streets'
-                ? 'Cambiar a mapa oscuro'
-                : 'Cambiar a mapa claro'
-            }
-            title={
-              mapStyle === 'streets'
-                ? 'Cambiar a mapa oscuro'
-                : 'Cambiar a mapa claro'
-            }
-            className="inline-flex h-10 items-center gap-1.5 rounded-2xl border border-[#E2E8F0] bg-white/95 px-3 text-xs font-semibold text-[#0F172A] shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md transition hover:bg-[#F1F5F9]"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            aria-pressed={isDark}
+            title={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            className={`inline-flex h-10 items-center gap-1.5 rounded-2xl border px-3 text-xs font-semibold backdrop-blur-md transition ${
+              isDark
+                ? 'border-[#1F2937] bg-[#111827]/95 text-[#F8FAFC] shadow-[0_8px_24px_rgba(0,0,0,0.4)] hover:bg-[#1E293B]'
+                : 'border-[#E2E8F0] bg-white/95 text-[#0F172A] shadow-[0_8px_24px_rgba(15,23,42,0.08)] hover:bg-[#F1F5F9]'
+            }`}
           >
-            {mapStyle === 'streets' ? (
+            {isDark ? (
               <>
-                <Moon className="h-4 w-4 text-[#475569]" />
-                <span className="hidden sm:inline">Oscuro</span>
+                <Sun className="h-4 w-4 text-[#FBBF24]" />
+                <span className="hidden sm:inline">Claro</span>
               </>
             ) : (
               <>
-                <Sun className="h-4 w-4 text-[#D97706]" />
-                <span className="hidden sm:inline">Claro</span>
+                <Moon className="h-4 w-4 text-[#475569]" />
+                <span className="hidden sm:inline">Oscuro</span>
               </>
             )}
           </button>
@@ -375,20 +413,40 @@ export default function HexMapClient({
                 href={source.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="pointer-events-auto group flex items-start gap-2.5 rounded-xl border border-[#E2E8F0] bg-white/95 px-3 py-2.5 text-left shadow-[0_6px_20px_rgba(15,23,42,0.08)] backdrop-blur-md transition hover:border-[#1D4ED8]/45 hover:bg-white"
+                className={`pointer-events-auto group flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left backdrop-blur-md transition ${
+                  isDark
+                    ? 'border-[#1F2937] bg-[#111827]/95 shadow-[0_6px_20px_rgba(0,0,0,0.35)] hover:border-[#3B82F6]/50 hover:bg-[#1E293B]'
+                    : 'border-[#E2E8F0] bg-white/95 shadow-[0_6px_20px_rgba(15,23,42,0.08)] hover:border-[#1D4ED8]/45 hover:bg-white'
+                }`}
               >
                 <span
                   className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${meta.dotClass}`}
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="line-clamp-2 text-xs font-semibold leading-snug text-[#0F172A] group-hover:text-[#1D4ED8]">
+                  <span
+                    className={`line-clamp-2 text-xs font-semibold leading-snug ${
+                      isDark
+                        ? 'text-[#F8FAFC] group-hover:text-[#60A5FA]'
+                        : 'text-[#0F172A] group-hover:text-[#1D4ED8]'
+                    }`}
+                  >
                     {source.title}
                   </span>
-                  <span className="mt-0.5 block truncate text-[11px] text-[#64748B]">
+                  <span
+                    className={`mt-0.5 block truncate text-[11px] ${
+                      isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
+                    }`}
+                  >
                     {source.source}
                   </span>
                 </span>
-                <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#94A3B8] group-hover:text-[#1D4ED8]" />
+                <ExternalLink
+                  className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                    isDark
+                      ? 'text-[#64748B] group-hover:text-[#60A5FA]'
+                      : 'text-[#94A3B8] group-hover:text-[#1D4ED8]'
+                  }`}
+                />
               </a>
             );
           })}

@@ -14,7 +14,8 @@ import {
   Navigation,
   ShieldCheck,
 } from 'lucide-react';
-import type { AnalyzeResponse } from '@/features/risk-analysis/types';
+import type { AnalyzeResponse, RiskLevel } from '@/features/risk-analysis/types';
+import { useAppTheme } from '@/features/theme/useAppTheme';
 import {
   buildNavigationLinks,
   formatLocationTitle,
@@ -33,6 +34,18 @@ export interface SituationalPanelProps {
   onReportSubmitted: (updated: AnalyzeResponse) => void;
 }
 
+const DARK_RISK_BADGE_MAP: Record<RiskLevel, string> = {
+  LOW: 'bg-[#0D9488]/15 text-[#5EEAD4] border-[#0D9488]/40',
+  MODERATE: 'bg-[#D97706]/15 text-[#FCD34D] border-[#D97706]/40',
+  HIGH: 'bg-[#E11D48]/15 text-[#FDA4AF] border-[#E11D48]/40',
+};
+
+const DARK_RISK_TEXT_MAP: Record<RiskLevel, string> = {
+  LOW: 'text-[#2DD4BF]',
+  MODERATE: 'text-[#FBBF24]',
+  HIGH: 'text-[#FB7185]',
+};
+
 export function SituationalPanel({
   analysis,
   showNeighbors,
@@ -42,6 +55,7 @@ export function SituationalPanel({
   onCompareNeighbors,
   onReportSubmitted,
 }: SituationalPanelProps) {
+  const { isDark } = useAppTheme();
   const [showReportForm, setShowReportForm] = useState(false);
   const [isMobileExpanded, setIsMobileExpanded] = useState(false);
   const [copiedLocation, setCopiedLocation] = useState(false);
@@ -115,17 +129,31 @@ export function SituationalPanel({
   return (
     <aside
       aria-label="Resumen situacional de la zona"
-      className="pointer-events-auto w-full max-w-2xl overflow-visible rounded-2xl border border-[#E2E8F0] bg-white/96 shadow-[0_16px_48px_rgba(15,23,42,0.12)] backdrop-blur-md"
+      className={`pointer-events-auto w-full max-w-2xl overflow-visible rounded-2xl border backdrop-blur-md transition-colors duration-200 ${
+        isDark
+          ? 'border-[#1F2937] bg-[#111827]/95 shadow-[0_16px_48px_rgba(0,0,0,0.5)]'
+          : 'border-[#E2E8F0] bg-white/96 shadow-[0_16px_48px_rgba(15,23,42,0.12)]'
+      }`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E2E8F0] px-4 py-3">
+      <div
+        className={`flex flex-wrap items-center justify-between gap-2.5 border-b px-4 py-3 ${
+          isDark ? 'border-[#1F2937]' : 'border-[#E2E8F0]'
+        }`}
+      >
         <div className="flex flex-wrap items-center gap-2.5">
           <span
-            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-bold ${risk.badgeClass}`}
+            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-bold ${
+              isDark ? DARK_RISK_BADGE_MAP[record.riskLevel] : risk.badgeClass
+            }`}
           >
             <span className={`h-2.5 w-2.5 rounded-full ${risk.dotClass}`} />
             <span>{risk.label}</span>
           </span>
-          <span className="text-sm font-semibold tabular-nums text-[#0F172A]">
+          <span
+            className={`text-sm font-semibold tabular-nums ${
+              isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
+            }`}
+          >
             {Math.round(record.riskScore)}/100
           </span>
         </div>
@@ -133,7 +161,13 @@ export function SituationalPanel({
         <div className="flex items-center gap-1.5">
           <div className="hidden flex-wrap items-center gap-1.5 sm:flex">
             {activeCategories.length === 0 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F7F8FA] px-2.5 py-1 text-xs font-medium text-[#475569]">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
+                  isDark
+                    ? 'border-[#1F2937] bg-[#1E293B] text-[#94A3B8]'
+                    : 'border-[#E2E8F0] bg-[#F7F8FA] text-[#475569]'
+                }`}
+              >
                 <span className="h-2 w-2 rounded-full bg-[#0D9488]" />
                 <span>Sin alertas activas</span>
               </span>
@@ -143,11 +177,19 @@ export function SituationalPanel({
                 return (
                   <span
                     key={key}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F7F8FA] px-2.5 py-1 text-xs font-medium text-[#475569]"
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
+                      isDark
+                        ? 'border-[#1F2937] bg-[#1E293B] text-[#94A3B8]'
+                        : 'border-[#E2E8F0] bg-[#F7F8FA] text-[#475569]'
+                    }`}
                   >
                     <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} />
                     <span>{meta.label}</span>
-                    <span className="font-semibold tabular-nums text-[#0F172A]">
+                    <span
+                      className={`font-semibold tabular-nums ${
+                        isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
+                      }`}
+                    >
                       {record.categories[key]}
                     </span>
                   </span>
@@ -160,7 +202,11 @@ export function SituationalPanel({
             type="button"
             onClick={() => setIsMobileExpanded((prev) => !prev)}
             aria-expanded={isMobileExpanded}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] px-2.5 py-1.5 text-xs font-semibold text-[#475569] transition hover:text-[#0F172A] sm:hidden"
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition sm:hidden ${
+              isDark
+                ? 'border-[#1F2937] bg-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC]'
+                : 'border-[#E2E8F0] bg-[#F7F8FA] text-[#475569] hover:text-[#0F172A]'
+            }`}
           >
             <span>{isMobileExpanded ? 'Ocultar' : 'Ver detalle'}</span>
             {isMobileExpanded ? (
@@ -173,7 +219,11 @@ export function SituationalPanel({
       </div>
 
       {!isMobileExpanded ? (
-        <p className="line-clamp-1 px-4 pt-2.5 text-xs leading-relaxed text-[#475569] sm:hidden">
+        <p
+          className={`line-clamp-1 px-4 pt-2.5 text-xs leading-relaxed sm:hidden ${
+            isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
+          }`}
+        >
           {record.aiSummary}
         </p>
       ) : null}
@@ -183,16 +233,36 @@ export function SituationalPanel({
           isMobileExpanded ? 'block' : 'hidden'
         } max-h-[42vh] space-y-3 overflow-y-auto px-4 py-3.5 sm:block sm:max-h-[40vh]`}
       >
-        <p className="line-clamp-3 text-sm leading-relaxed text-[#0F172A]">
+        <p
+          className={`line-clamp-3 text-sm leading-relaxed ${
+            isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
+          }`}
+        >
           {record.aiSummary}
         </p>
 
-        <div className="flex items-start gap-2.5 rounded-xl border border-[#E2E8F0] bg-[#F7F8FA] px-3 py-2.5">
+        <div
+          className={`flex items-start gap-2.5 rounded-xl border px-3 py-2.5 ${
+            isDark
+              ? 'border-[#1F2937] bg-[#0B1220]'
+              : 'border-[#E2E8F0] bg-[#F7F8FA]'
+          }`}
+        >
           <ShieldCheck
-            className={`mt-0.5 h-4 w-4 shrink-0 ${risk.textClass}`}
+            className={`mt-0.5 h-4 w-4 shrink-0 ${
+              isDark ? DARK_RISK_TEXT_MAP[record.riskLevel] : risk.textClass
+            }`}
           />
-          <p className="text-xs leading-relaxed text-[#475569]">
-            <span className="font-semibold text-[#0F172A]">
+          <p
+            className={`text-xs leading-relaxed ${
+              isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
+            }`}
+          >
+            <span
+              className={`font-semibold ${
+                isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
+              }`}
+            >
               Recomendación:{' '}
             </span>
             {record.preventiveAdvice}
@@ -201,7 +271,13 @@ export function SituationalPanel({
 
         <div className="flex flex-wrap items-center gap-1.5 sm:hidden">
           {activeCategories.length === 0 ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F7F8FA] px-2.5 py-1 text-xs font-medium text-[#475569]">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
+                isDark
+                  ? 'border-[#1F2937] bg-[#1E293B] text-[#94A3B8]'
+                  : 'border-[#E2E8F0] bg-[#F7F8FA] text-[#475569]'
+              }`}
+            >
               <span className="h-2 w-2 rounded-full bg-[#0D9488]" />
               <span>Sin alertas activas</span>
             </span>
@@ -211,11 +287,19 @@ export function SituationalPanel({
               return (
                 <span
                   key={key}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F7F8FA] px-2.5 py-1 text-xs font-medium text-[#475569]"
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
+                    isDark
+                      ? 'border-[#1F2937] bg-[#1E293B] text-[#94A3B8]'
+                      : 'border-[#E2E8F0] bg-[#F7F8FA] text-[#475569]'
+                  }`}
                 >
                   <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} />
                   <span>{meta.label}</span>
-                  <span className="font-semibold tabular-nums text-[#0F172A]">
+                  <span
+                    className={`font-semibold tabular-nums ${
+                      isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
+                    }`}
+                  >
                     {record.categories[key]}
                   </span>
                 </span>
@@ -234,13 +318,21 @@ export function SituationalPanel({
                   href={source.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex max-w-[220px] shrink-0 items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs text-[#0F172A]"
+                  className={`inline-flex max-w-[220px] shrink-0 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs ${
+                    isDark
+                      ? 'border-[#1F2937] bg-[#1E293B] text-[#F8FAFC]'
+                      : 'border-[#E2E8F0] bg-white text-[#0F172A]'
+                  }`}
                 >
                   <span
                     className={`h-2 w-2 shrink-0 rounded-full ${meta.dotClass}`}
                   />
                   <span className="truncate font-medium">{source.title}</span>
-                  <ExternalLink className="h-3 w-3 shrink-0 text-[#64748B]" />
+                  <ExternalLink
+                    className={`h-3 w-3 shrink-0 ${
+                      isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
+                    }`}
+                  />
                 </a>
               );
             })}
@@ -257,21 +349,40 @@ export function SituationalPanel({
         ) : null}
       </div>
 
-      <div className="border-t border-[#E2E8F0] px-4 py-3">
+      <div
+        className={`border-t px-4 py-3 ${
+          isDark ? 'border-[#1F2937]' : 'border-[#E2E8F0]'
+        }`}
+      >
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div
             className={`${
               isMobileExpanded ? 'flex' : 'hidden'
             } order-2 items-center justify-between gap-3 sm:order-1 sm:flex sm:justify-start`}
           >
-            <span className="text-xs text-[#64748B]">Actualizado recién</span>
-            <span aria-hidden="true" className="hidden text-[#CBD5E1] sm:inline">
+            <span
+              className={`text-xs ${
+                isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
+              }`}
+            >
+              Actualizado recién
+            </span>
+            <span
+              aria-hidden="true"
+              className={`hidden sm:inline ${
+                isDark ? 'text-[#334155]' : 'text-[#CBD5E1]'
+              }`}
+            >
               ·
             </span>
             <button
               type="button"
               onClick={handleToggleReportForm}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B] transition hover:text-[#0F172A]"
+              className={`inline-flex items-center gap-1.5 text-xs font-medium transition ${
+                isDark
+                  ? 'text-[#94A3B8] hover:text-[#F8FAFC]'
+                  : 'text-[#64748B] hover:text-[#0F172A]'
+              }`}
             >
               <Flag className="h-3.5 w-3.5" />
               <span>
@@ -286,7 +397,11 @@ export function SituationalPanel({
               aria-haspopup="dialog"
               aria-expanded={showNavMenu}
               onClick={() => onSetNavMenuOpen(!showNavMenu)}
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0F172A] px-4 text-sm font-semibold text-white transition hover:bg-[#1E293B] sm:order-2 sm:w-auto"
+              className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition sm:order-2 sm:w-auto ${
+                isDark
+                  ? 'bg-[#F8FAFC] text-[#0F172A] hover:bg-[#E2E8F0]'
+                  : 'bg-[#0F172A] text-white hover:bg-[#1E293B]'
+              }`}
             >
               <Navigation className="h-4 w-4" />
               <span>Cómo ir</span>
@@ -297,15 +412,27 @@ export function SituationalPanel({
               disabled={isComparingNeighbors}
               onClick={onCompareNeighbors}
               className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition disabled:opacity-60 sm:order-1 sm:w-auto ${
-                showNeighbors
-                  ? 'border-[#CBD5E1] bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0]'
-                  : 'border-[#CBD5E1] bg-white text-[#0F172A] hover:bg-[#F8FAFC]'
+                isDark
+                  ? showNeighbors
+                    ? 'border-[#334155] bg-[#1E293B] text-[#F8FAFC] hover:bg-[#334155]'
+                    : 'border-[#1F2937] bg-[#0B1220] text-[#F8FAFC] hover:bg-[#1E293B]'
+                  : showNeighbors
+                    ? 'border-[#CBD5E1] bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0]'
+                    : 'border-[#CBD5E1] bg-white text-[#0F172A] hover:bg-[#F8FAFC]'
               }`}
             >
               {isComparingNeighbors ? (
-                <Loader2 className="h-4 w-4 animate-spin text-[#475569]" />
+                <Loader2
+                  className={`h-4 w-4 animate-spin ${
+                    isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
+                  }`}
+                />
               ) : (
-                <Hexagon className="h-4 w-4 text-[#475569]" />
+                <Hexagon
+                  className={`h-4 w-4 ${
+                    isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
+                  }`}
+                />
               )}
               <span>
                 {isComparingNeighbors
@@ -325,18 +452,32 @@ export function SituationalPanel({
                 aria-modal="true"
                 aria-label="Elegir aplicación para ir"
                 onClick={() => onSetNavMenuOpen(false)}
-                className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-[2px]"
+                className={`fixed inset-0 z-[1200] flex items-center justify-center p-4 backdrop-blur-[2px] ${
+                  isDark ? 'bg-black/65' : 'bg-slate-950/40'
+                }`}
               >
                 <div
                   onClick={(event) => event.stopPropagation()}
-                  className="w-full max-w-xs rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-[0_24px_60px_rgba(15,23,42,0.28)]"
+                  className={`w-full max-w-xs rounded-2xl border p-4 ${
+                    isDark
+                      ? 'border-[#1F2937] bg-[#111827] shadow-[0_24px_60px_rgba(0,0,0,0.6)]'
+                      : 'border-[#E2E8F0] bg-white shadow-[0_24px_60px_rgba(15,23,42,0.28)]'
+                  }`}
                 >
                   <div className="mb-3 flex items-center justify-between">
                     <div className="min-w-0 pr-2">
-                      <h3 className="text-sm font-bold text-[#0F172A]">
+                      <h3
+                        className={`text-sm font-bold ${
+                          isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
+                        }`}
+                      >
                         Ir a esta zona con...
                       </h3>
-                      <p className="truncate text-xs text-[#64748B]">
+                      <p
+                        className={`truncate text-xs ${
+                          isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
+                        }`}
+                      >
                         {locationTitle}
                       </p>
                     </div>
@@ -344,7 +485,11 @@ export function SituationalPanel({
                       type="button"
                       onClick={() => onSetNavMenuOpen(false)}
                       aria-label="Cerrar"
-                      className="rounded-lg p-1.5 text-[#64748B] transition hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                      className={`rounded-lg p-1.5 transition ${
+                        isDark
+                          ? 'text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F8FAFC]'
+                          : 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+                      }`}
                     >
                       ✕
                     </button>
@@ -356,30 +501,54 @@ export function SituationalPanel({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => onSetNavMenuOpen(false)}
-                      className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#0F172A] transition hover:border-[#1D4ED8]/40 hover:bg-[#EFF6FF]"
+                      className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-semibold transition ${
+                        isDark
+                          ? 'border-[#1F2937] bg-[#0B1220] text-[#F8FAFC] hover:border-[#3B82F6]/50 hover:bg-[#1E293B]'
+                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#1D4ED8]/40 hover:bg-[#EFF6FF]'
+                      }`}
                     >
                       <span>Google Maps</span>
-                      <ExternalLink className="h-4 w-4 text-[#1D4ED8]" />
+                      <ExternalLink
+                        className={`h-4 w-4 ${
+                          isDark ? 'text-[#60A5FA]' : 'text-[#1D4ED8]'
+                        }`}
+                      />
                     </a>
                     <a
                       href={navLinks.uber}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => onSetNavMenuOpen(false)}
-                      className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#0F172A] transition hover:border-[#0F172A]/40 hover:bg-[#F1F5F9]"
+                      className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-semibold transition ${
+                        isDark
+                          ? 'border-[#1F2937] bg-[#0B1220] text-[#F8FAFC] hover:border-[#64748B]/50 hover:bg-[#1E293B]'
+                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#0F172A]/40 hover:bg-[#F1F5F9]'
+                      }`}
                     >
                       <span>Uber</span>
-                      <ExternalLink className="h-4 w-4 text-[#0F172A]" />
+                      <ExternalLink
+                        className={`h-4 w-4 ${
+                          isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
+                        }`}
+                      />
                     </a>
                     <a
                       href={navLinks.waze}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => onSetNavMenuOpen(false)}
-                      className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#0F172A] transition hover:border-[#0D9488]/40 hover:bg-[#ECFDF5]"
+                      className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-semibold transition ${
+                        isDark
+                          ? 'border-[#1F2937] bg-[#0B1220] text-[#F8FAFC] hover:border-[#0D9488]/50 hover:bg-[#1E293B]'
+                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#0D9488]/40 hover:bg-[#ECFDF5]'
+                      }`}
                     >
                       <span>Waze</span>
-                      <ExternalLink className="h-4 w-4 text-[#0D9488]" />
+                      <ExternalLink
+                        className={`h-4 w-4 ${
+                          isDark ? 'text-[#2DD4BF]' : 'text-[#0D9488]'
+                        }`}
+                      />
                     </a>
                   </div>
 
@@ -388,12 +557,24 @@ export function SituationalPanel({
                     onClick={() => {
                       void handleCopyLocation();
                     }}
-                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#CBD5E1] px-3 py-2 text-xs font-medium text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+                    className={`mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed px-3 py-2 text-xs font-medium transition ${
+                      isDark
+                        ? 'border-[#334155] text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F8FAFC]'
+                        : 'border-[#CBD5E1] text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
+                    }`}
                   >
                     {copiedLocation ? (
-                      <Check className="h-3.5 w-3.5 text-[#0D9488]" />
+                      <Check
+                        className={`h-3.5 w-3.5 ${
+                          isDark ? 'text-[#2DD4BF]' : 'text-[#0D9488]'
+                        }`}
+                      />
                     ) : (
-                      <Copy className="h-3.5 w-3.5 text-[#64748B]" />
+                      <Copy
+                        className={`h-3.5 w-3.5 ${
+                          isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
+                        }`}
+                      />
                     )}
                     <span>
                       {copiedLocation
