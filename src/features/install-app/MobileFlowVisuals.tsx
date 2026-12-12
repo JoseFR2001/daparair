@@ -606,6 +606,7 @@ function RadarDecisionMockup({ isDark }: { isDark: boolean }) {
 export function MobileFlowVisuals({ isDark }: MobileFlowVisualsProps) {
   return (
     <section
+      id="pasos"
       aria-labelledby="mobile-flow-heading"
       className={`border-b transition-colors duration-200 ${
         isDark
@@ -628,8 +629,8 @@ export function MobileFlowVisuals({ isDark }: MobileFlowVisualsProps) {
               isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
             }`}
           >
-            Del mensaje de WhatsApp al veredicto del radar en tres pantallas,
-            sin instalar apps pesadas.
+            Instalala en segundos, compartí cualquier ubicación desde WhatsApp y
+            decidí antes de salir.
           </p>
         </div>
 
@@ -637,19 +638,19 @@ export function MobileFlowVisuals({ isDark }: MobileFlowVisualsProps) {
           <PhoneFrame
             isDark={isDark}
             stepNumber={1}
-            title="Desde WhatsApp"
-            description="Compartí una ubicación del chat y elegí ¿Da para ir? en el menú Compartir."
+            title="Agregá a inicio (0 MB)"
+            description="Instalá desde Chrome o Safari en segundos y accedé como una app nativa."
           >
-            <WhatsAppShareMockup isDark={isDark} />
+            <AddToHomeMockup isDark={isDark} />
           </PhoneFrame>
 
           <PhoneFrame
             isDark={isDark}
             stepNumber={2}
-            title="Agregá a inicio (0 MB)"
-            description="Instalá desde Chrome o Safari en segundos y accedé como una app nativa."
+            title="Compartí desde WhatsApp"
+            description="Tocá una ubicación del chat y elegí ¿Da para ir? directo en el menú Compartir."
           >
-            <AddToHomeMockup isDark={isDark} />
+            <WhatsAppShareMockup isDark={isDark} />
           </PhoneFrame>
 
           <PhoneFrame

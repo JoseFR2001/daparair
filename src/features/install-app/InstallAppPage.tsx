@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowDown,
@@ -12,7 +13,6 @@ import {
   PlusSquare,
   RefreshCw,
   Share,
-  Smartphone,
   Sun,
 } from 'lucide-react';
 import { BrandMark } from '@/features/how-it-works/BrandMark';
@@ -206,112 +206,116 @@ export function InstallAppPage() {
           />
 
           <div className="relative mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-            <div className="max-w-2xl">
-              <div
-                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${
-                  isDark
-                    ? 'border-[#334155] bg-[#111827] text-[#CBD5E1]'
-                    : 'border-[#CBD5E1] bg-white text-[#334155]'
-                }`}
-              >
-                <Smartphone
-                  className={`h-3.5 w-3.5 ${
-                    isDark ? 'text-[#3B82F6]' : 'text-[#1D4ED8]'
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+              <div className="lg:col-span-6">
+                <h1
+                  id="install-hero-heading"
+                  className={`text-3xl font-extrabold tracking-[-0.03em] sm:text-5xl sm:leading-[1.08] ${
+                    isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
                   }`}
-                  aria-hidden="true"
-                />
-                <span>App Web Progresiva (PWA)</span>
-              </div>
-
-              <h1
-                id="install-hero-heading"
-                className={`mt-5 text-3xl font-extrabold tracking-[-0.03em] sm:text-5xl sm:leading-[1.08] ${
-                  isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
-                }`}
-              >
-                Instalá ¿Da para ir? en tu celular
-              </h1>
-
-              <p
-                className={`mt-4 text-base leading-relaxed sm:text-lg ${
-                  isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
-                }`}
-              >
-                Es una PWA liviana —sin APK, sin tiendas y ocupa casi cero
-                espacio— que agrega{' '}
-                <strong
-                  className={isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'}
                 >
-                  ¿Da para ir?
-                </strong>{' '}
-                directo al menú{' '}
-                <strong
-                  className={isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'}
-                >
-                  Compartir de WhatsApp
-                </strong>{' '}
-                en Android.
-              </p>
+                  Instalá ¿Da para ir? en tu celular
+                </h1>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                {installStatus === 'prompt-ready' ||
-                installStatus === 'installing' ? (
-                  <button
-                    type="button"
-                    disabled={installStatus === 'installing'}
-                    onClick={() => {
-                      void handleInstallClick();
-                    }}
-                    className={`inline-flex h-12 items-center gap-2 rounded-xl px-6 text-sm font-semibold text-white shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 ${
-                      isDark
-                        ? 'bg-[#3B82F6] hover:bg-[#2563EB] focus-visible:outline-[#3B82F6]'
-                        : 'bg-[#1D4ED8] hover:bg-[#1E40AF] focus-visible:outline-[#1D4ED8]'
-                    }`}
+                <p
+                  className={`mt-4 text-base leading-relaxed sm:text-lg ${
+                    isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
+                  }`}
+                >
+                  Ocupa 0 MB, no requiere tiendas ni APK y suma{' '}
+                  <strong
+                    className={isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'}
                   >
-                    <Download className="h-4 w-4" aria-hidden="true" />
-                    <span>
-                      {installStatus === 'installing'
-                        ? 'Abriendo instalador...'
-                        : 'Instalar ahora'}
-                    </span>
-                  </button>
-                ) : installStatus === 'installed' ? (
-                  <div
-                    role="status"
-                    className={`inline-flex h-12 items-center gap-2 rounded-xl border px-4 text-sm font-semibold ${
-                      isDark
-                        ? 'border-[#065F46] bg-[#064E3B]/40 text-[#34D399]'
-                        : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
-                    }`}
+                    ¿Da para ir?
+                  </strong>{' '}
+                  directo al menú{' '}
+                  <strong
+                    className={isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'}
                   >
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    <span>Ya está instalada en este dispositivo</span>
-                  </div>
-                ) : (
-                  <>
-                    <span
-                      role="status"
-                      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold ${
+                    Compartir de WhatsApp
+                  </strong>{' '}
+                  en Android.
+                </p>
+
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  {installStatus === 'prompt-ready' ||
+                  installStatus === 'installing' ? (
+                    <button
+                      type="button"
+                      disabled={installStatus === 'installing'}
+                      onClick={() => {
+                        void handleInstallClick();
+                      }}
+                      className={`inline-flex h-12 items-center gap-2 rounded-xl px-6 text-sm font-semibold text-white shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 ${
                         isDark
-                          ? 'border-[#334155] bg-[#111827] text-[#CBD5E1]'
-                          : 'border-[#CBD5E1] bg-white text-[#475569]'
+                          ? 'bg-[#3B82F6] hover:bg-[#2563EB] focus-visible:outline-[#3B82F6]'
+                          : 'bg-[#1D4ED8] hover:bg-[#1E40AF] focus-visible:outline-[#1D4ED8]'
                       }`}
                     >
-                      Instalación manual en 2 pasos
-                    </span>
+                      <Download className="h-4 w-4" aria-hidden="true" />
+                      <span>
+                        {installStatus === 'installing'
+                          ? 'Abriendo instalador...'
+                          : 'Instalar ahora'}
+                      </span>
+                    </button>
+                  ) : installStatus === 'installed' ? (
+                    <div
+                      role="status"
+                      className={`inline-flex h-12 items-center gap-2 rounded-xl border px-4 text-sm font-semibold ${
+                        isDark
+                          ? 'border-[#065F46] bg-[#064E3B]/40 text-[#34D399]'
+                          : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
+                      }`}
+                    >
+                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                      <span>Ya está instalada en este dispositivo</span>
+                    </div>
+                  ) : (
                     <a
                       href="#guia-instalacion"
-                      className={`inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-semibold text-white shadow-xs transition ${
+                      className={`inline-flex h-12 items-center gap-2 rounded-xl px-6 text-sm font-semibold text-white shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
                         isDark
-                          ? 'bg-[#3B82F6] hover:bg-[#2563EB]'
-                          : 'bg-[#1D4ED8] hover:bg-[#1E40AF]'
+                          ? 'bg-[#3B82F6] hover:bg-[#2563EB] focus-visible:outline-[#3B82F6]'
+                          : 'bg-[#1D4ED8] hover:bg-[#1E40AF] focus-visible:outline-[#1D4ED8]'
                       }`}
                     >
-                      <span>Ver guía paso a paso</span>
-                      <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                      <Download className="h-4 w-4" aria-hidden="true" />
+                      <span>Instalar ahora</span>
                     </a>
-                  </>
-                )}
+                  )}
+
+                  <a
+                    href="#pasos"
+                    className={`inline-flex h-12 items-center gap-2 rounded-xl border px-5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                      isDark
+                        ? 'border-[#334155] bg-[#111827] text-[#E2E8F0] hover:border-[#475569] hover:bg-[#1E293B] focus-visible:outline-[#3B82F6]'
+                        : 'border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#94A3B8] hover:bg-[#F8FAFC] focus-visible:outline-[#1D4ED8]'
+                    }`}
+                  >
+                    <span>Ver pasos</span>
+                    <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6">
+                <div
+                  className={`overflow-hidden rounded-3xl border shadow-2xl transition-colors duration-200 ${
+                    isDark
+                      ? 'border-[#1E293B] bg-[#0F172A] shadow-black/50'
+                      : 'border-[#E2E8F0] bg-white shadow-slate-900/15'
+                  }`}
+                >
+                  <Image
+                    src="/install-hero.jpg"
+                    alt="Teléfono con ¿Da para ir? instalado y listo para consultar zonas desde WhatsApp"
+                    width={1200}
+                    height={900}
+                    priority
+                    className="block h-auto w-full object-cover"
+                  />
+                </div>
               </div>
             </div>
           </div>

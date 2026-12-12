@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { InstallAppPage } from './InstallAppPage';
 
@@ -75,8 +81,27 @@ describe('InstallAppPage', () => {
     });
   });
 
+  describe('hero split and visual asset', () => {
+    it('renders the hero image, primary CTA, quick-jump link, and omits the generic PWA eyebrow pill', () => {
+      render(<InstallAppPage />);
+
+      expect(screen.queryByText(/^app web progresiva \(pwa\)$/i)).toBeNull();
+
+      const heroImage = screen.getByRole('img', {
+        name: /teléfono con ¿da para ir\? instalado y listo para consultar zonas desde whatsapp/i,
+      });
+      expect(heroImage).toBeTruthy();
+
+      const installCta = screen.getByRole('link', { name: /instalar ahora/i });
+      expect(installCta.getAttribute('href')).toBe('#guia-instalacion');
+
+      const stepsJump = screen.getByRole('link', { name: /ver pasos/i });
+      expect(stepsJump.getAttribute('href')).toBe('#pasos');
+    });
+  });
+
   describe('mobile flow visual mockups', () => {
-    it('renders all 3 stylized phone mockup steps with WhatsApp share, install prompt, and radar verdict', () => {
+    it('renders all 3 phone mockup steps in chronological order: install, WhatsApp share, and radar decision', () => {
       render(<InstallAppPage />);
 
       expect(
@@ -86,31 +111,61 @@ describe('InstallAppPage', () => {
         }),
       ).toBeTruthy();
 
+      const step1 = screen
+        .getByRole('heading', {
+          level: 3,
+          name: /^agregá a inicio \(0 mb\)$/i,
+        })
+        .closest('article');
+      const step2 = screen
+        .getByRole('heading', {
+          level: 3,
+          name: /^compartí desde whatsapp$/i,
+        })
+        .closest('article');
+      const step3 = screen
+        .getByRole('heading', {
+          level: 3,
+          name: /^decidí en 2 segundos$/i,
+        })
+        .closest('article');
+
+      expect(step1).not.toBeNull();
+      expect(step2).not.toBeNull();
+      expect(step3).not.toBeNull();
+
+      expect(within(step1 as HTMLElement).getByText('Paso 1')).toBeTruthy();
       expect(
-        screen.getByRole('heading', { level: 3, name: /^desde whatsapp$/i }),
+        within(step1 as HTMLElement).getByText('Instalar aplicación'),
       ).toBeTruthy();
-      expect(screen.getByText('Compartir ubicación con')).toBeTruthy();
+      expect(
+        within(step1 as HTMLElement).getByText(/en safari:.*agregar a inicio/i),
+      ).toBeTruthy();
+
+      expect(within(step2 as HTMLElement).getByText('Paso 2')).toBeTruthy();
+      expect(
+        within(step2 as HTMLElement).getByText('Compartir ubicación con'),
+      ).toBeTruthy();
+
+      expect(within(step3 as HTMLElement).getByText('Paso 3')).toBeTruthy();
+      expect(
+        within(step3 as HTMLElement).getByText('Da para ir · 18'),
+      ).toBeTruthy();
+      expect(within(step3 as HTMLElement).getByText('Cómo ir')).toBeTruthy();
+      expect(
+        within(step3 as HTMLElement).getByText('Google Maps'),
+      ).toBeTruthy();
+      expect(within(step3 as HTMLElement).getByText('Uber')).toBeTruthy();
+      expect(within(step3 as HTMLElement).getByText('Waze')).toBeTruthy();
 
       expect(
-        screen.getByRole('heading', {
-          level: 3,
-          name: /agregá a inicio \(0 mb\)/i,
-        }),
+        (step1 as HTMLElement).compareDocumentPosition(step2 as HTMLElement) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
-      expect(screen.getByText('Instalar aplicación')).toBeTruthy();
-      expect(screen.getByText(/en safari:.*agregar a inicio/i)).toBeTruthy();
-
       expect(
-        screen.getByRole('heading', {
-          level: 3,
-          name: /decidí en 2 segundos/i,
-        }),
+        (step2 as HTMLElement).compareDocumentPosition(step3 as HTMLElement) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
-      expect(screen.getByText('Da para ir · 18')).toBeTruthy();
-      expect(screen.getByText('Cómo ir')).toBeTruthy();
-      expect(screen.getByText('Google Maps')).toBeTruthy();
-      expect(screen.getByText('Uber')).toBeTruthy();
-      expect(screen.getByText('Waze')).toBeTruthy();
     });
   });
 
