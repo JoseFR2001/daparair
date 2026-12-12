@@ -1,0 +1,181 @@
+import { describe, expect, it } from 'vitest';
+import {
+  buildAnalyzePayload,
+  DEMO_PRESETS,
+  escapeHtml,
+  formatCoordinates,
+  formatLatencyPill,
+  formatLocationTitle,
+  getCategoryMeta,
+  getRiskVisualConfig,
+  isValidBoundary,
+} from './mapHelpers';
+
+describe('world-map helpers', () => {
+  describe('DEMO_PRESETS', () => {
+    it('provides the 3 quick-demo presets with valid coordinates', () => {
+      expect(DEMO_PRESETS).toHaveLength(3);
+      expect(DEMO_PRESETS.map((preset) => preset.label)).toEqual([
+        'Formosa Centro',
+        'Palermo, Buenos Aires',
+        'CDMX Centro',
+      ]);
+
+      for (const preset of DEMO_PRESETS) {
+        expect(preset.lat).toBeGreaterThanOrEqual(-90);
+        expect(preset.lat).toBeLessThanOrEqual(90);
+        expect(preset.lng).toBeGreaterThanOrEqual(-180);
+        expect(preset.lng).toBeLessThanOrEqual(180);
+      }
+    });
+  });
+
+  describe('getRiskVisualConfig', () => {
+    it('returns emerald styling and Spanish label for LOW risk', () => {
+      const config = getRiskVisualConfig('LOW');
+      expect(config.label).toBe('Precaución Baja');
+      expect(config.hex).toBe('#10B981');
+      expect(config.fillOpacity).toBeGreaterThan(0);
+    });
+
+    it('returns amber styling and Spanish label for MODERATE risk', () => {
+      const config = getRiskVisualConfig('MODERATE');
+      expect(config.label).toBe('Precaución Moderada');
+      expect(config.hex).toBe('#F59E0B');
+    });
+
+    it('returns rose styling and Spanish label for HIGH risk', () => {
+      const config = getRiskVisualConfig('HIGH');
+      expect(config.label).toBe('Alerta Alta');
+      expect(config.hex).toBe('#F43F5E');
+    });
+  });
+
+  describe('getCategoryMeta', () => {
+    it('maps each reportable category to its neutral Spanish label', () => {
+      expect(getCategoryMeta('security').label).toBe('Seguridad');
+      expect(getCategoryMeta('weather').label).toBe('Clima');
+      expect(getCategoryMeta('infrastructure').label).toBe('Infraestructura');
+    });
+  });
+
+  describe('formatCoordinates', () => {
+    it('formats southern and western coordinates with S and O hemispheres', () => {
+      expect(formatCoordinates(-26.1849, -58.1731)).toBe(
+        '26.1849° S, 58.1731° O',
+      );
+    });
+
+    it('formats northern and eastern coordinates with N and E hemispheres', () => {
+      expect(formatCoordinates(40.4168, 3.7038)).toBe('40.4168° N, 3.7038° E');
+    });
+  });
+
+  describe('formatLatencyPill', () => {
+    it('returns DynamoDB pill when served from cache under 100ms', () => {
+      const pill = formatLatencyPill(true, 42);
+      expect(pill.isCached).toBe(true);
+      expect(pill.label).toBe('DynamoDB <100ms');
+      expect(pill.detail).toContain('42 ms');
+    });
+
+    it('returns Bedrock IA pill in seconds when uncached latency >= 1000ms', () => {
+      const pill = formatLatencyPill(false, 1450);
+      expect(pill.isCached).toBe(false);
+      expect(pill.label).toBe('Bedrock IA');
+      expect(pill.detail).toBe('1.5 s');
+    });
+
+    it('returns Bedrock IA pill in milliseconds when uncached latency < 1000ms', () => {
+      const pill = formatLatencyPill(false, 680);
+      expect(pill.isCached).toBe(false);
+      expect(pill.label).toBe('Bedrock IA');
+      expect(pill.detail).toBe('680 ms');
+    });
+  });
+
+  describe('formatLocationTitle', () => {
+    it('joins unique non-empty geographic segments', () => {
+      expect(formatLocationTitle('Palermo', 'Buenos Aires', 'Argentina')).toBe(
+        'Palermo, Buenos Aires, Argentina',
+      );
+    });
+
+    it('deduplicates repeated city and neighborhood names case-insensitively', () => {
+      expect(formatLocationTitle('Formosa', 'formosa', 'Argentina')).toBe(
+        'Formosa, Argentina',
+      );
+    });
+
+    it('returns fallback label when all segments are empty', () => {
+      expect(formatLocationTitle('', '   ', '')).toBe('Ubicación analizada');
+    });
+  });
+
+  describe('isValidBoundary', () => {
+    it('returns true for a valid hexagon polygon', () => {
+      const hex: [number, number][] = [
+        [-26.18, -58.17],
+        [-26.185, -58.165],
+        [-26.19, -58.17],
+        [-26.19, -58.18],
+        [-26.185, -58.185],
+        [-26.18, -58.18],
+      ];
+      expect(isValidBoundary(hex)).toBe(true);
+    });
+
+    it('returns false when fewer than 3 vertices are provided', () => {
+      expect(
+        isValidBoundary([
+          [-26.18, -58.17],
+          [-26.19, -58.18],
+        ]),
+      ).toBe(false);
+    });
+
+    it('returns false when any coordinate is out of geographic bounds', () => {
+      expect(
+        isValidBoundary([
+          [95, -58.17],
+          [-26.185, -58.165],
+          [-26.19, -58.17],
+        ]),
+      ).toBe(false);
+    });
+  });
+
+  describe('buildAnalyzePayload', () => {
+    it('parses direct lat, lng coordinates into numeric fields', () => {
+      expect(buildAnalyzePayload(' -26.1849, -58.1731 ')).toEqual({
+        lat: -26.1849,
+        lng: -58.1731,
+      });
+    });
+
+    it('passes Google Maps URLs as trimmed input strings', () => {
+      const url = 'https://www.google.com/maps/@-34.5889,-58.4305,15z';
+      expect(buildAnalyzePayload(`  ${url}  `)).toEqual({ input: url });
+    });
+
+    it('passes city names as trimmed input strings', () => {
+      expect(buildAnalyzePayload('Formosa Centro')).toEqual({
+        input: 'Formosa Centro',
+      });
+    });
+
+    it('falls back to input string when numeric values exceed valid bounds', () => {
+      expect(buildAnalyzePayload('120.5, 250.2')).toEqual({
+        input: '120.5, 250.2',
+      });
+    });
+  });
+
+  describe('escapeHtml', () => {
+    it('escapes HTML special characters safely', () => {
+      expect(escapeHtml('<script>"alert(\'x\')&"</script>')).toBe(
+        '&lt;script&gt;&quot;alert(&#39;x&#39;)&amp;&quot;&lt;/script&gt;',
+      );
+    });
+  });
+});
