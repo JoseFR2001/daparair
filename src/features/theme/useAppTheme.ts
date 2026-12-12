@@ -51,7 +51,9 @@ export function useAppTheme(): UseAppThemeResult {
   }, []);
 
   useEffect(() => {
-    document.body.style.backgroundColor = isDark ? DARK_BODY_BG : LIGHT_BODY_BG;
+    const bg = isDark ? DARK_BODY_BG : LIGHT_BODY_BG;
+    document.documentElement.style.backgroundColor = bg;
+    document.body.style.backgroundColor = bg;
   }, [isDark]);
 
   const toggleTheme = useCallback(() => {

@@ -17,27 +17,61 @@ describe('InstallAppPage', () => {
     it('renders header, main, navigation, and footer landmarks with links back to /', () => {
       render(<InstallAppPage />);
 
-      expect(screen.getByRole('banner')).toBeTruthy();
+      const header = screen.getByRole('banner');
+      const footer = screen.getByRole('contentinfo');
+
+      expect(header).toBeTruthy();
       expect(screen.getByRole('main')).toBeTruthy();
-      expect(screen.getByRole('contentinfo')).toBeTruthy();
+      expect(footer).toBeTruthy();
       expect(
         screen.getByRole('navigation', { name: /navegación principal/i }),
       ).toBeTruthy();
 
-      const homeLinks = [
-        screen.getByRole('link', { name: /¿da para ir\?/i }),
-        screen.getByRole('link', { name: /abrir el mapa/i }),
-        screen.getByRole('link', { name: /volver al mapa/i }),
-      ];
+      const headerBrandLink = within(header).getByRole('link', {
+        name: /¿da para ir\?/i,
+      });
+      const headerMapLink = within(header).getByRole('link', {
+        name: /abrir el mapa/i,
+      });
+      expect(headerBrandLink.getAttribute('href')).toBe('/');
+      expect(headerMapLink.getAttribute('href')).toBe('/');
 
-      for (const link of homeLinks) {
-        expect(link.getAttribute('href')).toBe('/');
-      }
+      const footerMapLink = within(footer).getByRole('link', {
+        name: /abrir el mapa/i,
+      });
+      const howItWorksLink = within(footer).getByRole('link', {
+        name: /¿cómo funciona\?/i,
+      });
+      const installAnchorLink = within(footer).getByRole('link', {
+        name: /instalar app/i,
+      });
+
+      expect(footerMapLink.getAttribute('href')).toBe('/');
+      expect(howItWorksLink.getAttribute('href')).toBe('/como-funciona');
+      expect(installAnchorLink.getAttribute('href')).toBe('#guia-instalacion');
+
+      expect(footerMapLink.className).toContain('min-h-[44px]');
+      expect(howItWorksLink.className).toContain('min-h-[44px]');
+      expect(installAnchorLink.className).toContain('min-h-[44px]');
+
+      expect(
+        within(footer).getByText(
+          /radar situacional urbano y climático para decidir antes de salir\./i,
+        ),
+      ).toBeTruthy();
+      expect(
+        within(footer).getByText(
+          /info orientativa\. ante emergencias, llamá al 911\./i,
+        ),
+      ).toBeTruthy();
+      expect(
+        within(footer).getByText(/pwa · android & iphone/i),
+      ).toBeTruthy();
     });
   });
 
   describe('Android and iPhone install instructions', () => {
-    it('renders the hero heading, Android Chrome and WhatsApp guide, iPhone Safari guide, and benefits strip', () => {
+    it('renders the hero heading, trust strip, Android and iPhone guides, and omits the redundant benefits section', () => {
       render(<InstallAppPage />);
 
       expect(
@@ -45,6 +79,32 @@ describe('InstallAppPage', () => {
           level: 1,
           name: /instalá ¿da para ir\? en tu celular/i,
         }),
+      ).toBeTruthy();
+
+      expect(
+        screen.getByText(
+          /0 mb, sin tiendas ni apk\. en android aparece directo en compartir de whatsapp; en iphone se abre a pantalla completa\./i,
+        ),
+      ).toBeTruthy();
+
+      expect(screen.getByText('0 MB')).toBeTruthy();
+      expect(screen.getByText('sin APK ni tiendas')).toBeTruthy();
+      expect(screen.getByText('1 toque')).toBeTruthy();
+      expect(screen.getByText('desde WhatsApp')).toBeTruthy();
+      expect(screen.getByText('15 seg')).toBeTruthy();
+      expect(screen.getByText('de instalación')).toBeTruthy();
+      expect(screen.getByText('100%')).toBeTruthy();
+      expect(screen.getByText('siempre actualizada')).toBeTruthy();
+
+      expect(
+        screen.queryByRole('heading', {
+          level: 2,
+          name: /por qué conviene instalarla/i,
+        }),
+      ).toBeNull();
+
+      expect(
+        screen.getByText(/tarda menos de 15 segundos\. sin descargas\./i),
       ).toBeTruthy();
 
       expect(
@@ -67,36 +127,39 @@ describe('InstallAppPage', () => {
           name: /iphone \(safari\)/i,
         }),
       ).toBeTruthy();
+      expect(screen.getByText('Pantalla completa')).toBeTruthy();
+      expect(screen.getByText('En 2 toques')).toBeTruthy();
       expect(screen.getByText(/compartir → agregar a inicio/i)).toBeTruthy();
 
-      expect(
-        screen.getByRole('heading', {
-          level: 2,
-          name: /por qué conviene instalarla/i,
-        }),
-      ).toBeTruthy();
-      expect(screen.getByText('1 toque desde WhatsApp')).toBeTruthy();
-      expect(screen.getByText('0 MB / sin APK')).toBeTruthy();
-      expect(screen.getByText('Siempre actualizada')).toBeTruthy();
+      const androidTab = screen.getByRole('tab', { name: 'Android' });
+      const iphoneTab = screen.getByRole('tab', { name: 'iPhone' });
+      expect(androidTab.getAttribute('aria-selected')).toBe('true');
+      expect(iphoneTab.getAttribute('aria-selected')).toBe('false');
+
+      fireEvent.click(iphoneTab);
+      expect(androidTab.getAttribute('aria-selected')).toBe('false');
+      expect(iphoneTab.getAttribute('aria-selected')).toBe('true');
     });
   });
 
   describe('hero split and visual asset', () => {
-    it('renders the hero image, primary CTA, quick-jump link, and omits the generic PWA eyebrow pill', () => {
+    it('renders the hero image with top-right framing, primary CTA only, and omits the generic PWA eyebrow pill', () => {
       render(<InstallAppPage />);
 
       expect(screen.queryByText(/^app web progresiva \(pwa\)$/i)).toBeNull();
 
       const heroImage = screen.getByRole('img', {
-        name: /teléfono con ¿da para ir\? instalado y listo para consultar zonas desde whatsapp/i,
+        name: /ilustración 3d de un repartidor usando ¿da para ir\? sobre un mapa hexagonal/i,
       });
       expect(heroImage).toBeTruthy();
+      expect(heroImage.getAttribute('src')).toContain('install-hero-3d.jpg');
+      expect(heroImage.className).toContain('object-cover');
+      expect(heroImage.className).toContain('object-right');
 
       const installCta = screen.getByRole('link', { name: /instalar ahora/i });
       expect(installCta.getAttribute('href')).toBe('#guia-instalacion');
 
-      const stepsJump = screen.getByRole('link', { name: /ver pasos/i });
-      expect(stepsJump.getAttribute('href')).toBe('#pasos');
+      expect(screen.queryByRole('link', { name: /ver pasos/i })).toBeNull();
     });
   });
 
@@ -110,6 +173,8 @@ describe('InstallAppPage', () => {
           name: /así se ve en tu celular/i,
         }),
       ).toBeTruthy();
+
+      expect(screen.getByText('Deslizá para ver los 3 pasos →')).toBeTruthy();
 
       const step1 = screen
         .getByRole('heading', {
@@ -138,25 +203,32 @@ describe('InstallAppPage', () => {
       expect(
         within(step1 as HTMLElement).getByText('Instalar aplicación'),
       ).toBeTruthy();
+      expect(within(step1 as HTMLElement).getByText('Cancelar')).toBeTruthy();
+      expect(within(step1 as HTMLElement).getByText('Instalar')).toBeTruthy();
       expect(
-        within(step1 as HTMLElement).getByText(/en safari:.*agregar a inicio/i),
-      ).toBeTruthy();
+        within(step1 as HTMLElement).queryByText(/en safari/i),
+      ).toBeNull();
 
       expect(within(step2 as HTMLElement).getByText('Paso 2')).toBeTruthy();
       expect(
+        within(step2 as HTMLElement).getByText('Cliente · Marketplace'),
+      ).toBeTruthy();
+      expect(
         within(step2 as HTMLElement).getByText('Compartir ubicación con'),
+      ).toBeTruthy();
+      expect(
+        within(step2 as HTMLElement).getByText('Google Maps'),
       ).toBeTruthy();
 
       expect(within(step3 as HTMLElement).getByText('Paso 3')).toBeTruthy();
       expect(
         within(step3 as HTMLElement).getByText('Da para ir · 18'),
       ).toBeTruthy();
-      expect(within(step3 as HTMLElement).getByText('Cómo ir')).toBeTruthy();
       expect(
-        within(step3 as HTMLElement).getByText('Google Maps'),
+        within(step3 as HTMLElement).getByText('Sin incidentes recientes. 22 °C.'),
       ).toBeTruthy();
-      expect(within(step3 as HTMLElement).getByText('Uber')).toBeTruthy();
-      expect(within(step3 as HTMLElement).getByText('Waze')).toBeTruthy();
+      expect(within(step3 as HTMLElement).getByText('Cómo ir')).toBeTruthy();
+      expect(within(step3 as HTMLElement).getByText('Comparar')).toBeTruthy();
 
       expect(
         (step1 as HTMLElement).compareDocumentPosition(step2 as HTMLElement) &
@@ -190,6 +262,9 @@ describe('InstallAppPage', () => {
       expect(toggleToLight.getAttribute('aria-pressed')).toBe('true');
       expect(root?.getAttribute('data-theme')).toBe('dark');
       expect(root?.className).toContain('bg-[#090E1A]');
+      expect(document.documentElement.style.backgroundColor).toBe(
+        document.body.style.backgroundColor,
+      );
 
       fireEvent.click(toggleToLight);
 

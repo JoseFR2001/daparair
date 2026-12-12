@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react';
 import {
-  Car,
-  Compass,
+  ArrowLeft,
+  Check,
+  CheckCheck,
   Copy,
+  Lock,
   MapPin,
+  Moon,
   MoreVertical,
-  Navigation,
-  Send,
-  Share,
+  Phone,
+  Search,
   Wifi,
 } from 'lucide-react';
 import { BrandMark } from '@/features/how-it-works/BrandMark';
@@ -115,56 +117,216 @@ function PhoneFrame({
   );
 }
 
-function WhatsAppShareMockup({ isDark }: { isDark: boolean }) {
+function AddToHomeMockup({ isDark }: { isDark: boolean }) {
   return (
-    <div className="flex flex-1 flex-col justify-between">
-      <div className="flex flex-col">
+    <div className="flex flex-1 flex-col overflow-hidden">
+      <div
+        className={`flex items-center gap-2 border-b px-2.5 py-2 ${
+          isDark
+            ? 'border-[#1E293B] bg-[#161B22]'
+            : 'border-[#E2E8F0] bg-[#FFFFFF]'
+        }`}
+      >
         <div
-          className={`flex items-center gap-2 border-b px-3 py-2 ${
-            isDark
-              ? 'border-[#1E293B] bg-[#0F172A]'
-              : 'border-[#E2E8F0] bg-[#ECFDF5]'
+          className={`flex min-w-0 flex-1 items-center gap-1.5 rounded-full px-2.5 py-1 ${
+            isDark ? 'bg-[#21262D] text-[#E2E8F0]' : 'bg-[#F1F3F4] text-[#202124]'
           }`}
         >
-          <span
+          <Lock
+            className={`h-2.5 w-2.5 shrink-0 ${
+              isDark ? 'text-[#94A3B8]' : 'text-[#5F6368]'
+            }`}
             aria-hidden="true"
-            className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold ${
-              isDark
-                ? 'bg-[#065F46] text-[#A7F3D0]'
-                : 'bg-[#047857] text-white'
+          />
+          <span className="truncate text-[9.5px] font-medium">
+            daparair.amplify.app
+          </span>
+        </div>
+
+        <span
+          aria-hidden="true"
+          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border-[1.5px] text-[8.5px] font-bold tabular-nums ${
+            isDark
+              ? 'border-[#94A3B8] text-[#CBD5E1]'
+              : 'border-[#5F6368] text-[#3C4043]'
+          }`}
+        >
+          1
+        </span>
+
+        <MoreVertical
+          className={`h-3.5 w-3.5 shrink-0 ${
+            isDark ? 'text-[#94A3B8]' : 'text-[#5F6368]'
+          }`}
+          aria-hidden="true"
+        />
+      </div>
+
+      <div className="relative flex flex-1 flex-col justify-end overflow-hidden p-3">
+        <div
+          aria-hidden="true"
+          className={`absolute inset-0 ${
+            isDark ? 'bg-[#091322]' : 'bg-[#EAF1F8]'
+          }`}
+        >
+          <svg
+            viewBox="0 0 260 320"
+            fill="none"
+            className="h-full w-full opacity-70"
+          >
+            <rect
+              x="24"
+              y="32"
+              width="66"
+              height="48"
+              rx="6"
+              fill={isDark ? '#0E2438' : '#D5E9DB'}
+            />
+            <rect
+              x="160"
+              y="120"
+              width="74"
+              height="52"
+              rx="6"
+              fill={isDark ? '#111D30' : '#DCE6F2'}
+            />
+            <path
+              d="M0 78H260M0 164H260M0 248H260M98 0V320M184 0V320"
+              stroke={isDark ? '#1A2D46' : '#FFFFFF'}
+              strokeWidth="6"
+            />
+            <polygon
+              points="130,68 164,88 164,128 130,148 96,128 96,88"
+              fill={isDark ? '#10B981' : '#059669'}
+              fillOpacity="0.22"
+              stroke={isDark ? '#34D399' : '#059669'}
+              strokeWidth="2"
+            />
+          </svg>
+        </div>
+
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[#020617]/50 backdrop-blur-[1px]"
+        />
+
+        <div
+          className={`relative z-10 mb-1 rounded-2xl border p-3.5 shadow-xl ${
+            isDark
+              ? 'border-[#334155] bg-[#1F242D] text-[#F8FAFC]'
+              : 'border-[#E2E8F0] bg-white text-[#202124]'
+          }`}
+        >
+          <p
+            className={`text-[12.5px] font-bold tracking-[-0.01em] ${
+              isDark ? 'text-[#F8FAFC]' : 'text-[#202124]'
             }`}
           >
-            F
-          </span>
-          <div className="min-w-0 leading-tight">
-            <p
-              className={`truncate text-[11px] font-bold ${
-                isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
+            Instalar aplicación
+          </p>
+
+          <div className="mt-3 flex items-center gap-2.5">
+            <div
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
+                isDark
+                  ? 'border-[#334155] bg-[#0F172A]'
+                  : 'border-[#E2E8F0] bg-[#F8FAFC]'
               }`}
             >
-              Fede · Salida
-            </p>
-            <p
-              className={`text-[9px] ${
-                isDark ? 'text-[#34D399]' : 'text-[#047857]'
+              <BrandMark className="h-7 w-7" isDark={isDark} />
+            </div>
+            <div className="min-w-0">
+              <p
+                className={`truncate text-[11.5px] font-semibold ${
+                  isDark ? 'text-[#F8FAFC]' : 'text-[#202124]'
+                }`}
+              >
+                ¿Da para ir?
+              </p>
+              <p
+                className={`truncate text-[9.5px] ${
+                  isDark ? 'text-[#94A3B8]' : 'text-[#5F6368]'
+                }`}
+              >
+                daparair.amplify.app
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 flex items-center justify-end gap-2">
+            <span
+              className={`rounded-full px-3 py-1.5 text-[10.5px] font-semibold ${
+                isDark ? 'text-[#93C5FD]' : 'text-[#1A73E8]'
               }`}
             >
-              en línea
-            </p>
+              Cancelar
+            </span>
+            <span
+              className={`rounded-full px-4 py-1.5 text-[10.5px] font-semibold text-white shadow-xs ${
+                isDark ? 'bg-[#3B82F6]' : 'bg-[#1A73E8]'
+              }`}
+            >
+              Instalar
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function WhatsAppShareMockup({ isDark }: { isDark: boolean }) {
+  return (
+    <div
+      className={`flex flex-1 flex-col justify-between overflow-hidden ${
+        isDark ? 'bg-[#0B141A]' : 'bg-[#ECE5DD]'
+      }`}
+    >
+      <div className="flex flex-1 flex-col">
+        <div
+          className={`flex items-center justify-between gap-2 px-2.5 py-2 text-white ${
+            isDark ? 'bg-[#1F2C34]' : 'bg-[#075E54]'
+          }`}
+        >
+          <div className="flex min-w-0 items-center gap-1.5">
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0 text-white/90" aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/20 text-[10px] font-bold text-white"
+            >
+              C
+            </span>
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-[10.5px] font-bold text-white">
+                Cliente · Marketplace
+              </p>
+              <p className="text-[8.5px] text-emerald-200">en línea</p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2 text-white/85" aria-hidden="true">
+            <Phone className="h-3 w-3" />
+            <MoreVertical className="h-3.5 w-3.5" />
           </div>
         </div>
 
-        <div className="px-3 pt-2.5">
+        <div
+          className="relative flex-1 px-2.5 pt-2.5"
+          style={{
+            backgroundImage: isDark
+              ? 'radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px)'
+              : 'radial-gradient(rgba(15,23,42,0.06) 1px, transparent 1px)',
+            backgroundSize: '12px 12px',
+          }}
+        >
           <div
-            className={`w-[86%] rounded-2xl rounded-tl-sm border p-1.5 shadow-xs ${
-              isDark
-                ? 'border-[#1E293B] bg-[#111827]'
-                : 'border-[#E2E8F0] bg-white'
+            className={`w-[88%] rounded-xl rounded-tl-xs p-1.5 shadow-xs ${
+              isDark ? 'bg-[#202C33] text-[#E9EDEF]' : 'bg-white text-[#111B21]'
             }`}
           >
             <div
-              className={`relative h-20 overflow-hidden rounded-xl ${
-                isDark ? 'bg-[#0F1C2E]' : 'bg-[#E6F4EA]'
+              className={`relative h-[78px] overflow-hidden rounded-lg ${
+                isDark ? 'bg-[#132234]' : 'bg-[#EFF3F6]'
               }`}
             >
               <svg
@@ -173,63 +335,75 @@ function WhatsAppShareMockup({ isDark }: { isDark: boolean }) {
                 aria-hidden="true"
                 className="h-full w-full"
               >
-                <path
-                  d="M0 24L200 12M0 58L200 46M48 0L60 84M132 0L120 84"
-                  stroke={isDark ? '#1E3A5F' : '#CBD5E1'}
-                  strokeWidth="6"
+                <rect
+                  x="12"
+                  y="10"
+                  width="46"
+                  height="26"
+                  rx="4"
+                  fill={isDark ? '#14332A' : '#CBEAD3'}
+                />
+                <rect
+                  x="140"
+                  y="44"
+                  width="48"
+                  height="28"
+                  rx="4"
+                  fill={isDark ? '#1B2D42' : '#E2E8F0'}
                 />
                 <path
-                  d="M12 72L90 36L188 64"
-                  stroke={isDark ? '#334155' : '#FFFFFF'}
-                  strokeWidth="3.5"
+                  d="M0 40H200M0 68H200M68 0V84M132 0V84"
+                  stroke={isDark ? '#243B55' : '#FFFFFF'}
+                  strokeWidth="5"
+                />
+                <path
+                  d="M0 22H200M100 0V84"
+                  stroke={isDark ? '#1D324A' : '#DDE5EE'}
+                  strokeWidth="2.5"
                 />
                 <circle
-                  cx="102"
+                  cx="100"
                   cy="40"
-                  r="14"
-                  fill={isDark ? '#3B82F6' : '#1D4ED8'}
-                  fillOpacity="0.22"
+                  r="13"
+                  fill="#3B82F6"
+                  fillOpacity="0.24"
                 />
-                <circle
-                  cx="102"
-                  cy="40"
-                  r="5.5"
-                  fill={isDark ? '#3B82F6' : '#1D4ED8'}
-                />
-                <circle cx="102" cy="40" r="2" fill="#FFFFFF" />
+                <circle cx="100" cy="40" r="5" fill="#2563EB" />
+                <circle cx="100" cy="40" r="2" fill="#FFFFFF" />
               </svg>
               <span
-                className={`absolute bottom-1.5 left-1.5 rounded-md px-1.5 py-0.5 text-[9px] font-semibold ${
+                className={`absolute bottom-1.5 left-1.5 rounded-md px-1.5 py-0.5 text-[8.5px] font-semibold shadow-xs ${
                   isDark
-                    ? 'bg-[#090E1A]/85 text-[#E2E8F0]'
-                    : 'bg-white/90 text-[#0F172A]'
+                    ? 'bg-[#090E1A]/90 text-[#E2E8F0]'
+                    : 'bg-white/95 text-[#0F172A]'
                 }`}
               >
-                Palermo Soho
+                Palermo Soho, CABA
               </span>
             </div>
-            <div className="mt-1.5 flex items-center justify-between px-1">
+
+            <p className="mt-1.5 px-0.5 text-[9.5px] leading-snug font-medium">
+              Te paso la ubicación para la entrega
+            </p>
+            <div className="mt-0.5 flex items-center justify-end gap-1 px-0.5">
               <span
-                className={`text-[10px] font-medium ${
-                  isDark ? 'text-[#CBD5E1]' : 'text-[#334155]'
-                }`}
-              >
-                ¿Nos vemos acá?
-              </span>
-              <span
-                className={`text-[9px] tabular-nums ${
-                  isDark ? 'text-[#64748B]' : 'text-[#94A3B8]'
+                className={`text-[8.5px] tabular-nums ${
+                  isDark ? 'text-[#8696A0]' : 'text-[#667781]'
                 }`}
               >
                 20:14
               </span>
+              <CheckCheck
+                className="h-3 w-3 text-[#53BDEB]"
+                aria-hidden="true"
+              />
             </div>
           </div>
         </div>
       </div>
 
       <div
-        className={`relative z-10 rounded-t-2xl border-t px-3 pt-2.5 pb-3 shadow-[0_-10px_28px_rgba(15,23,42,0.18)] ${
+        className={`relative z-10 rounded-t-2xl border-t px-3 pt-2 pb-3 shadow-[0_-10px_28px_rgba(15,23,42,0.22)] ${
           isDark
             ? 'border-[#334155] bg-[#111827]'
             : 'border-[#E2E8F0] bg-white'
@@ -251,7 +425,7 @@ function WhatsAppShareMockup({ isDark }: { isDark: boolean }) {
           Compartir ubicación con
         </p>
 
-        <div className="mt-2.5 grid grid-cols-4 gap-1.5 text-center">
+        <div className="mt-2.5 grid grid-cols-3 gap-2 text-center">
           <div className="flex flex-col items-center">
             <div
               className={`relative flex h-11 w-11 items-center justify-center rounded-2xl ring-2 ring-offset-2 ${
@@ -263,12 +437,14 @@ function WhatsAppShareMockup({ isDark }: { isDark: boolean }) {
               <BrandMark className="h-8 w-8" isDark={isDark} />
               <span
                 aria-hidden="true"
-                className={`absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full border-2 ${
+                className={`absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full border-2 text-white ${
                   isDark
-                    ? 'border-[#111827] bg-[#34D399]'
+                    ? 'border-[#111827] bg-[#10B981]'
                     : 'border-white bg-[#10B981]'
                 }`}
-              />
+              >
+                <Check className="h-2.5 w-2.5 stroke-[3]" />
+              </span>
             </div>
             <span
               className={`mt-1.5 text-[9px] leading-tight font-bold ${
@@ -280,15 +456,14 @@ function WhatsAppShareMockup({ isDark }: { isDark: boolean }) {
           </div>
 
           {[
-            { label: 'Maps', icon: MapPin },
-            { label: 'Enviar', icon: Send },
+            { label: 'Google Maps', icon: MapPin },
             { label: 'Copiar', icon: Copy },
           ].map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.label}
-                className="flex flex-col items-center opacity-70"
+                className="flex flex-col items-center opacity-75"
               >
                 <div
                   className={`flex h-11 w-11 items-center justify-center rounded-2xl ${
@@ -315,220 +490,135 @@ function WhatsAppShareMockup({ isDark }: { isDark: boolean }) {
   );
 }
 
-function AddToHomeMockup({ isDark }: { isDark: boolean }) {
-  return (
-    <div className="flex flex-1 flex-col justify-between px-3 pt-1 pb-2.5">
-      <div
-        className={`flex items-center justify-between rounded-xl border px-2.5 py-1.5 ${
-          isDark
-            ? 'border-[#1E293B] bg-[#111827]'
-            : 'border-[#E2E8F0] bg-white'
-        }`}
-      >
-        <div className="flex items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            className={`h-2 w-2 rounded-full ${
-              isDark ? 'bg-[#34D399]' : 'bg-[#10B981]'
-            }`}
-          />
-          <span
-            className={`text-[10px] font-medium ${
-              isDark ? 'text-[#CBD5E1]' : 'text-[#334155]'
-            }`}
-          >
-            dapara.ir
-          </span>
-        </div>
-        <MoreVertical
-          className={`h-3.5 w-3.5 ${
-            isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
-          }`}
-          aria-hidden="true"
-        />
-      </div>
-
-      <div className="my-2.5 grid grid-cols-4 gap-2.5 px-1.5">
-        {Array.from({ length: 3 }).map((_, idx) => (
-          <div key={idx} className="flex flex-col items-center gap-1">
-            <span
-              aria-hidden="true"
-              className={`h-10 w-10 rounded-2xl ${
-                isDark ? 'bg-[#1E293B]/75' : 'bg-[#E2E8F0]/80'
-              }`}
-            />
-            <span
-              aria-hidden="true"
-              className={`h-1.5 w-7 rounded-full ${
-                isDark ? 'bg-[#1E293B]' : 'bg-[#E2E8F0]'
-              }`}
-            />
-          </div>
-        ))}
-        <div className="flex flex-col items-center gap-1">
-          <div
-            className={`flex h-10 w-10 items-center justify-center rounded-2xl shadow-sm ring-2 ${
-              isDark
-                ? 'bg-[#1E293B] ring-[#3B82F6]/70'
-                : 'bg-white ring-[#1D4ED8]/60'
-            }`}
-          >
-            <BrandMark className="h-8 w-8" isDark={isDark} />
-          </div>
-          <span
-            className={`text-[8.5px] font-bold tracking-tight ${
-              isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
-            }`}
-          >
-            ¿Da para ir?
-          </span>
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <div
-          className={`rounded-2xl border p-3 shadow-sm ${
-            isDark
-              ? 'border-[#334155] bg-[#111827]'
-              : 'border-[#CBD5E1] bg-white'
-          }`}
-        >
-          <div className="flex items-center gap-2.5">
-            <BrandMark className="h-9 w-9 shrink-0" isDark={isDark} />
-            <div className="min-w-0">
-              <p
-                className={`text-xs font-bold ${
-                  isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
-                }`}
-              >
-                Instalar aplicación
-              </p>
-              <p
-                className={`text-[10px] ${
-                  isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
-                }`}
-              >
-                ¿Da para ir? · 0 MB
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-3 flex items-center justify-end gap-2">
-            <span
-              className={`px-2 py-1 text-[10px] font-semibold ${
-                isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
-              }`}
-            >
-              Ahora no
-            </span>
-            <span
-              className={`rounded-lg px-3 py-1 text-[10px] font-bold text-white ${
-                isDark ? 'bg-[#3B82F6]' : 'bg-[#1D4ED8]'
-              }`}
-            >
-              Instalar
-            </span>
-          </div>
-        </div>
-
-        <div
-          className={`flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-[10px] font-medium ${
-            isDark
-              ? 'border-[#1E293B] bg-[#0F172A] text-[#CBD5E1]'
-              : 'border-[#E2E8F0] bg-[#F1F5F9] text-[#334155]'
-          }`}
-        >
-          <Share
-            className={`h-3 w-3 shrink-0 ${
-              isDark ? 'text-[#60A5FA]' : 'text-[#1D4ED8]'
-            }`}
-            aria-hidden="true"
-          />
-          <span>En Safari: &ldquo;Agregar a inicio&rdquo;</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function RadarDecisionMockup({ isDark }: { isDark: boolean }) {
   return (
-    <div className="flex flex-1 flex-col justify-between">
+    <div className="flex flex-1 flex-col justify-between overflow-hidden">
       <div
         className={`relative flex-1 overflow-hidden ${
-          isDark ? 'bg-[#091322]' : 'bg-[#EAF2FA]'
+          isDark ? 'bg-[#091322]' : 'bg-[#EEF3F8]'
         }`}
       >
         <svg
-          viewBox="0 0 260 190"
+          viewBox="0 0 260 220"
           fill="none"
           aria-hidden="true"
           className="h-full w-full"
         >
+          <rect
+            x="16"
+            y="54"
+            width="52"
+            height="42"
+            rx="5"
+            fill={isDark ? '#112925' : '#D5EBD9'}
+          />
+          <rect
+            x="194"
+            y="132"
+            width="50"
+            height="46"
+            rx="5"
+            fill={isDark ? '#122033' : '#E2E8F0'}
+          />
+          <rect
+            x="22"
+            y="132"
+            width="46"
+            height="44"
+            rx="5"
+            fill={isDark ? '#122033' : '#E2E8F0'}
+          />
+          <rect
+            x="194"
+            y="54"
+            width="48"
+            height="42"
+            rx="5"
+            fill={isDark ? '#122033' : '#E2E8F0'}
+          />
           <path
-            d="M0 44L260 22M0 112L260 90M0 164L260 148M56 0L76 190M184 0L168 190"
-            stroke={isDark ? '#16263E' : '#D5E3F2'}
-            strokeWidth="5"
+            d="M0 44H260M0 112H260M0 184H260M76 0V220M184 0V220"
+            stroke={isDark ? '#1B2F4A' : '#FFFFFF'}
+            strokeWidth="6"
+          />
+          <path
+            d="M0 78H260M0 148H260M130 0V220"
+            stroke={isDark ? '#15253C' : '#DFE7F0'}
+            strokeWidth="2.5"
           />
           <polygon
-            points="72,46 102,64 102,98 72,116 42,98 42,64"
-            fill={isDark ? '#1E293B' : '#FFFFFF'}
-            fillOpacity="0.45"
-            stroke={isDark ? '#334155' : '#CBD5E1'}
-            strokeWidth="1.5"
-          />
-          <polygon
-            points="188,52 218,70 218,104 188,122 158,104 158,70"
-            fill={isDark ? '#1E293B' : '#FFFFFF'}
-            fillOpacity="0.45"
-            stroke={isDark ? '#334155' : '#CBD5E1'}
-            strokeWidth="1.5"
-          />
-          <polygon
-            points="130,38 172,62 172,110 130,134 88,110 88,62"
-            fill={isDark ? '#10B981' : '#059669'}
-            fillOpacity={isDark ? '0.26' : '0.2'}
-            stroke={isDark ? '#34D399' : '#047857'}
+            points="130,60 176,86 176,138 130,164 84,138 84,86"
+            fill={isDark ? '#10B981' : '#10B981'}
+            fillOpacity={isDark ? '0.26' : '0.22'}
+            stroke={isDark ? '#34D399' : '#059669'}
             strokeWidth="2.5"
             strokeLinejoin="round"
           />
-          <circle
-            cx="130"
-            cy="86"
-            r="7"
-            fill={isDark ? '#34D399' : '#047857'}
-          />
-          <circle cx="130" cy="86" r="2.5" fill="#FFFFFF" />
         </svg>
 
-        <div className="absolute top-2.5 right-2.5 left-2.5 flex items-center justify-between gap-2">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold tabular-nums shadow-xs ${
+        <div className="absolute top-2.5 right-2 left-2 flex items-center justify-between gap-1.5">
+          <div
+            className={`flex min-w-0 flex-1 items-center justify-between gap-1.5 rounded-full border px-2.5 py-1 shadow-sm ${
               isDark
-                ? 'border-[#065F46] bg-[#064E3B]/90 text-[#34D399]'
-                : 'border-[#A7F3D0] bg-[#ECFDF5]/95 text-[#047857]'
+                ? 'border-[#334155] bg-[#0F172A]/95 text-[#F8FAFC]'
+                : 'border-[#E2E8F0] bg-white/95 text-[#0F172A]'
+            }`}
+          >
+            <span className="flex min-w-0 items-center gap-1.5">
+              <ArrowLeft
+                className={`h-2.5 w-2.5 shrink-0 ${
+                  isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
+                }`}
+                aria-hidden="true"
+              />
+              <span className="truncate text-[9.5px] font-semibold">
+                Palermo Soho
+              </span>
+            </span>
+            <Search
+              className={`h-2.5 w-2.5 shrink-0 ${
+                isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
+              }`}
+              aria-hidden="true"
+            />
+          </div>
+
+          <div
+            className={`flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-[9px] font-semibold tabular-nums shadow-sm ${
+              isDark
+                ? 'border-[#334155] bg-[#0F172A]/95 text-[#E2E8F0]'
+                : 'border-[#E2E8F0] bg-white/95 text-[#334155]'
+            }`}
+          >
+            <span>22°C</span>
+            <Moon
+              className={`h-2.5 w-2.5 ${
+                isDark ? 'text-[#FBBF24]' : 'text-[#64748B]'
+              }`}
+              aria-hidden="true"
+            />
+          </div>
+        </div>
+
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center pt-5">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold tabular-nums shadow-md ${
+              isDark
+                ? 'border-[#34D399]/60 bg-[#0F172A]/95 text-[#F8FAFC]'
+                : 'border-white bg-white/95 text-[#0F172A]'
             }`}
           >
             <span
               aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full bg-current"
+              className="h-2 w-2 rounded-full bg-[#10B981]"
             />
             Da para ir · 18
-          </span>
-          <span
-            className={`rounded-full px-2 py-1 text-[9.5px] font-semibold tabular-nums ${
-              isDark
-                ? 'bg-[#0F172A]/85 text-[#CBD5E1]'
-                : 'bg-white/90 text-[#334155]'
-            }`}
-          >
-            22°C
           </span>
         </div>
       </div>
 
       <div
-        className={`relative z-10 rounded-t-2xl border-t px-3 pt-2.5 pb-3 shadow-[0_-10px_28px_rgba(15,23,42,0.16)] ${
+        className={`relative z-10 rounded-t-2xl border-t px-3 pt-2 pb-3 shadow-[0_-10px_28px_rgba(15,23,42,0.16)] ${
           isDark
             ? 'border-[#334155] bg-[#111827]'
             : 'border-[#E2E8F0] bg-white'
@@ -542,61 +632,33 @@ function RadarDecisionMockup({ isDark }: { isDark: boolean }) {
           />
         </div>
 
-        <div className="flex items-center justify-between">
-          <div>
-            <p
-              className={`text-[11px] font-bold ${
-                isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
-              }`}
-            >
-              Palermo Soho
-            </p>
-            <p
-              className={`text-[9.5px] ${
-                isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
-              }`}
-            >
-              Sin alertas activas · Tránsito fluido
-            </p>
-          </div>
-        </div>
-
         <p
-          className={`mt-2.5 text-[9.5px] font-bold tracking-wider uppercase ${
-            isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
+          className={`text-[10.5px] font-medium ${
+            isDark ? 'text-[#CBD5E1]' : 'text-[#334155]'
           }`}
         >
-          Cómo ir
+          Sin incidentes recientes. 22 °C.
         </p>
 
-        <div className="mt-1.5 grid grid-cols-3 gap-1.5">
-          {[
-            { label: 'Google Maps', icon: Navigation },
-            { label: 'Uber', icon: Car },
-            { label: 'Waze', icon: Compass },
-          ].map((provider) => {
-            const Icon = provider.icon;
-            return (
-              <div
-                key={provider.label}
-                className={`flex flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-center ${
-                  isDark
-                    ? 'border-[#1E293B] bg-[#0F172A] text-[#E2E8F0]'
-                    : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A]'
-                }`}
-              >
-                <Icon
-                  className={`h-3.5 w-3.5 ${
-                    isDark ? 'text-[#60A5FA]' : 'text-[#1D4ED8]'
-                  }`}
-                  aria-hidden="true"
-                />
-                <span className="text-[9px] leading-none font-semibold">
-                  {provider.label}
-                </span>
-              </div>
-            );
-          })}
+        <div className="mt-2.5 grid grid-cols-2 gap-2">
+          <span
+            className={`flex h-8 items-center justify-center rounded-xl text-[10.5px] font-bold shadow-xs ${
+              isDark
+                ? 'bg-[#F8FAFC] text-[#0F172A]'
+                : 'bg-[#0F172A] text-white'
+            }`}
+          >
+            Cómo ir
+          </span>
+          <span
+            className={`flex h-8 items-center justify-center rounded-xl border text-[10.5px] font-semibold ${
+              isDark
+                ? 'border-[#334155] bg-[#0F172A] text-[#F8FAFC]'
+                : 'border-[#CBD5E1] bg-white text-[#0F172A]'
+            }`}
+          >
+            Comparar
+          </span>
         </div>
       </div>
     </div>
@@ -634,7 +696,15 @@ export function MobileFlowVisuals({ isDark }: MobileFlowVisualsProps) {
           </p>
         </div>
 
-        <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-3 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-7 lg:overflow-visible lg:px-0 lg:pb-0">
+        <p
+          className={`mt-6 text-xs font-medium lg:hidden ${
+            isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
+          }`}
+        >
+          Deslizá para ver los 3 pasos →
+        </p>
+
+        <div className="-mx-4 mt-3 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-3 lg:mx-0 lg:mt-8 lg:grid lg:grid-cols-3 lg:gap-7 lg:overflow-visible lg:px-0 lg:pb-0">
           <PhoneFrame
             isDark={isDark}
             stepNumber={1}
@@ -657,7 +727,7 @@ export function MobileFlowVisuals({ isDark }: MobileFlowVisualsProps) {
             isDark={isDark}
             stepNumber={3}
             title="Decidí en 2 segundos"
-            description="Mirá el hexágono del radar y abrí la ruta directo en Google Maps, Uber o Waze."
+            description="Mirá el hexágono del radar, evaluá la zona y abrí tu ruta o compará alternativas."
           >
             <RadarDecisionMockup isDark={isDark} />
           </PhoneFrame>
