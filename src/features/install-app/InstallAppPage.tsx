@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { BrandMark } from '@/features/how-it-works/BrandMark';
 import { useAppTheme } from '@/features/theme/useAppTheme';
+import { MobileFlowVisuals } from './MobileFlowVisuals';
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
@@ -315,6 +316,8 @@ export function InstallAppPage() {
             </div>
           </div>
         </section>
+
+        <MobileFlowVisuals isDark={isDark} />
 
         <section
           id="guia-instalacion"

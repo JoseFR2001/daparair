@@ -75,6 +75,45 @@ describe('InstallAppPage', () => {
     });
   });
 
+  describe('mobile flow visual mockups', () => {
+    it('renders all 3 stylized phone mockup steps with WhatsApp share, install prompt, and radar verdict', () => {
+      render(<InstallAppPage />);
+
+      expect(
+        screen.getByRole('heading', {
+          level: 2,
+          name: /así se ve en tu celular/i,
+        }),
+      ).toBeTruthy();
+
+      expect(
+        screen.getByRole('heading', { level: 3, name: /^desde whatsapp$/i }),
+      ).toBeTruthy();
+      expect(screen.getByText('Compartir ubicación con')).toBeTruthy();
+
+      expect(
+        screen.getByRole('heading', {
+          level: 3,
+          name: /agregá a inicio \(0 mb\)/i,
+        }),
+      ).toBeTruthy();
+      expect(screen.getByText('Instalar aplicación')).toBeTruthy();
+      expect(screen.getByText(/en safari:.*agregar a inicio/i)).toBeTruthy();
+
+      expect(
+        screen.getByRole('heading', {
+          level: 3,
+          name: /decidí en 2 segundos/i,
+        }),
+      ).toBeTruthy();
+      expect(screen.getByText('Da para ir · 18')).toBeTruthy();
+      expect(screen.getByText('Cómo ir')).toBeTruthy();
+      expect(screen.getByText('Google Maps')).toBeTruthy();
+      expect(screen.getByText('Uber')).toBeTruthy();
+      expect(screen.getByText('Waze')).toBeTruthy();
+    });
+  });
+
   describe('dark mode toggle', () => {
     it('switches theme attributes and surface classes when toggled', () => {
       const { container } = render(<InstallAppPage />);
