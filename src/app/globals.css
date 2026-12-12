@@ -35,6 +35,10 @@ body {
   font-family: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
 }
 
+.leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(92%) saturate(70%);
+}
+
 .leaflet-control-attribution {
   background: rgba(7, 11, 20, 0.78) !important;
   color: rgba(148, 163, 184, 0.75) !important;

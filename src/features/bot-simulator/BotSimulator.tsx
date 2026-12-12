@@ -239,7 +239,7 @@ export function BotSimulator({
     : SAMPLE_CHIPS;
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    <div className="fixed bottom-5 right-5 z-[1100] flex flex-col items-end">
       <AnimatePresence>
         {isOpen && (
           <motion.section
@@ -423,6 +423,8 @@ export function BotSimulator({
 
               <form onSubmit={handleSubmit} className="flex items-center gap-2">
                 <input
+                  id="bot-simulator-input"
+                  name="botQuery"
                   type="text"
                   value={inputValue}
                   onChange={(event) => setInputValue(event.target.value)}

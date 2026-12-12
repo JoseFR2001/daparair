@@ -99,6 +99,7 @@ export function LocationModal({
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               id="location-input"
+              name="locationQuery"
               type="text"
               value={query}
               onChange={(event) => {
@@ -108,7 +109,7 @@ export function LocationModal({
                 }
               }}
               disabled={isLoading}
-              placeholder="Pega un link de Google Maps, coordenadas o ciudad..."
+              placeholder="Link de Google Maps, coords o ciudad"
               className="h-12 w-full rounded-xl border border-slate-700/80 bg-[#070B14]/85 pl-10 pr-4 text-sm text-slate-100 placeholder:text-slate-500 transition focus:border-emerald-400/70 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 disabled:opacity-60"
             />
           </div>

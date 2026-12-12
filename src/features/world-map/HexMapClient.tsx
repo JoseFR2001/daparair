@@ -26,8 +26,7 @@ export interface HexMapClientProps {
   onReportSubmitted: (updated: AnalyzeResponse) => void;
 }
 
-const DARK_TILE_URL =
-  'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 export default function HexMapClient({
   analysis,
@@ -62,13 +61,12 @@ export default function HexMapClient({
       worldCopyJump: true,
     });
 
-    L.tileLayer(DARK_TILE_URL, {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      subdomains: 'abcd',
+    L.tileLayer(OSM_TILE_URL, {
+      attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19,
     }).addTo(map);
 
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    L.control.zoom({ position: 'topright' }).addTo(map);
 
     const overlayGroup = L.layerGroup().addTo(map);
     overlayGroupRef.current = overlayGroup;
@@ -148,7 +146,7 @@ export default function HexMapClient({
     <div className="relative h-screen w-screen overflow-hidden bg-[#070B14]">
       <div
         ref={containerRef}
-        className="h-full w-full"
+        className="relative z-0 isolate h-full w-full"
         aria-label="Mapa interactivo de precaución situacional"
       />
 
