@@ -22,6 +22,8 @@ import {
 import { scoreToRiskLevel } from './scoring';
 import { SubmitReportUseCase } from './submitReportUseCase';
 import {
+  CompareNeighborsRequestSchema,
+  CompareNeighborsResponseSchema,
   HttpUrlSchema,
   RecentEventSchema,
   SourceLinkSchema,
@@ -527,5 +529,72 @@ describe('Domain schema security and scoring invariants', () => {
     expect(scoreToRiskLevel(64)).toBe('MODERATE');
     expect(scoreToRiskLevel(65)).toBe('HIGH');
     expect(scoreToRiskLevel(100)).toBe('HIGH');
+  });
+});
+
+describe('CompareNeighbors schemas (types.ts)', () => {
+  it('validates a CompareNeighborsRequest payload with a non-empty h3Index', () => {
+    const valid = CompareNeighborsRequestSchema.safeParse({
+      h3Index: '88a8100c39fffff',
+    });
+    expect(valid.success).toBe(true);
+
+    const empty = CompareNeighborsRequestSchema.safeParse({ h3Index: '   ' });
+    expect(empty.success).toBe(false);
+  });
+
+  it('parses a valid CompareNeighborsResponseSchema payload', () => {
+    const center = latLngToH3(-26.1849, -58.1731);
+    const neighborIds = getNeighborH3Cells(center);
+    const neighbors = neighborIds.map((id, idx) => {
+      const coords = h3ToCenter(id);
+      return {
+        h3Index: id,
+        lat: coords.lat,
+        lng: coords.lng,
+        boundary: h3ToBoundary(id),
+        riskLevel: idx % 2 === 0 ? ('LOW' as const) : ('MODERATE' as const),
+        riskScore: idx % 2 === 0 ? 18 : 47,
+        neighborhood: 'Centro',
+      };
+    });
+
+    const parsed = CompareNeighborsResponseSchema.safeParse({
+      neighbors,
+      analyzedCount: 4,
+      cachedCount: 2,
+    });
+
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.neighbors).toHaveLength(6);
+      expect(parsed.data.analyzedCount).toBe(4);
+      expect(parsed.data.cachedCount).toBe(2);
+    }
+  });
+
+  it('rejects negative counts or invalid risk scores in CompareNeighborsResponseSchema', () => {
+    const negativeCount = CompareNeighborsResponseSchema.safeParse({
+      neighbors: [],
+      analyzedCount: -1,
+      cachedCount: 0,
+    });
+    expect(negativeCount.success).toBe(false);
+
+    const invalidScore = CompareNeighborsResponseSchema.safeParse({
+      neighbors: [
+        {
+          h3Index: '88a8100c39fffff',
+          lat: -26.1849,
+          lng: -58.1731,
+          boundary: [[-26.18, -58.17]],
+          riskLevel: 'HIGH',
+          riskScore: 150,
+        },
+      ],
+      analyzedCount: 1,
+      cachedCount: 0,
+    });
+    expect(invalidScore.success).toBe(false);
   });
 });

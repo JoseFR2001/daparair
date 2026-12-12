@@ -1,6 +1,16 @@
-import { cellToBoundary, cellToLatLng, gridDisk, latLngToCell } from 'h3-js';
+import {
+  cellToBoundary,
+  cellToLatLng,
+  gridDisk,
+  isValidCell,
+  latLngToCell,
+} from 'h3-js';
 
 export const H3_RESOLUTION = 8;
+
+export function isValidH3Cell(h3Index: string): boolean {
+  return isValidCell(h3Index);
+}
 
 export function latLngToH3(lat: number, lng: number): string {
   if (!Number.isFinite(lat) || lat < -90 || lat > 90) {

@@ -127,3 +127,19 @@ export const SubmitReportResponseSchema = z.object({
   neighbors: z.array(NeighborHexSchema).optional(),
 });
 export type SubmitReportResponse = z.infer<typeof SubmitReportResponseSchema>;
+
+export const CompareNeighborsRequestSchema = z.object({
+  h3Index: z.string().trim().min(1),
+});
+export type CompareNeighborsRequest = z.infer<
+  typeof CompareNeighborsRequestSchema
+>;
+
+export const CompareNeighborsResponseSchema = z.object({
+  neighbors: z.array(NeighborHexSchema),
+  analyzedCount: z.number().int().nonnegative(),
+  cachedCount: z.number().int().nonnegative(),
+});
+export type CompareNeighborsResponse = z.infer<
+  typeof CompareNeighborsResponseSchema
+>;

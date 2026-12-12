@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Loader2 } from 'lucide-react';
 import {
   AnalyzeResponseSchema,
+  CompareNeighborsResponseSchema,
   type AnalyzeRequest,
   type AnalyzeResponse,
 } from '@/features/risk-analysis/types';
@@ -36,18 +37,78 @@ const HexMapClient = dynamic(() => import('./HexMapClient'), {
 export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) {
   const [analysis, setAnalysis] = useState<AnalyzeResponse | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [showNeighbors, setShowNeighbors] = useState(false);
+  const [isComparingNeighbors, setIsComparingNeighbors] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showSearchOverlay, setShowSearchOverlay] = useState(false);
 
-  const handleAnalyze = useCallback(async (request: AnalyzeRequest) => {
-    setIsAnalyzing(true);
+  const handleAnalyze = useCallback(
+    async (
+      request: AnalyzeRequest,
+      options?: { preserveNeighbors?: boolean },
+    ) => {
+      setIsAnalyzing(true);
+      setError(null);
+      if (!options?.preserveNeighbors) {
+        setShowNeighbors(false);
+      }
+
+      try {
+        const response = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(request),
+        });
+
+        const raw: unknown = await response.json().catch(() => null);
+        if (!response.ok) {
+          const message =
+            raw &&
+            typeof raw === 'object' &&
+            'error' in raw &&
+            typeof raw.error === 'string'
+              ? raw.error
+              : 'No se pudo analizar la ubicación solicitada. Verifica los datos e intenta nuevamente.';
+          setError(message);
+          return;
+        }
+
+        const parsed = AnalyzeResponseSchema.safeParse(raw);
+        if (!parsed.success) {
+          setError('La respuesta del servidor no tiene el formato esperado.');
+          return;
+        }
+
+        setAnalysis(parsed.data);
+        setShowSearchOverlay(false);
+      } catch {
+        setError('Error de conexión al consultar el servicio de análisis.');
+      } finally {
+        setIsAnalyzing(false);
+      }
+    },
+    [],
+  );
+
+  const handleCompareNeighbors = useCallback(async () => {
+    if (!analysis || isComparingNeighbors) {
+      return;
+    }
+
+    if (showNeighbors) {
+      setShowNeighbors(false);
+      return;
+    }
+
+    const targetH3Index = analysis.record.h3Index;
+    setIsComparingNeighbors(true);
     setError(null);
 
     try {
-      const response = await fetch('/api/analyze', {
+      const response = await fetch('/api/analyze/neighbors', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(request),
+        body: JSON.stringify({ h3Index: targetH3Index }),
       });
 
       const raw: unknown = await response.json().catch(() => null);
@@ -58,35 +119,40 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
           'error' in raw &&
           typeof raw.error === 'string'
             ? raw.error
-            : 'No se pudo analizar la ubicación solicitada. Verifica los datos e intenta nuevamente.';
+            : 'No se pudieron comparar las zonas vecinas.';
         setError(message);
         return;
       }
 
-      const parsed = AnalyzeResponseSchema.safeParse(raw);
+      const parsed = CompareNeighborsResponseSchema.safeParse(raw);
       if (!parsed.success) {
         setError('La respuesta del servidor no tiene el formato esperado.');
         return;
       }
 
-      setAnalysis(parsed.data);
-      setShowSearchOverlay(false);
+      setAnalysis((current) =>
+        current && current.record.h3Index === targetH3Index
+          ? { ...current, neighbors: parsed.data.neighbors }
+          : current,
+      );
+      setShowNeighbors(true);
     } catch {
-      setError('Error de conexión al consultar el servicio de análisis.');
+      setError('Error de conexión al comparar las zonas vecinas.');
     } finally {
-      setIsAnalyzing(false);
+      setIsComparingNeighbors(false);
     }
-  }, []);
+  }, [analysis, isComparingNeighbors, showNeighbors]);
 
   const handleMapClick = useCallback(
     (lat: number, lng: number) => {
-      void handleAnalyze({ lat, lng });
+      void handleAnalyze({ lat, lng }, { preserveNeighbors: true });
     },
     [handleAnalyze],
   );
 
   const handleBotSelectLocation = useCallback(
     (lat: number, lng: number, data?: AnalyzeResponse) => {
+      setShowNeighbors(false);
       if (data) {
         setError(null);
         setAnalysis(data);
@@ -156,8 +222,16 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
             <HexMapClient
               analysis={analysis}
               isAnalyzing={isAnalyzing}
+              showNeighbors={showNeighbors}
+              isComparingNeighbors={isComparingNeighbors}
+              onCompareNeighbors={() => {
+                void handleCompareNeighbors();
+              }}
               onMapClick={handleMapClick}
-              onBackToGlobe={() => setAnalysis(null)}
+              onBackToGlobe={() => {
+                setAnalysis(null);
+                setShowNeighbors(false);
+              }}
               onOpenSearch={() => {
                 setError(null);
                 setShowSearchOverlay(true);

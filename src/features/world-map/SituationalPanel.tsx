@@ -6,6 +6,8 @@ import {
   ChevronUp,
   ExternalLink,
   Flag,
+  Hexagon,
+  Loader2,
   ShieldCheck,
 } from 'lucide-react';
 import type { AnalyzeResponse } from '@/features/risk-analysis/types';
@@ -14,11 +16,17 @@ import { ReportFormPanel } from './ReportFormPanel';
 
 export interface SituationalPanelProps {
   analysis: AnalyzeResponse;
+  showNeighbors: boolean;
+  isComparingNeighbors: boolean;
+  onCompareNeighbors: () => void;
   onReportSubmitted: (updated: AnalyzeResponse) => void;
 }
 
 export function SituationalPanel({
   analysis,
+  showNeighbors,
+  isComparingNeighbors,
+  onCompareNeighbors,
   onReportSubmitted,
 }: SituationalPanelProps) {
   const [showReportForm, setShowReportForm] = useState(false);
@@ -173,20 +181,46 @@ export function SituationalPanel({
             {cacheHit ? 'Cache DynamoDB' : 'Actualizado recién'}
           </span>
 
-          <button
-            type="button"
-            onClick={() => setShowReportForm((current) => !current)}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-              showReportForm
-                ? 'border-[#CBD5E1] bg-[#F1F5F9] text-[#0F172A]'
-                : 'border-[#1D4ED8]/25 bg-[#EFF6FF] text-[#1D4ED8] hover:border-[#1D4ED8]/45 hover:bg-[#DBEAFE]'
-            }`}
-          >
-            <Flag className="h-3.5 w-3.5" />
-            <span>
-              {showReportForm ? 'Ocultar formulario' : 'Reportar incidente'}
-            </span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={isComparingNeighbors}
+              onClick={onCompareNeighbors}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition disabled:opacity-60 ${
+                showNeighbors
+                  ? 'border-[#CBD5E1] bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0]'
+                  : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#1D4ED8]/45 hover:bg-[#F8FAFC]'
+              }`}
+            >
+              {isComparingNeighbors ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#1D4ED8]" />
+              ) : (
+                <Hexagon className="h-3.5 w-3.5 text-[#1D4ED8]" />
+              )}
+              <span>
+                {isComparingNeighbors
+                  ? 'Comparando...'
+                  : showNeighbors
+                    ? 'Ocultar alrededores'
+                    : 'Comparar alrededores'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowReportForm((current) => !current)}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                showReportForm
+                  ? 'border-[#CBD5E1] bg-[#F1F5F9] text-[#0F172A]'
+                  : 'border-[#1D4ED8]/25 bg-[#EFF6FF] text-[#1D4ED8] hover:border-[#1D4ED8]/45 hover:bg-[#DBEAFE]'
+              }`}
+            >
+              <Flag className="h-3.5 w-3.5" />
+              <span>
+                {showReportForm ? 'Ocultar formulario' : 'Reportar incidente'}
+              </span>
+            </button>
+          </div>
         </div>
       </div>
     </aside>

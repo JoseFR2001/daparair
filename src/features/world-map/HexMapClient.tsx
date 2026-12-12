@@ -25,6 +25,9 @@ import { SituationalPanel } from './SituationalPanel';
 export interface HexMapClientProps {
   analysis: AnalyzeResponse;
   isAnalyzing: boolean;
+  showNeighbors: boolean;
+  isComparingNeighbors: boolean;
+  onCompareNeighbors: () => void;
   onMapClick: (lat: number, lng: number) => void;
   onBackToGlobe: () => void;
   onOpenSearch: () => void;
@@ -36,6 +39,9 @@ const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 export default function HexMapClient({
   analysis,
   isAnalyzing,
+  showNeighbors,
+  isComparingNeighbors,
+  onCompareNeighbors,
   onMapClick,
   onBackToGlobe,
   onOpenSearch,
@@ -102,55 +108,57 @@ export default function HexMapClient({
 
     overlayGroup.clearLayers();
 
-    for (const neighbor of neighbors ?? []) {
-      if (!isValidBoundary(neighbor.boundary)) {
-        continue;
-      }
+    if (showNeighbors) {
+      for (const neighbor of neighbors ?? []) {
+        if (!isValidBoundary(neighbor.boundary)) {
+          continue;
+        }
 
-      const neighborLatLngs: L.LatLngExpression[] = neighbor.boundary.map(
-        ([lat, lng]) => [lat, lng],
-      );
-
-      if (neighbor.riskLevel) {
-        const neighborVisual = getRiskVisualConfig(neighbor.riskLevel);
-        const neighborScore = Math.round(neighbor.riskScore ?? 0);
-        const polygon = L.polygon(neighborLatLngs, {
-          color: neighborVisual.hex,
-          weight: 1.5,
-          opacity: 0.78,
-          fillColor: neighborVisual.hex,
-          fillOpacity: 0.16,
-        }).addTo(overlayGroup);
-
-        polygon.bindTooltip(
-          `<div style="font-size:12px;line-height:1.35;"><strong>${escapeHtml(neighborVisual.label)} · ${neighborScore}</strong><div style="font-size:11px;color:#64748B;">Tocar para comparar</div></div>`,
-          { sticky: true, direction: 'top', opacity: 0.96 },
+        const neighborLatLngs: L.LatLngExpression[] = neighbor.boundary.map(
+          ([lat, lng]) => [lat, lng],
         );
 
-        polygon.on('click', (event: L.LeafletMouseEvent) => {
-          L.DomEvent.stopPropagation(event);
-          onMapClickRef.current(neighbor.lat, neighbor.lng);
-        });
-      } else {
-        const polygon = L.polygon(neighborLatLngs, {
-          color: '#64748B',
-          dashArray: '5, 6',
-          weight: 1.5,
-          opacity: 0.65,
-          fillColor: '#64748B',
-          fillOpacity: 0.04,
-        }).addTo(overlayGroup);
+        if (neighbor.riskLevel) {
+          const neighborVisual = getRiskVisualConfig(neighbor.riskLevel);
+          const neighborScore = Math.round(neighbor.riskScore ?? 0);
+          const polygon = L.polygon(neighborLatLngs, {
+            color: neighborVisual.hex,
+            weight: 1.5,
+            opacity: 0.78,
+            fillColor: neighborVisual.hex,
+            fillOpacity: 0.16,
+          }).addTo(overlayGroup);
 
-        polygon.bindTooltip('Tocar para analizar zona vecina', {
-          sticky: true,
-          direction: 'top',
-          opacity: 0.95,
-        });
+          polygon.bindTooltip(
+            `${escapeHtml(neighborVisual.label)} · ${neighborScore} — Tocar para ver`,
+            { sticky: true, direction: 'top', opacity: 0.96 },
+          );
 
-        polygon.on('click', (event: L.LeafletMouseEvent) => {
-          L.DomEvent.stopPropagation(event);
-          onMapClickRef.current(neighbor.lat, neighbor.lng);
-        });
+          polygon.on('click', (event: L.LeafletMouseEvent) => {
+            L.DomEvent.stopPropagation(event);
+            onMapClickRef.current(neighbor.lat, neighbor.lng);
+          });
+        } else {
+          const polygon = L.polygon(neighborLatLngs, {
+            color: '#64748B',
+            dashArray: '5, 6',
+            weight: 1.5,
+            opacity: 0.65,
+            fillColor: '#64748B',
+            fillOpacity: 0.04,
+          }).addTo(overlayGroup);
+
+          polygon.bindTooltip('Tocar para analizar zona vecina', {
+            sticky: true,
+            direction: 'top',
+            opacity: 0.95,
+          });
+
+          polygon.on('click', (event: L.LeafletMouseEvent) => {
+            L.DomEvent.stopPropagation(event);
+            onMapClickRef.current(neighbor.lat, neighbor.lng);
+          });
+        }
       }
     }
 
@@ -192,7 +200,7 @@ export default function HexMapClient({
       interactive: false,
     }).addTo(overlayGroup);
 
-    const targetZoom = 14;
+    const targetZoom = showNeighbors ? 13 : 14;
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
     const targetCenter = isMobile
       ? map.unproject(
@@ -205,7 +213,7 @@ export default function HexMapClient({
       duration: 1.25,
       easeLinearity: 0.25,
     });
-  }, [analysis]);
+  }, [analysis, showNeighbors]);
 
   const { record } = analysis;
   const locationTitle = formatLocationTitle(
@@ -315,6 +323,9 @@ export default function HexMapClient({
       <div className="pointer-events-none fixed inset-x-0 bottom-16 z-[500] flex justify-center px-3 sm:bottom-5 sm:px-4">
         <SituationalPanel
           analysis={analysis}
+          showNeighbors={showNeighbors}
+          isComparingNeighbors={isComparingNeighbors}
+          onCompareNeighbors={onCompareNeighbors}
           onReportSubmitted={onReportSubmitted}
         />
       </div>
