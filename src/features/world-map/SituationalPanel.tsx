@@ -27,6 +27,8 @@ export interface SituationalPanelProps {
   analysis: AnalyzeResponse;
   showNeighbors: boolean;
   isComparingNeighbors: boolean;
+  showNavMenu: boolean;
+  onSetNavMenuOpen: (open: boolean) => void;
   onCompareNeighbors: () => void;
   onReportSubmitted: (updated: AnalyzeResponse) => void;
 }
@@ -35,15 +37,15 @@ export function SituationalPanel({
   analysis,
   showNeighbors,
   isComparingNeighbors,
+  showNavMenu,
+  onSetNavMenuOpen,
   onCompareNeighbors,
   onReportSubmitted,
 }: SituationalPanelProps) {
   const [showReportForm, setShowReportForm] = useState(false);
   const [isMobileExpanded, setIsMobileExpanded] = useState(true);
-  const [showNavMenu, setShowNavMenu] = useState(false);
   const [copiedLocation, setCopiedLocation] = useState(false);
 
-  const navMenuRef = useRef<HTMLDivElement | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -51,28 +53,17 @@ export function SituationalPanel({
       return;
     }
 
-    const handlePointerDown = (event: MouseEvent) => {
-      if (
-        navMenuRef.current &&
-        !navMenuRef.current.contains(event.target as Node)
-      ) {
-        setShowNavMenu(false);
-      }
-    };
-
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setShowNavMenu(false);
+        onSetNavMenuOpen(false);
       }
     };
 
-    document.addEventListener('mousedown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [showNavMenu]);
+  }, [showNavMenu, onSetNavMenuOpen]);
 
   useEffect(() => {
     return () => {
@@ -259,12 +250,12 @@ export function SituationalPanel({
         </span>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div ref={navMenuRef} className="relative">
+          <div className="relative">
             <button
               type="button"
-              aria-haspopup="menu"
+              aria-haspopup="dialog"
               aria-expanded={showNavMenu}
-              onClick={() => setShowNavMenu((current) => !current)}
+              onClick={() => onSetNavMenuOpen(!showNavMenu)}
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
                 showNavMenu
                   ? 'border-[#0D9488]/45 bg-[#ECFDF5] text-[#0F766E]'
@@ -286,7 +277,7 @@ export function SituationalPanel({
                     role="dialog"
                     aria-modal="true"
                     aria-label="Elegir aplicación para ir"
-                    onClick={() => setShowNavMenu(false)}
+                    onClick={() => onSetNavMenuOpen(false)}
                     className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-[2px]"
                   >
                     <div
@@ -304,7 +295,7 @@ export function SituationalPanel({
                         </div>
                         <button
                           type="button"
-                          onClick={() => setShowNavMenu(false)}
+                          onClick={() => onSetNavMenuOpen(false)}
                           aria-label="Cerrar"
                           className="rounded-lg p-1.5 text-[#64748B] transition hover:bg-[#F1F5F9] hover:text-[#0F172A]"
                         >
@@ -317,7 +308,7 @@ export function SituationalPanel({
                           href={navLinks.googleMaps}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={() => setShowNavMenu(false)}
+                          onClick={() => onSetNavMenuOpen(false)}
                           className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#0F172A] transition hover:border-[#1D4ED8]/40 hover:bg-[#EFF6FF]"
                         >
                           <span>Google Maps</span>
@@ -327,7 +318,7 @@ export function SituationalPanel({
                           href={navLinks.uber}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={() => setShowNavMenu(false)}
+                          onClick={() => onSetNavMenuOpen(false)}
                           className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#0F172A] transition hover:border-[#0F172A]/40 hover:bg-[#F1F5F9]"
                         >
                           <span>Uber</span>
@@ -337,7 +328,7 @@ export function SituationalPanel({
                           href={navLinks.waze}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={() => setShowNavMenu(false)}
+                          onClick={() => onSetNavMenuOpen(false)}
                           className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#0F172A] transition hover:border-[#0D9488]/40 hover:bg-[#ECFDF5]"
                         >
                           <span>Waze</span>

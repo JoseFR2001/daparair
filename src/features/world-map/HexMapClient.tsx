@@ -61,6 +61,7 @@ export default function HexMapClient({
   const overlayGroupRef = useRef<L.LayerGroup | null>(null);
   const onMapClickRef = useRef(onMapClick);
   const [mapStyle, setMapStyle] = useState<MapStyle>('streets');
+  const [showNavMenu, setShowNavMenu] = useState(false);
   const initialCenterRef = useRef<[number, number]>([
     analysis.record.lat,
     analysis.record.lng,
@@ -201,13 +202,18 @@ export default function HexMapClient({
         lat,
         lng,
       ]);
-      L.polygon(latLngs, {
+      const centerPolygon = L.polygon(latLngs, {
         color: visual.hex,
         weight: visual.strokeWeight,
         opacity: 0.92,
         fillColor: visual.hex,
         fillOpacity: visual.fillOpacity,
       }).addTo(overlayGroup);
+
+      centerPolygon.on('dblclick', (event: L.LeafletMouseEvent) => {
+        L.DomEvent.stopPropagation(event);
+        setShowNavMenu(true);
+      });
     }
 
     const safeLabel = escapeHtml(visual.label);
@@ -393,6 +399,8 @@ export default function HexMapClient({
           analysis={analysis}
           showNeighbors={showNeighbors}
           isComparingNeighbors={isComparingNeighbors}
+          showNavMenu={showNavMenu}
+          onSetNavMenuOpen={setShowNavMenu}
           onCompareNeighbors={onCompareNeighbors}
           onReportSubmitted={onReportSubmitted}
         />
