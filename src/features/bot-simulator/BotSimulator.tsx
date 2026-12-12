@@ -25,6 +25,7 @@ import { formatBotReply, type FormattedBotReply } from './formatBotReply';
 export interface BotSimulatorProps {
   onSelectLocation: (lat: number, lng: number, data?: AnalyzeResponse) => void;
   currentLocation?: { lat: number; lng: number } | null;
+  isDark?: boolean;
 }
 
 interface QuickChip {
@@ -100,6 +101,7 @@ function createInitialMessages(): ChatMessage[] {
 export function BotSimulator({
   onSelectLocation,
   currentLocation = null,
+  isDark = false,
 }: BotSimulatorProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState('');
@@ -265,19 +267,49 @@ export function BotSimulator({
               exit={{ opacity: 0, y: 16, scale: 0.96 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
               aria-label="Simulador de Bot ¿Da para ir?"
-              className="mb-3 flex h-[540px] max-h-[78vh] w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white text-[#0F172A] shadow-[0_20px_60px_rgba(15,23,42,0.16)]"
+              className={`mb-3 flex h-[540px] max-h-[78vh] w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border transition-colors ${
+                isDark
+                  ? 'border-[#1F2937] bg-[#0F172A] text-[#F8FAFC] shadow-[0_20px_60px_rgba(0,0,0,0.55)]'
+                  : 'border-[#E2E8F0] bg-white text-[#0F172A] shadow-[0_20px_60px_rgba(15,23,42,0.16)]'
+              }`}
             >
-              <header className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F7F8FA] px-4 py-3">
+              <header
+                className={`flex items-center justify-between border-b px-4 py-3 ${
+                  isDark
+                    ? 'border-[#1F2937] bg-[#111827]'
+                    : 'border-[#E2E8F0] bg-[#F7F8FA]'
+                }`}
+              >
                 <div className="flex items-center gap-3">
-                  <div className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#EFF6FF] text-[#1D4ED8] ring-1 ring-[#1D4ED8]/20">
+                  <div
+                    className={`relative flex h-9 w-9 items-center justify-center rounded-full ring-1 ${
+                      isDark
+                        ? 'bg-[#1E293B] text-[#3B82F6] ring-[#3B82F6]/30'
+                        : 'bg-[#EFF6FF] text-[#1D4ED8] ring-[#1D4ED8]/20'
+                    }`}
+                  >
                     <Radar className="h-5 w-5" />
-                    <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#F7F8FA] bg-[#0D9488]" />
+                    <span
+                      className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 ${
+                        isDark
+                          ? 'border-[#111827] bg-[#34D399]'
+                          : 'border-[#F7F8FA] bg-[#0D9488]'
+                      }`}
+                    />
                   </div>
                   <div>
-                    <h2 className="text-sm font-semibold tracking-tight text-[#0F172A]">
+                    <h2
+                      className={`text-sm font-semibold tracking-tight ${
+                        isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
+                      }`}
+                    >
                       ¿Da para ir? Bot
                     </h2>
-                    <p className="text-[11px] font-medium text-[#0F766E]">
+                    <p
+                      className={`text-[11px] font-medium ${
+                        isDark ? 'text-[#34D399]' : 'text-[#0F766E]'
+                      }`}
+                    >
                       Asistente en línea
                     </p>
                   </div>
@@ -286,13 +318,21 @@ export function BotSimulator({
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Cerrar simulador"
-                className="rounded-lg p-1.5 text-[#64748B] transition-colors hover:bg-[#E2E8F0]/60 hover:text-[#0F172A]"
+                className={`rounded-lg p-1.5 transition-colors ${
+                  isDark
+                    ? 'text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F8FAFC]'
+                    : 'text-[#64748B] hover:bg-[#E2E8F0]/60 hover:text-[#0F172A]'
+                }`}
               >
                 <X className="h-4 w-4" />
               </button>
             </header>
 
-            <div className="flex-1 space-y-3 overflow-y-auto bg-[#F7F8FA] px-3.5 py-4">
+            <div
+              className={`flex-1 space-y-3 overflow-y-auto px-3.5 py-4 ${
+                isDark ? 'bg-[#090E1A]' : 'bg-[#F7F8FA]'
+              }`}
+            >
               {messages.map((message) => {
                 if (message.sender === 'user') {
                   return (
@@ -314,7 +354,9 @@ export function BotSimulator({
                         className={`max-w-[88%] rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs leading-relaxed shadow-xs ${
                           message.kind === 'error'
                             ? 'border border-[#E11D48]/30 bg-[#FFF1F2] text-[#BE123C]'
-                            : 'border border-[#E2E8F0] bg-white text-[#0F172A]'
+                            : isDark
+                              ? 'border border-[#1F2937] bg-[#111827] text-[#F8FAFC]'
+                              : 'border border-[#E2E8F0] bg-white text-[#0F172A]'
                         }`}
                       >
                         <p>{message.text}</p>
@@ -422,7 +464,13 @@ export function BotSimulator({
               <div ref={messagesEndRef} />
             </div>
 
-            <div className="border-t border-[#E2E8F0] bg-white px-3 py-2.5">
+            <div
+              className={`border-t px-3 py-2.5 ${
+                isDark
+                  ? 'border-[#1F2937] bg-[#111827]'
+                  : 'border-[#E2E8F0] bg-white'
+              }`}
+            >
               <div className="mb-2 flex flex-wrap gap-1.5">
                 {chips.map((chip) => (
                   <button
@@ -430,7 +478,11 @@ export function BotSimulator({
                     type="button"
                     disabled={isLoading}
                     onClick={() => handleChipClick(chip)}
-                    className="rounded-full border border-[#E2E8F0] bg-[#F7F8FA] px-2.5 py-1 text-[11px] font-medium text-[#0F172A] transition-colors hover:border-[#1D4ED8]/40 hover:bg-[#EFF6FF] hover:text-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-50"
+                    className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                      isDark
+                        ? 'border-[#1F2937] bg-[#1E293B] text-[#E2E8F0] hover:border-[#3B82F6]/50 hover:bg-[#1E3A8A]/40 hover:text-[#60A5FA]'
+                        : 'border-[#E2E8F0] bg-[#F7F8FA] text-[#0F172A] hover:border-[#1D4ED8]/40 hover:bg-[#EFF6FF] hover:text-[#1D4ED8]'
+                    }`}
                   >
                     {chip.label}
                   </button>
@@ -447,7 +499,11 @@ export function BotSimulator({
                   disabled={isLoading}
                   placeholder="Escribí una zona o pegá un link"
                   aria-label="Ubicación o enlace de Google Maps"
-                  className="flex-1 rounded-xl border border-[#E2E8F0] bg-[#F7F8FA] px-3 py-2 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#1D4ED8] focus:bg-white focus:outline-none disabled:opacity-50"
+                  className={`flex-1 rounded-xl border px-3 py-2 text-xs focus:outline-none disabled:opacity-50 ${
+                    isDark
+                      ? 'border-[#1F2937] bg-[#090E1A] text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#3B82F6] focus:bg-[#111827]'
+                      : 'border-[#E2E8F0] bg-[#F7F8FA] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#1D4ED8] focus:bg-white'
+                  }`}
                 />
                 <button
                   type="submit"
@@ -469,9 +525,19 @@ export function BotSimulator({
         whileTap={{ scale: 0.97 }}
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
-        className="flex items-center gap-2.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F172A] shadow-[0_10px_30px_rgba(15,23,42,0.12)] transition-colors hover:border-[#1D4ED8]/45 hover:bg-[#F7F8FA]"
+        className={`flex items-center gap-2.5 rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors ${
+          isDark
+            ? 'border-[#1F2937] bg-[#111827] text-[#F8FAFC] shadow-[0_10px_30px_rgba(0,0,0,0.45)] hover:border-[#3B82F6]/60 hover:bg-[#1E293B]'
+            : 'border-[#E2E8F0] bg-white text-[#0F172A] shadow-[0_10px_30px_rgba(15,23,42,0.12)] hover:border-[#1D4ED8]/45 hover:bg-[#F7F8FA]'
+        }`}
       >
-        <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-[#1D4ED8] text-white">
+        <span
+          className={`relative flex h-6 w-6 items-center justify-center rounded-full ${
+            isDark
+              ? 'bg-[#3B82F6]/15 text-[#3B82F6]'
+              : 'bg-[#1D4ED8] text-white'
+          }`}
+        >
           {isOpen ? (
             <X className="h-4 w-4" />
           ) : (

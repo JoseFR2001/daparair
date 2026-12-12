@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import {
   Compass,
@@ -11,6 +10,7 @@ import {
   Sparkles,
   Sun,
 } from 'lucide-react';
+import { useAppTheme } from '@/features/theme/useAppTheme';
 import { AwsArchitectureDiagram } from './AwsArchitectureDiagram';
 import { BrandMark } from './BrandMark';
 import { HOW_IT_WORKS_STEPS } from './data';
@@ -20,7 +20,7 @@ import { HexClusterPreview } from './HexClusterPreview';
 const STEP_ICONS = [Share2, Compass, Navigation] as const;
 
 export function HowItWorksPage() {
-  const [isDark, setIsDark] = useState(false);
+  const { isDark, toggleTheme } = useAppTheme();
 
   return (
     <div
@@ -76,7 +76,7 @@ export function HowItWorksPage() {
             </a>
             <button
               type="button"
-              onClick={() => setIsDark((prev) => !prev)}
+              onClick={toggleTheme}
               aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
               aria-pressed={isDark}
               className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition focus-visible:outline-2 focus-visible:outline-offset-2 ${

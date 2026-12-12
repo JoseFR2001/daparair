@@ -34,6 +34,7 @@ export interface HexMapClientProps {
   onBackToGlobe: () => void;
   onOpenSearch: () => void;
   onReportSubmitted: (updated: AnalyzeResponse) => void;
+  initialMapStyle?: 'streets' | 'dark';
 }
 
 const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -54,13 +55,14 @@ export default function HexMapClient({
   onBackToGlobe,
   onOpenSearch,
   onReportSubmitted,
+  initialMapStyle = 'streets',
 }: HexMapClientProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileGroupRef = useRef<L.LayerGroup | null>(null);
   const overlayGroupRef = useRef<L.LayerGroup | null>(null);
   const onMapClickRef = useRef(onMapClick);
-  const [mapStyle, setMapStyle] = useState<MapStyle>('streets');
+  const [mapStyle, setMapStyle] = useState<MapStyle>(initialMapStyle);
   const [showNavMenu, setShowNavMenu] = useState(false);
   const initialCenterRef = useRef<[number, number]>([
     analysis.record.lat,

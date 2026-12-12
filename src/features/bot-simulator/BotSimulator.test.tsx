@@ -103,4 +103,24 @@ describe('BotSimulator', () => {
       mockAnalyzeResponse,
     );
   });
+
+  it('applies dark mode surface classes to the FAB and drawer when isDark is true', () => {
+    render(
+      <BotSimulator
+        onSelectLocation={vi.fn()}
+        isDark={true}
+      />,
+    );
+
+    const fab = screen.getByRole('button', { name: /Probar Bot/i });
+    expect(fab.className).toContain('bg-[#111827]');
+    expect(fab.className).toContain('border-[#1F2937]');
+    expect(fab.className).toContain('text-[#F8FAFC]');
+
+    fireEvent.click(fab);
+
+    const drawer = screen.getByLabelText('Simulador de Bot ¿Da para ir?');
+    expect(drawer.className).toContain('border-[#1F2937]');
+    expect(drawer.className).toContain('bg-[#0F172A]');
+  });
 });

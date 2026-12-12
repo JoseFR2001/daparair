@@ -4,13 +4,14 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
-import { HelpCircle, Loader2 } from 'lucide-react';
+import { HelpCircle, Loader2, Moon, Smartphone, Sun } from 'lucide-react';
 import {
   AnalyzeResponseSchema,
   CompareNeighborsResponseSchema,
   type AnalyzeRequest,
   type AnalyzeResponse,
 } from '@/features/risk-analysis/types';
+import { useAppTheme } from '@/features/theme/useAppTheme';
 import { GlobeCanvas } from './GlobeCanvas';
 import { LocationModal } from './LocationModal';
 import { extractShareTargetRequest } from './mapHelpers';
@@ -18,6 +19,7 @@ import { extractShareTargetRequest } from './mapHelpers';
 export interface WorldMapBotContext {
   currentLocation: { lat: number; lng: number } | null;
   onSelectLocation: (lat: number, lng: number, data?: AnalyzeResponse) => void;
+  isDark: boolean;
 }
 
 export interface WorldMapExperienceProps {
@@ -43,6 +45,7 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
   const [isComparingNeighbors, setIsComparingNeighbors] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showSearchOverlay, setShowSearchOverlay] = useState(false);
+  const { isDark, toggleTheme } = useAppTheme();
   const hasConsumedShareQueryRef = useRef(false);
 
   const handleAnalyze = useCallback(
@@ -193,7 +196,12 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
     : null;
 
   return (
-    <main className="relative min-h-screen w-full overflow-hidden bg-[#F7F8FA]">
+    <main
+      data-theme={isDark ? 'dark' : 'light'}
+      className={`relative min-h-screen w-full overflow-hidden transition-colors duration-200 ${
+        isDark ? 'bg-[#090E1A]' : 'bg-[#F7F8FA]'
+      }`}
+    >
       <AnimatePresence mode="wait">
         {!analysis ? (
           <motion.div
@@ -202,20 +210,70 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, scale: 1.02 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="relative flex min-h-screen w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_30%,#FFFFFF_0%,#F1F5F9_70%,#E2E8F0_100%)] px-4 py-8"
+            className={`relative flex min-h-screen w-full flex-col items-center justify-center px-4 py-8 transition-colors duration-200 ${
+              isDark
+                ? 'bg-[radial-gradient(circle_at_50%_30%,#111827_0%,#090E1A_68%,#050810_100%)]'
+                : 'bg-[radial-gradient(circle_at_50%_30%,#FFFFFF_0%,#F1F5F9_70%,#E2E8F0_100%)]'
+            }`}
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(15,23,42,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.035)_1px,transparent_1px)] bg-[size:44px_44px]"
+              className={`pointer-events-none absolute inset-0 bg-[size:44px_44px] ${
+                isDark
+                  ? 'bg-[linear-gradient(rgba(248,250,252,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(248,250,252,0.04)_1px,transparent_1px)]'
+                  : 'bg-[linear-gradient(rgba(15,23,42,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.035)_1px,transparent_1px)]'
+              }`}
             />
 
             <Link
-              href="/como-funciona"
-              className="fixed top-4 right-4 z-20 inline-flex h-10 items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white/95 px-3.5 text-xs font-semibold text-[#475569] shadow-sm backdrop-blur-md transition hover:border-[#CBD5E1] hover:text-[#0F172A]"
+              href="/instalar"
+              className={`fixed top-4 left-4 z-20 inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold shadow-sm backdrop-blur-md transition ${
+                isDark
+                  ? 'border-[#334155] bg-[#111827]/95 text-[#CBD5E1] hover:border-[#475569] hover:text-[#F8FAFC]'
+                  : 'border-[#E2E8F0] bg-white/95 text-[#475569] hover:border-[#CBD5E1] hover:text-[#0F172A]'
+              }`}
             >
-              <HelpCircle className="h-4 w-4 text-[#1D4ED8]" />
-              <span>¿Cómo funciona?</span>
+              <Smartphone
+                className={`h-4 w-4 ${isDark ? 'text-[#3B82F6]' : 'text-[#1D4ED8]'}`}
+                aria-hidden="true"
+              />
+              <span>Instalar app</span>
             </Link>
+
+            <div className="fixed top-4 right-4 z-20 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+                aria-pressed={isDark}
+                className={`inline-flex h-10 w-10 items-center justify-center rounded-full border shadow-sm backdrop-blur-md transition ${
+                  isDark
+                    ? 'border-[#334155] bg-[#111827]/95 text-[#FBBF24] hover:border-[#475569] hover:bg-[#1E293B]'
+                    : 'border-[#E2E8F0] bg-white/95 text-[#334155] hover:border-[#CBD5E1] hover:bg-[#F8FAFC]'
+                }`}
+              >
+                {isDark ? (
+                  <Sun className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Moon className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+
+              <Link
+                href="/como-funciona"
+                className={`inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold shadow-sm backdrop-blur-md transition ${
+                  isDark
+                    ? 'border-[#334155] bg-[#111827]/95 text-[#CBD5E1] hover:border-[#475569] hover:text-[#F8FAFC]'
+                    : 'border-[#E2E8F0] bg-white/95 text-[#475569] hover:border-[#CBD5E1] hover:text-[#0F172A]'
+                }`}
+              >
+                <HelpCircle
+                  className={`h-4 w-4 ${isDark ? 'text-[#3B82F6]' : 'text-[#1D4ED8]'}`}
+                  aria-hidden="true"
+                />
+                <span>¿Cómo funciona?</span>
+              </Link>
+            </div>
 
             <div className="relative z-10 flex w-full max-w-2xl flex-col items-center gap-4 sm:gap-6">
               <motion.div
@@ -225,6 +283,8 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
                 className="w-full"
               >
                 <GlobeCanvas
+                  key={isDark ? 'globe-dark' : 'globe-light'}
+                  isDark={isDark}
                   onSelectPoint={(lat, lng) => {
                     void handleAnalyze({ lat, lng });
                   }}
@@ -242,6 +302,7 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
                   isLoading={isAnalyzing}
                   error={error}
                   variant="landing"
+                  isDark={isDark}
                 />
               </motion.div>
             </div>
@@ -273,6 +334,7 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
                 setShowSearchOverlay(true);
               }}
               onReportSubmitted={(updated) => setAnalysis(updated)}
+              initialMapStyle={isDark ? 'dark' : 'streets'}
             />
           </motion.div>
         )}
@@ -300,6 +362,7 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
                 error={error}
                 onClose={() => setShowSearchOverlay(false)}
                 variant="overlay"
+                isDark={isDark}
               />
             </motion.div>
           </motion.div>
@@ -310,6 +373,7 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
         ? renderBot({
             currentLocation,
             onSelectLocation: handleBotSelectLocation,
+            isDark,
           })
         : null}
     </main>

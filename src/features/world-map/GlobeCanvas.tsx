@@ -11,6 +11,7 @@ const GLOBE_MARKERS = DEMO_PRESETS.map((preset) => ({
 
 export interface GlobeCanvasProps {
   onSelectPoint?: (lat: number, lng: number) => void;
+  isDark?: boolean;
 }
 
 const GLOBE_RADIUS_RATIO = 0.8;
@@ -52,7 +53,7 @@ function projectCanvasPointToLatLng(
   };
 }
 
-export function GlobeCanvas({ onSelectPoint }: GlobeCanvasProps) {
+export function GlobeCanvas({ onSelectPoint, isDark = false }: GlobeCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const onSelectPointRef = useRef(onSelectPoint);
 
@@ -136,14 +137,14 @@ export function GlobeCanvas({ onSelectPoint }: GlobeCanvasProps) {
         height: width * 2,
         phi: currentPhi,
         theta: currentTheta,
-        dark: 0,
-        diffuse: 1.2,
+        dark: isDark ? 1 : 0,
+        diffuse: isDark ? 1.4 : 1.2,
         mapSamples: 18000,
         mapBrightness: 6,
         mapBaseBrightness: 0.05,
-        baseColor: [1, 1, 1],
-        markerColor: [0.11, 0.31, 0.85],
-        glowColor: [0.92, 0.95, 0.99],
+        baseColor: isDark ? [0.12, 0.18, 0.3] : [1, 1, 1],
+        markerColor: isDark ? [0.23, 0.51, 0.96] : [0.11, 0.31, 0.85],
+        glowColor: isDark ? [0.06, 0.11, 0.22] : [0.92, 0.95, 0.99],
         markers: GLOBE_MARKERS,
         arcs: [
           {
@@ -155,7 +156,7 @@ export function GlobeCanvas({ onSelectPoint }: GlobeCanvasProps) {
             to: [DEMO_PRESETS[2].lat, DEMO_PRESETS[2].lng],
           },
         ],
-        arcColor: [0.11, 0.31, 0.85],
+        arcColor: isDark ? [0.23, 0.51, 0.96] : [0.11, 0.31, 0.85],
         arcWidth: 0.42,
         arcHeight: 0.22,
         opacity: 0.96,
@@ -189,7 +190,7 @@ export function GlobeCanvas({ onSelectPoint }: GlobeCanvasProps) {
       canvas.removeEventListener('dblclick', handleDoubleClick);
       globe?.destroy();
     };
-  }, []);
+  }, [isDark]);
 
   return (
     <div className="flex flex-col items-center">
@@ -197,14 +198,24 @@ export function GlobeCanvas({ onSelectPoint }: GlobeCanvasProps) {
         aria-label="Globo 3D interactivo"
         className="relative mx-auto aspect-square w-[min(74vw,340px)] sm:w-[380px]"
       >
-        <div className="pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(29,78,216,0.08)_0%,rgba(241,245,249,0)_72%)]" />
+        <div
+          className={`pointer-events-none absolute inset-4 rounded-full ${
+            isDark
+              ? 'bg-[radial-gradient(circle,rgba(59,130,246,0.16)_0%,rgba(9,14,26,0)_72%)]'
+              : 'bg-[radial-gradient(circle,rgba(29,78,216,0.08)_0%,rgba(241,245,249,0)_72%)]'
+          }`}
+        />
         <canvas
           ref={canvasRef}
           className="relative h-full w-full cursor-grab touch-none select-none active:cursor-grabbing"
           style={{ contain: 'layout paint size' }}
         />
       </div>
-      <p className="mt-2 text-center text-xs text-[#64748B]">
+      <p
+        className={`mt-2 text-center text-xs transition-colors ${
+          isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
+        }`}
+      >
         Arrastrá para girar · Doble clic sobre tierra para analizar
       </p>
     </div>
