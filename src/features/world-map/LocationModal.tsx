@@ -93,7 +93,7 @@ export function LocationModal({
                 }
               }}
               disabled={isLoading}
-              placeholder="Enlace de Google Maps, coordenadas o ciudad"
+              placeholder="Pegá un link de Maps o escribí un barrio"
               className="h-12 w-full rounded-xl border border-[#E2E8F0] bg-[#F7F8FA] pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition focus:border-[#1D4ED8] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#1D4ED8]/15 disabled:opacity-60"
             />
           </div>

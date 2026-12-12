@@ -268,10 +268,10 @@ export class HeuristicZoneAnalyzer implements AiAnalyzer {
     const preventiveAdvice = !isRelevant
       ? 'El mensaje no describe un evento de riesgo urbano o climático accionable.'
       : category === 'security'
-        ? 'Evite circular solo por el sector reportado, priorice avenidas iluminadas y mantenga comunicación activa.'
+        ? 'Evitá circular solo por el sector reportado, preferí avenidas iluminadas y avisá tu recorrido.'
         : category === 'weather'
-          ? 'Tome precauciones por condiciones climáticas adversas, evite calles anegadas y consulte alertas oficiales.'
-          : 'Planifique rutas alternativas y circule con precaución ante posibles demoras o afectaciones de infraestructura.';
+          ? 'Tomá precauciones por el clima, evitá calles anegadas y revisá alertas oficiales.'
+          : 'Buscá rutas alternativas y circulá con atención por posibles demoras o cortes.';
 
     return BedrockAnalysisOutputSchema.parse({
       isRelevant,
@@ -290,19 +290,19 @@ export class HeuristicZoneAnalyzer implements AiAnalyzer {
   ): string {
     if (riskLevel === 'HIGH') {
       if (weather?.isAlert) {
-        return 'Se recomienda postergar traslados no esenciales por alerta meteorológica activa y evitar zonas bajas o anegables.';
+        return 'Conviene postergar traslados no esenciales por alerta meteorológica activa y evitar calles anegables.';
       }
-      return 'Se sugiere extremar precauciones, evitar traslados nocturnos en solitario y verificar rutas alternativas antes de salir.';
+      return 'Conviene extremar precauciones, evitar traslados solo de noche y revisar rutas alternativas antes de salir.';
     }
 
     if (riskLevel === 'MODERATE') {
       if (securitySources > 0) {
-        return 'Circule por vías principales iluminadas, mantenga atención al entorno y comparta su ubicación si transita de noche.';
+        return 'Circular con atención y preferir avenidas iluminadas.';
       }
-      return 'Mantenga precaución habitual, revise el estado del tiempo y posibles desvíos de tránsito antes de desplazarse.';
+      return 'Circular con atención y revisar el clima o posibles desvíos antes de salir.';
     }
 
-    return 'Condiciones estables para circular. Mantenga las medidas preventivas habituales y consulte actualizaciones si cambia el clima.';
+    return 'Podés circular con normalidad. Revisá el clima si salís más tarde.';
   }
 }
 

@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
 import { createAiAnalyzer } from '@/features/aws-client/bedrockAnalyzer';
 import { createHexagonRepository } from '@/features/aws-client/dynamoRepository';
-import { AnalyzeZoneUseCase } from '@/features/risk-analysis/analyzeZoneUseCase';
+import {
+  AnalyzeZoneUseCase,
+  NonLandLocationError,
+} from '@/features/risk-analysis/analyzeZoneUseCase';
 import {
   getNeighborH3Cells,
   h3ToBoundary,
@@ -78,24 +81,39 @@ export async function POST(request: Request): Promise<NextResponse> {
             };
           }
 
-          const analyzed = await useCase.execute({
-            lat: center.lat,
-            lng: center.lng,
-          });
-
-          return {
-            fromCache: false,
-            neighbor: {
-              h3Index: id,
+          try {
+            const analyzed = await useCase.execute({
               lat: center.lat,
               lng: center.lng,
-              boundary,
-              riskLevel: analyzed.record.riskLevel,
-              riskScore: analyzed.record.riskScore,
-              neighborhood:
-                analyzed.record.neighborhood || analyzed.record.city,
-            },
-          };
+            });
+
+            return {
+              fromCache: false,
+              neighbor: {
+                h3Index: id,
+                lat: center.lat,
+                lng: center.lng,
+                boundary,
+                riskLevel: analyzed.record.riskLevel,
+                riskScore: analyzed.record.riskScore,
+                neighborhood:
+                  analyzed.record.neighborhood || analyzed.record.city,
+              },
+            };
+          } catch (neighborError) {
+            if (neighborError instanceof NonLandLocationError) {
+              return {
+                fromCache: true,
+                neighbor: {
+                  h3Index: id,
+                  lat: center.lat,
+                  lng: center.lng,
+                  boundary,
+                },
+              };
+            }
+            throw neighborError;
+          }
         },
       ),
     );

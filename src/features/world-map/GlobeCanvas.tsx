@@ -67,8 +67,8 @@ export function GlobeCanvas({ onSelectPoint }: GlobeCanvasProps) {
     }
 
     let animationFrameId = 0;
-    let currentPhi = 1.05;
-    let currentTheta = 0.24;
+    let currentPhi = 4.25;
+    let currentTheta = -0.25;
     let width = canvas.offsetWidth || 420;
     let pointerDown = false;
     let pauseUntil = 0;
@@ -192,16 +192,21 @@ export function GlobeCanvas({ onSelectPoint }: GlobeCanvasProps) {
   }, []);
 
   return (
-    <div
-      aria-label="Globo 3D interactivo"
-      className="relative mx-auto aspect-square w-[min(74vw,340px)] sm:w-[380px]"
-    >
-      <div className="pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(29,78,216,0.08)_0%,rgba(241,245,249,0)_72%)]" />
-      <canvas
-        ref={canvasRef}
-        className="relative h-full w-full cursor-grab touch-none select-none active:cursor-grabbing"
-        style={{ contain: 'layout paint size' }}
-      />
+    <div className="flex flex-col items-center">
+      <div
+        aria-label="Globo 3D interactivo"
+        className="relative mx-auto aspect-square w-[min(74vw,340px)] sm:w-[380px]"
+      >
+        <div className="pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(29,78,216,0.08)_0%,rgba(241,245,249,0)_72%)]" />
+        <canvas
+          ref={canvasRef}
+          className="relative h-full w-full cursor-grab touch-none select-none active:cursor-grabbing"
+          style={{ contain: 'layout paint size' }}
+        />
+      </div>
+      <p className="mt-2 text-center text-xs text-[#64748B]">
+        Arrastrá para girar · Doble clic sobre tierra para analizar
+      </p>
     </div>
   );
 }

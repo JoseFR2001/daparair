@@ -1,13 +1,19 @@
 import { describe, expect, it, vi } from 'vitest';
 import { HeuristicZoneAnalyzer } from '@/features/aws-client/bedrockAnalyzer';
 import { InMemoryHexagonRepository } from '@/features/aws-client/dynamoRepository';
-import { parseGoogleNewsRssXml } from './adapters/googleNewsRssAdapter';
+import {
+  GoogleNewsRssAdapter,
+  parseGoogleNewsRssXml,
+} from './adapters/googleNewsRssAdapter';
 import { NominatimAdapter } from './adapters/nominatimAdapter';
 import {
   OpenMeteoAdapter,
   mapWmoCodeToWeather,
 } from './adapters/openMeteoAdapter';
-import { AnalyzeZoneUseCase } from './analyzeZoneUseCase';
+import {
+  AnalyzeZoneUseCase,
+  NonLandLocationError,
+} from './analyzeZoneUseCase';
 import {
   H3_RESOLUTION,
   getNeighborH3Cells,
@@ -109,6 +115,7 @@ describe('H3 neighbor cells and use-case neighbor lookup', () => {
         city: 'Formosa',
         neighborhood: 'Centro',
         country: 'Argentina',
+        isLand: true,
       }),
     };
     const newsAdapter = {
@@ -304,7 +311,55 @@ describe('External data adapters', () => {
       city: 'Formosa',
       neighborhood: 'San Martín',
       country: 'Argentina',
+      isLand: true,
     });
+  });
+
+  it('marks ocean coordinates as non-land when Nominatim returns Unable to geocode or no country', async () => {
+    const unableToGeocodeFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ error: 'Unable to geocode' }),
+    }) as unknown as typeof fetch;
+
+    const noCountryFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ address: { body_of_water: 'Atlantic Ocean' } }),
+    }) as unknown as typeof fetch;
+
+    const adapter1 = new NominatimAdapter(unableToGeocodeFetch);
+    const meta1 = await adapter1.fetchZoneSignals(-35.0, -30.0);
+    expect(meta1.isLand).toBe(false);
+
+    const adapter2 = new NominatimAdapter(noCountryFetch);
+    const meta2 = await adapter2.fetchZoneSignals(-35.0, -30.0);
+    expect(meta2.isLand).toBe(false);
+  });
+
+  it('defaults isLand to true when Nominatim network fails or returns non-200', async () => {
+    const failingFetch = vi
+      .fn()
+      .mockRejectedValue(new Error('Network timeout')) as unknown as typeof fetch;
+    const rateLimitedFetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 429,
+    }) as unknown as typeof fetch;
+
+    const adapter1 = new NominatimAdapter(failingFetch);
+    expect((await adapter1.fetchZoneSignals(-26.1849, -58.1731)).isLand).toBe(true);
+
+    const adapter2 = new NominatimAdapter(rateLimitedFetch);
+    expect((await adapter2.fetchZoneSignals(-26.1849, -58.1731)).isLand).toBe(true);
+  });
+
+  it('returns empty array from GoogleNewsRssAdapter for generic city names without calling fetch', async () => {
+    const mockFetch = vi.fn() as unknown as typeof fetch;
+    const adapter = new GoogleNewsRssAdapter(mockFetch);
+
+    expect(await adapter.fetchByLocation('Área general', 'Área general')).toEqual([]);
+    expect(await adapter.fetchByLocation('Zona consultada', '')).toEqual([]);
+    expect(await adapter.fetchByLocation('Zona sin identificar', '')).toEqual([]);
+    expect(await adapter.fetchByLocation('   ', '')).toEqual([]);
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
   it('parses Google News RSS XML into categorized SourceLink items', () => {
@@ -362,6 +417,7 @@ describe('Risk analysis use cases', () => {
         city: 'Formosa',
         neighborhood: 'Centro',
         country: 'Argentina',
+        isLand: true,
       }),
     };
     const newsAdapter = {
@@ -394,6 +450,42 @@ describe('Risk analysis use cases', () => {
     expect(weatherAdapter.fetchZoneSignals).toHaveBeenCalledTimes(2);
   });
 
+  it('rejects ocean/non-land coordinates with NonLandLocationError and never invokes news or AI analyzer', async () => {
+    const repository = new InMemoryHexagonRepository();
+    const analyzer = new HeuristicZoneAnalyzer();
+    const analyzeZoneSpy = vi.spyOn(analyzer, 'analyzeZone');
+
+    const weatherAdapter = {
+      fetchZoneSignals: vi.fn().mockResolvedValue(undefined),
+    };
+    const geocodeAdapter = {
+      fetchZoneSignals: vi.fn().mockResolvedValue({
+        city: 'Zona sin identificar',
+        neighborhood: 'Área general',
+        country: 'Desconocido',
+        isLand: false,
+      }),
+    };
+    const newsAdapter = {
+      fetchByLocation: vi.fn().mockResolvedValue([]),
+    };
+
+    const useCase = new AnalyzeZoneUseCase({
+      repository,
+      analyzer,
+      weatherAdapter,
+      geocodeAdapter,
+      newsAdapter,
+    });
+
+    await expect(
+      useCase.execute({ lat: -35.0, lng: -30.0 }),
+    ).rejects.toBeInstanceOf(NonLandLocationError);
+
+    expect(newsAdapter.fetchByLocation).not.toHaveBeenCalled();
+    expect(analyzeZoneSpy).not.toHaveBeenCalled();
+  });
+
   it('accepts relevant citizen reports and updates the hexagon risk record', async () => {
     const repository = new InMemoryHexagonRepository();
     const analyzer = new HeuristicZoneAnalyzer();
@@ -402,6 +494,7 @@ describe('Risk analysis use cases', () => {
         city: 'Formosa',
         neighborhood: 'Centro',
         country: 'Argentina',
+        isLand: true,
       }),
     };
     const weatherAdapter = {
@@ -435,6 +528,7 @@ describe('Risk analysis use cases', () => {
         city: 'Formosa',
         neighborhood: 'Centro',
         country: 'Argentina',
+        isLand: true,
       }),
     };
     const weatherAdapter = {

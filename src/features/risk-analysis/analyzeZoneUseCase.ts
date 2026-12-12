@@ -30,6 +30,15 @@ import {
 
 const DEFAULT_CACHE_TTL_MS = 15 * 60 * 1000;
 
+export class NonLandLocationError extends Error {
+  constructor(
+    message = 'Esa ubicación está en el océano o sin cobertura urbana. Tocá sobre tierra firme o ingresá una ciudad.',
+  ) {
+    super(message);
+    this.name = 'NonLandLocationError';
+  }
+}
+
 export interface AnalyzeZoneDependencies {
   repository: HexagonRepository;
   analyzer: AiAnalyzer;
@@ -151,6 +160,10 @@ export class AnalyzeZoneUseCase {
       this.weatherAdapter.fetchZoneSignals(lat, lng),
       this.geocodeAdapter.fetchZoneSignals(lat, lng),
     ]);
+
+    if (!locationMeta.isLand) {
+      throw new NonLandLocationError();
+    }
 
     const sources = await this.newsAdapter.fetchByLocation(
       locationMeta.city,

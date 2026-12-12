@@ -69,6 +69,12 @@ body {
   color: #1d4ed8 !important;
 }
 
+@media (max-width: 639px) {
+  .leaflet-control-zoom {
+    display: none !important;
+  }
+}
+
 .leaflet-bottom.leaflet-right {
   margin-bottom: 72px;
 }

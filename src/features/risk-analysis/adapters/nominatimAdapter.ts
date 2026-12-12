@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { DataSourceAdapter, LocationMetadata } from './types';
 
 const NominatimReverseResponseSchema = z.object({
+  error: z.string().optional(),
   address: z
     .object({
       city: z.string().optional(),
@@ -23,6 +24,14 @@ const DEFAULT_LOCATION: LocationMetadata = {
   city: 'Zona sin identificar',
   neighborhood: 'Área general',
   country: 'Desconocido',
+  isLand: true,
+};
+
+const NON_LAND_LOCATION: LocationMetadata = {
+  city: 'Zona sin identificar',
+  neighborhood: 'Área general',
+  country: 'Desconocido',
+  isLand: false,
 };
 
 export class NominatimAdapter implements DataSourceAdapter<LocationMetadata> {
@@ -48,11 +57,16 @@ export class NominatimAdapter implements DataSourceAdapter<LocationMetadata> {
 
       const payload: unknown = await response.json();
       const parsed = NominatimReverseResponseSchema.safeParse(payload);
-      if (!parsed.success || !parsed.data.address) {
+      if (!parsed.success) {
         return DEFAULT_LOCATION;
       }
 
       const addr = parsed.data.address;
+      const country = addr?.country;
+      if (parsed.data.error || !addr || !country) {
+        return NON_LAND_LOCATION;
+      }
+
       const city =
         addr.city ??
         addr.town ??
@@ -69,9 +83,7 @@ export class NominatimAdapter implements DataSourceAdapter<LocationMetadata> {
         addr.city_district ??
         city;
 
-      const country = addr.country ?? DEFAULT_LOCATION.country;
-
-      return { city, neighborhood, country };
+      return { city, neighborhood, country, isLand: true };
     } catch {
       return DEFAULT_LOCATION;
     }

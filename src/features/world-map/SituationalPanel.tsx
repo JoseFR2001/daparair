@@ -43,7 +43,7 @@ export function SituationalPanel({
   onReportSubmitted,
 }: SituationalPanelProps) {
   const [showReportForm, setShowReportForm] = useState(false);
-  const [isMobileExpanded, setIsMobileExpanded] = useState(true);
+  const [isMobileExpanded, setIsMobileExpanded] = useState(false);
   const [copiedLocation, setCopiedLocation] = useState(false);
 
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -73,7 +73,7 @@ export function SituationalPanel({
     };
   }, []);
 
-  const { record, cacheHit } = analysis;
+  const { record } = analysis;
   const risk = getRiskVisualConfig(record.riskLevel);
   const sources = record.sources;
   const locationTitle = formatLocationTitle(
@@ -100,6 +100,16 @@ export function SituationalPanel({
     } catch {
       setCopiedLocation(false);
     }
+  };
+
+  const handleToggleReportForm = () => {
+    setShowReportForm((current) => {
+      const next = !current;
+      if (next) {
+        setIsMobileExpanded(true);
+      }
+      return next;
+    });
   };
 
   return (
@@ -149,22 +159,29 @@ export function SituationalPanel({
           <button
             type="button"
             onClick={() => setIsMobileExpanded((prev) => !prev)}
-            aria-label={isMobileExpanded ? 'Contraer panel' : 'Expandir panel'}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] text-[#475569] sm:hidden"
+            aria-expanded={isMobileExpanded}
+            className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] px-2.5 py-1.5 text-xs font-semibold text-[#475569] transition hover:text-[#0F172A] sm:hidden"
           >
+            <span>{isMobileExpanded ? 'Ocultar' : 'Ver detalle'}</span>
             {isMobileExpanded ? (
-              <ChevronDown className="h-4 w-4" />
+              <ChevronDown className="h-3.5 w-3.5" />
             ) : (
-              <ChevronUp className="h-4 w-4" />
+              <ChevronUp className="h-3.5 w-3.5" />
             )}
           </button>
         </div>
       </div>
 
+      {!isMobileExpanded ? (
+        <p className="line-clamp-1 px-4 pt-2.5 text-xs leading-relaxed text-[#475569] sm:hidden">
+          {record.aiSummary}
+        </p>
+      ) : null}
+
       <div
         className={`${
           isMobileExpanded ? 'block' : 'hidden'
-        } max-h-[46vh] space-y-3 overflow-y-auto px-4 py-3.5 sm:block sm:max-h-[40vh]`}
+        } max-h-[42vh] space-y-3 overflow-y-auto px-4 py-3.5 sm:block sm:max-h-[40vh]`}
       >
         <p className="line-clamp-3 text-sm leading-relaxed text-[#0F172A]">
           {record.aiSummary}
@@ -240,166 +257,155 @@ export function SituationalPanel({
         ) : null}
       </div>
 
-      <div
-        className={`${
-          isMobileExpanded ? 'flex' : 'hidden'
-        } flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] px-4 py-3 sm:flex`}
-      >
-        <span className="text-xs text-[#64748B]">
-          {cacheHit ? 'Cache DynamoDB' : 'Actualizado recién'}
-        </span>
+      <div className="border-t border-[#E2E8F0] px-4 py-3">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div
+            className={`${
+              isMobileExpanded ? 'flex' : 'hidden'
+            } order-2 items-center justify-between gap-3 sm:order-1 sm:flex sm:justify-start`}
+          >
+            <span className="text-xs text-[#64748B]">Actualizado recién</span>
+            <span aria-hidden="true" className="hidden text-[#CBD5E1] sm:inline">
+              ·
+            </span>
+            <button
+              type="button"
+              onClick={handleToggleReportForm}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B] transition hover:text-[#0F172A]"
+            >
+              <Flag className="h-3.5 w-3.5" />
+              <span>
+                {showReportForm ? 'Ocultar formulario' : 'Reportar incidente'}
+              </span>
+            </button>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
+          <div className="order-1 grid w-full grid-cols-2 gap-2 sm:order-2 sm:flex sm:w-auto sm:items-center">
             <button
               type="button"
               aria-haspopup="dialog"
               aria-expanded={showNavMenu}
               onClick={() => onSetNavMenuOpen(!showNavMenu)}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                showNavMenu
-                  ? 'border-[#0D9488]/45 bg-[#ECFDF5] text-[#0F766E]'
-                  : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#0D9488]/45 hover:bg-[#F8FAFC]'
-              }`}
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0F172A] px-4 text-sm font-semibold text-white transition hover:bg-[#1E293B] sm:order-2 sm:w-auto"
             >
-              <Navigation className="h-3.5 w-3.5 text-[#0D9488]" />
-              <span>Ir con...</span>
-              <ChevronUp
-                className={`h-3.5 w-3.5 text-[#64748B] transition-transform ${
-                  showNavMenu ? 'rotate-180' : ''
-                }`}
-              />
+              <Navigation className="h-4 w-4" />
+              <span>Cómo ir</span>
             </button>
 
-            {showNavMenu && typeof document !== 'undefined'
-              ? createPortal(
-                  <div
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label="Elegir aplicación para ir"
-                    onClick={() => onSetNavMenuOpen(false)}
-                    className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-[2px]"
-                  >
-                    <div
-                      onClick={(event) => event.stopPropagation()}
-                      className="w-full max-w-xs rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-[0_24px_60px_rgba(15,23,42,0.28)]"
-                    >
-                      <div className="mb-3 flex items-center justify-between">
-                        <div className="min-w-0 pr-2">
-                          <h3 className="text-sm font-bold text-[#0F172A]">
-                            Ir a esta zona con...
-                          </h3>
-                          <p className="truncate text-xs text-[#64748B]">
-                            {locationTitle}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => onSetNavMenuOpen(false)}
-                          aria-label="Cerrar"
-                          className="rounded-lg p-1.5 text-[#64748B] transition hover:bg-[#F1F5F9] hover:text-[#0F172A]"
-                        >
-                          ✕
-                        </button>
-                      </div>
-
-                      <div className="space-y-2">
-                        <a
-                          href={navLinks.googleMaps}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => onSetNavMenuOpen(false)}
-                          className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#0F172A] transition hover:border-[#1D4ED8]/40 hover:bg-[#EFF6FF]"
-                        >
-                          <span>Google Maps</span>
-                          <ExternalLink className="h-4 w-4 text-[#1D4ED8]" />
-                        </a>
-                        <a
-                          href={navLinks.uber}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => onSetNavMenuOpen(false)}
-                          className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#0F172A] transition hover:border-[#0F172A]/40 hover:bg-[#F1F5F9]"
-                        >
-                          <span>Uber</span>
-                          <ExternalLink className="h-4 w-4 text-[#0F172A]" />
-                        </a>
-                        <a
-                          href={navLinks.waze}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => onSetNavMenuOpen(false)}
-                          className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#0F172A] transition hover:border-[#0D9488]/40 hover:bg-[#ECFDF5]"
-                        >
-                          <span>Waze</span>
-                          <ExternalLink className="h-4 w-4 text-[#0D9488]" />
-                        </a>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          void handleCopyLocation();
-                        }}
-                        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#CBD5E1] px-3 py-2 text-xs font-medium text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#0F172A]"
-                      >
-                        {copiedLocation ? (
-                          <Check className="h-3.5 w-3.5 text-[#0D9488]" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5 text-[#64748B]" />
-                        )}
-                        <span>
-                          {copiedLocation
-                            ? '¡Ubicación copiada!'
-                            : 'Copiar ubicación (DiDi / otros)'}
-                        </span>
-                      </button>
-                    </div>
-                  </div>,
-                  document.body,
-                )
-              : null}
+            <button
+              type="button"
+              disabled={isComparingNeighbors}
+              onClick={onCompareNeighbors}
+              className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition disabled:opacity-60 sm:order-1 sm:w-auto ${
+                showNeighbors
+                  ? 'border-[#CBD5E1] bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0]'
+                  : 'border-[#CBD5E1] bg-white text-[#0F172A] hover:bg-[#F8FAFC]'
+              }`}
+            >
+              {isComparingNeighbors ? (
+                <Loader2 className="h-4 w-4 animate-spin text-[#475569]" />
+              ) : (
+                <Hexagon className="h-4 w-4 text-[#475569]" />
+              )}
+              <span>
+                {isComparingNeighbors
+                  ? 'Comparando...'
+                  : showNeighbors
+                    ? 'Ocultar vecinos'
+                    : 'Comparar'}
+              </span>
+            </button>
           </div>
-
-          <button
-            type="button"
-            disabled={isComparingNeighbors}
-            onClick={onCompareNeighbors}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition disabled:opacity-60 ${
-              showNeighbors
-                ? 'border-[#CBD5E1] bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0]'
-                : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#1D4ED8]/45 hover:bg-[#F8FAFC]'
-            }`}
-          >
-            {isComparingNeighbors ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#1D4ED8]" />
-            ) : (
-              <Hexagon className="h-3.5 w-3.5 text-[#1D4ED8]" />
-            )}
-            <span>
-              {isComparingNeighbors
-                ? 'Comparando...'
-                : showNeighbors
-                  ? 'Ocultar alrededores'
-                  : 'Comparar alrededores'}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowReportForm((current) => !current)}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-              showReportForm
-                ? 'border-[#CBD5E1] bg-[#F1F5F9] text-[#0F172A]'
-                : 'border-[#1D4ED8]/25 bg-[#EFF6FF] text-[#1D4ED8] hover:border-[#1D4ED8]/45 hover:bg-[#DBEAFE]'
-            }`}
-          >
-            <Flag className="h-3.5 w-3.5" />
-            <span>
-              {showReportForm ? 'Ocultar formulario' : 'Reportar incidente'}
-            </span>
-          </button>
         </div>
+
+        {showNavMenu && typeof document !== 'undefined'
+          ? createPortal(
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Elegir aplicación para ir"
+                onClick={() => onSetNavMenuOpen(false)}
+                className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-[2px]"
+              >
+                <div
+                  onClick={(event) => event.stopPropagation()}
+                  className="w-full max-w-xs rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-[0_24px_60px_rgba(15,23,42,0.28)]"
+                >
+                  <div className="mb-3 flex items-center justify-between">
+                    <div className="min-w-0 pr-2">
+                      <h3 className="text-sm font-bold text-[#0F172A]">
+                        Ir a esta zona con...
+                      </h3>
+                      <p className="truncate text-xs text-[#64748B]">
+                        {locationTitle}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onSetNavMenuOpen(false)}
+                      aria-label="Cerrar"
+                      className="rounded-lg p-1.5 text-[#64748B] transition hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                    >
+                      ✕
+                    </button>
+                  </div>
+
+                  <div className="space-y-2">
+                    <a
+                      href={navLinks.googleMaps}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => onSetNavMenuOpen(false)}
+                      className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#0F172A] transition hover:border-[#1D4ED8]/40 hover:bg-[#EFF6FF]"
+                    >
+                      <span>Google Maps</span>
+                      <ExternalLink className="h-4 w-4 text-[#1D4ED8]" />
+                    </a>
+                    <a
+                      href={navLinks.uber}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => onSetNavMenuOpen(false)}
+                      className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#0F172A] transition hover:border-[#0F172A]/40 hover:bg-[#F1F5F9]"
+                    >
+                      <span>Uber</span>
+                      <ExternalLink className="h-4 w-4 text-[#0F172A]" />
+                    </a>
+                    <a
+                      href={navLinks.waze}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => onSetNavMenuOpen(false)}
+                      className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#0F172A] transition hover:border-[#0D9488]/40 hover:bg-[#ECFDF5]"
+                    >
+                      <span>Waze</span>
+                      <ExternalLink className="h-4 w-4 text-[#0D9488]" />
+                    </a>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void handleCopyLocation();
+                    }}
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#CBD5E1] px-3 py-2 text-xs font-medium text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+                  >
+                    {copiedLocation ? (
+                      <Check className="h-3.5 w-3.5 text-[#0D9488]" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5 text-[#64748B]" />
+                    )}
+                    <span>
+                      {copiedLocation
+                        ? '¡Ubicación copiada!'
+                        : 'Copiar ubicación (DiDi / otros)'}
+                    </span>
+                  </button>
+                </div>
+              </div>,
+              document.body,
+            )
+          : null}
       </div>
     </aside>
   );

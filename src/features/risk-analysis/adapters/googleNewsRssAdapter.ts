@@ -93,10 +93,24 @@ export interface NewsSourceAdapter {
   fetchByLocation(city: string, neighborhood: string): Promise<SourceLink[]>;
 }
 
+const GENERIC_CITY_NAMES = new Set([
+  '',
+  'zona consultada',
+  'zona sin identificar',
+  'área general',
+  'area general',
+  'desconocido',
+]);
+
 export class GoogleNewsRssAdapter implements NewsSourceAdapter {
   constructor(private readonly fetchImpl: typeof fetch = fetch) {}
 
   async fetchByLocation(city: string, neighborhood: string): Promise<SourceLink[]> {
+    const normalizedCity = city.trim().toLowerCase();
+    if (GENERIC_CITY_NAMES.has(normalizedCity)) {
+      return [];
+    }
+
     const locationTerm =
       neighborhood && neighborhood !== city && neighborhood !== 'Área general'
         ? `"${neighborhood}" "${city}"`

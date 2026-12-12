@@ -6,4 +6,5 @@ export interface LocationMetadata {
   city: string;
   neighborhood: string;
   country: string;
+  isLand: boolean;
 }

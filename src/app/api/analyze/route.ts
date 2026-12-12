@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
 import { createAiAnalyzer } from '@/features/aws-client/bedrockAnalyzer';
 import { createHexagonRepository } from '@/features/aws-client/dynamoRepository';
-import { AnalyzeZoneUseCase } from '@/features/risk-analysis/analyzeZoneUseCase';
+import {
+  AnalyzeZoneUseCase,
+  NonLandLocationError,
+} from '@/features/risk-analysis/analyzeZoneUseCase';
 import { LocationResolutionError } from '@/features/risk-analysis/locationParser';
 import { AnalyzeRequestSchema } from '@/features/risk-analysis/types';
 
@@ -53,6 +56,10 @@ export async function POST(request: Request): Promise<NextResponse> {
     const result = await useCase.execute(parsed.data);
     return NextResponse.json(result, { status: 200 });
   } catch (error) {
+    if (error instanceof NonLandLocationError) {
+      return NextResponse.json({ error: error.message }, { status: 422 });
+    }
+
     if (error instanceof LocationResolutionError || error instanceof RangeError) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }

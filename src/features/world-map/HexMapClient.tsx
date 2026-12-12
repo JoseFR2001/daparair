@@ -271,43 +271,42 @@ export default function HexMapClient({
         aria-label="Mapa interactivo de precaución situacional"
       />
 
-      <div className="pointer-events-none fixed left-3 top-3 z-[500] right-16 flex flex-wrap items-center gap-2 sm:left-4 sm:top-4 sm:right-20">
-        <div className="pointer-events-auto inline-flex max-w-full items-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white/95 py-2 pl-2 pr-2 shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md">
+      <div className="pointer-events-none fixed left-3 right-3 top-3 z-[500] flex flex-wrap items-center justify-between gap-2 sm:left-4 sm:right-20 sm:top-4 sm:justify-start">
+        <div className="pointer-events-auto flex min-w-0 max-w-full items-center gap-1.5">
           <button
             type="button"
             onClick={onBackToGlobe}
             aria-label="Volver al globo"
             title="Volver al globo"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[#475569] transition hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#E2E8F0] bg-white/95 text-[#475569] shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md transition hover:bg-[#F1F5F9] hover:text-[#0F172A]"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
-
-          {isAnalyzing ? (
-            <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#1D4ED8]" />
-          ) : (
-            <MapPin className="h-4 w-4 shrink-0 text-[#1D4ED8]" />
-          )}
-
-          <span className="max-w-[160px] truncate text-sm font-semibold text-[#0F172A] sm:max-w-[260px]">
-            {isAnalyzing ? 'Analizando zona...' : locationTitle}
-          </span>
 
           <button
             type="button"
             disabled={isAnalyzing}
             onClick={onOpenSearch}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#F1F5F9] px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition hover:bg-[#1D4ED8] hover:text-white disabled:opacity-60"
+            aria-label="Cambiar zona"
+            title="Cambiar zona"
+            className="inline-flex h-10 min-w-0 max-w-[calc(100vw-8rem)] items-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white/95 px-3.5 text-sm font-semibold text-[#0F172A] shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md transition hover:border-[#CBD5E1] hover:bg-[#F8FAFC] disabled:opacity-60 sm:max-w-[340px]"
           >
-            <Search className="h-3.5 w-3.5" />
-            <span>Cambiar zona</span>
+            {isAnalyzing ? (
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#1D4ED8]" />
+            ) : (
+              <MapPin className="h-4 w-4 shrink-0 text-[#1D4ED8]" />
+            )}
+            <span className="truncate">
+              {isAnalyzing ? 'Analizando zona...' : locationTitle}
+            </span>
+            <Search className="ml-0.5 h-3.5 w-3.5 shrink-0 text-[#64748B]" />
           </button>
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-2">
+        <div className="pointer-events-auto flex items-center gap-1.5">
           {record.weather ? (
             <div
-              className={`inline-flex items-center gap-2 rounded-2xl border px-3.5 py-2 text-xs font-medium shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md ${
+              className={`inline-flex h-10 items-center gap-2 rounded-2xl border px-3 text-xs font-medium shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md ${
                 record.weather.isAlert
                   ? 'border-[#D97706]/40 bg-[#FFFBEB]/95 text-[#B45309]'
                   : 'border-[#E2E8F0] bg-white/95 text-[#0F172A]'
@@ -344,16 +343,16 @@ export default function HexMapClient({
                 ? 'Cambiar a mapa oscuro'
                 : 'Cambiar a mapa claro'
             }
-            className="inline-flex h-9 items-center gap-1.5 rounded-2xl border border-[#E2E8F0] bg-white/95 px-3 text-xs font-semibold text-[#0F172A] shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md transition hover:bg-[#F1F5F9]"
+            className="inline-flex h-10 items-center gap-1.5 rounded-2xl border border-[#E2E8F0] bg-white/95 px-3 text-xs font-semibold text-[#0F172A] shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md transition hover:bg-[#F1F5F9]"
           >
             {mapStyle === 'streets' ? (
               <>
-                <Moon className="h-3.5 w-3.5 text-[#475569]" />
+                <Moon className="h-4 w-4 text-[#475569]" />
                 <span className="hidden sm:inline">Oscuro</span>
               </>
             ) : (
               <>
-                <Sun className="h-3.5 w-3.5 text-[#D97706]" />
+                <Sun className="h-4 w-4 text-[#D97706]" />
                 <span className="hidden sm:inline">Claro</span>
               </>
             )}

@@ -57,6 +57,7 @@ export class SubmitReportUseCase {
           city: existing.city,
           neighborhood: existing.neighborhood,
           country: existing.country,
+          isLand: true,
         }
       : await this.geocodeAdapter.fetchZoneSignals(request.lat, request.lng);
 
