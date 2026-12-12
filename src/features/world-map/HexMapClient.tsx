@@ -34,7 +34,8 @@ export interface HexMapClientProps {
   onReportSubmitted: (updated: AnalyzeResponse) => void;
 }
 
-const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const STREET_TILE_URL =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
 
 export default function HexMapClient({
   analysis,
@@ -70,11 +71,12 @@ export default function HexMapClient({
       center: initialCenterRef.current,
       zoom: 13,
       zoomControl: false,
+      doubleClickZoom: false,
       worldCopyJump: true,
     });
 
-    L.tileLayer(OSM_TILE_URL, {
-      attribution: '&copy; OpenStreetMap contributors',
+    L.tileLayer(STREET_TILE_URL, {
+      attribution: 'Tiles &copy; Esri',
       maxZoom: 19,
     }).addTo(map);
 
@@ -84,7 +86,7 @@ export default function HexMapClient({
     overlayGroupRef.current = overlayGroup;
     mapRef.current = map;
 
-    map.on('click', (event: L.LeafletMouseEvent) => {
+    map.on('dblclick', (event: L.LeafletMouseEvent) => {
       onMapClickRef.current(event.latlng.lat, event.latlng.lng);
     });
 
