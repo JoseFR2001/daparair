@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { AnimatePresence, motion } from 'motion/react';
-import { Loader2 } from 'lucide-react';
+import { HelpCircle, Loader2, X } from 'lucide-react';
 import {
   AnalyzeResponseSchema,
   CompareNeighborsResponseSchema,
@@ -42,6 +42,7 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
   const [isComparingNeighbors, setIsComparingNeighbors] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showSearchOverlay, setShowSearchOverlay] = useState(false);
+  const [showHowItWorks, setShowHowItWorks] = useState(false);
   const hasConsumedShareQueryRef = useRef(false);
 
   const handleAnalyze = useCallback(
@@ -207,6 +208,82 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(15,23,42,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.035)_1px,transparent_1px)] bg-[size:44px_44px]"
             />
+
+            <button
+              type="button"
+              onClick={() => setShowHowItWorks(true)}
+              className="fixed top-4 right-4 z-20 inline-flex h-10 items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white/95 px-3.5 text-xs font-semibold text-[#475569] shadow-sm backdrop-blur-md transition hover:border-[#CBD5E1] hover:text-[#0F172A]"
+            >
+              <HelpCircle className="h-4 w-4 text-[#1D4ED8]" />
+              <span>¿Cómo funciona?</span>
+            </button>
+
+            {showHowItWorks ? (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Cómo funciona ¿Da para ir?"
+                onClick={() => setShowHowItWorks(false)}
+                className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-[2px]"
+              >
+                <div
+                  onClick={(event) => event.stopPropagation()}
+                  className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_24px_60px_rgba(15,23,42,0.24)]"
+                >
+                  <div className="mb-4 flex items-center justify-between">
+                    <h2 className="text-base font-bold text-[#0F172A]">
+                      ¿Cómo funciona ¿Da para ir??
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setShowHowItWorks(false)}
+                      aria-label="Cerrar"
+                      className="rounded-lg p-1.5 text-[#64748B] transition hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  <ol className="space-y-3 text-sm text-[#334155]">
+                    <li className="flex gap-3">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] text-xs font-bold text-[#1D4ED8]">
+                        1
+                      </span>
+                      <span>
+                        <strong className="text-[#0F172A]">Elegí una zona:</strong>{' '}
+                        pegá un link de Google Maps (o compartilo directo desde WhatsApp), escribí un barrio o hacé doble clic sobre tierra en el globo.
+                      </span>
+                    </li>
+                    <li className="flex gap-3">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] text-xs font-bold text-[#1D4ED8]">
+                        2
+                      </span>
+                      <span>
+                        <strong className="text-[#0F172A]">Análisis por hexágono H3:</strong>{' '}
+                        cruzamos clima en vivo, noticias locales y reportes anónimos de la comunidad para darte un veredicto claro y comparar alrededores.
+                      </span>
+                    </li>
+                    <li className="flex gap-3">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] text-xs font-bold text-[#1D4ED8]">
+                        3
+                      </span>
+                      <span>
+                        <strong className="text-[#0F172A]">Salí directo:</strong>{' '}
+                        tocá <em>Cómo ir</em> para abrir el destino al instante en Google Maps, Uber o Waze.
+                      </span>
+                    </li>
+                  </ol>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowHowItWorks(false)}
+                    className="mt-5 h-11 w-full rounded-xl bg-[#0F172A] text-sm font-semibold text-white transition hover:bg-[#1E293B]"
+                  >
+                    Entendido
+                  </button>
+                </div>
+              </div>
+            ) : null}
 
             <div className="relative z-10 flex w-full max-w-2xl flex-col items-center gap-4 sm:gap-6">
               <motion.div
