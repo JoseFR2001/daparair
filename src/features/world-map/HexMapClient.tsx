@@ -1,7 +1,7 @@
 'use client';
 
 import 'leaflet/dist/leaflet.css';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import {
   AlertTriangle,
@@ -10,7 +10,9 @@ import {
   ExternalLink,
   Loader2,
   MapPin,
+  Moon,
   Search,
+  Sun,
 } from 'lucide-react';
 import type { AnalyzeResponse } from '@/features/risk-analysis/types';
 import {
@@ -34,10 +36,13 @@ export interface HexMapClientProps {
   onReportSubmitted: (updated: AnalyzeResponse) => void;
 }
 
-const LIGHT_GRAY_BASE_URL =
-  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
-const LIGHT_GRAY_REF_URL =
-  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
+const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const DARK_GRAY_BASE_URL =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+const DARK_GRAY_REF_URL =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
+
+type MapStyle = 'streets' | 'dark';
 
 export default function HexMapClient({
   analysis,
@@ -52,8 +57,10 @@ export default function HexMapClient({
 }: HexMapClientProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const tileGroupRef = useRef<L.LayerGroup | null>(null);
   const overlayGroupRef = useRef<L.LayerGroup | null>(null);
   const onMapClickRef = useRef(onMapClick);
+  const [mapStyle, setMapStyle] = useState<MapStyle>('streets');
   const initialCenterRef = useRef<[number, number]>([
     analysis.record.lat,
     analysis.record.lng,
@@ -77,16 +84,8 @@ export default function HexMapClient({
       worldCopyJump: true,
     });
 
-    L.tileLayer(LIGHT_GRAY_BASE_URL, {
-      attribution: 'Tiles &copy; Esri',
-      maxZoom: 16,
-      maxNativeZoom: 16,
-    }).addTo(map);
-
-    L.tileLayer(LIGHT_GRAY_REF_URL, {
-      maxZoom: 16,
-      maxNativeZoom: 16,
-    }).addTo(map);
+    const tileGroup = L.layerGroup().addTo(map);
+    tileGroupRef.current = tileGroup;
 
     L.control.zoom({ position: 'topright' }).addTo(map);
 
@@ -102,9 +101,34 @@ export default function HexMapClient({
       map.off();
       map.remove();
       mapRef.current = null;
+      tileGroupRef.current = null;
       overlayGroupRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    const tileGroup = tileGroupRef.current;
+    if (!tileGroup) {
+      return;
+    }
+    tileGroup.clearLayers();
+    if (mapStyle === 'dark') {
+      L.tileLayer(DARK_GRAY_BASE_URL, {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 16,
+        maxNativeZoom: 16,
+      }).addTo(tileGroup);
+      L.tileLayer(DARK_GRAY_REF_URL, {
+        maxZoom: 16,
+        maxNativeZoom: 16,
+      }).addTo(tileGroup);
+    } else {
+      L.tileLayer(OSM_TILE_URL, {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19,
+      }).addTo(tileGroup);
+    }
+  }, [mapStyle]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -274,27 +298,61 @@ export default function HexMapClient({
           </button>
         </div>
 
-        {record.weather ? (
-          <div
-            className={`pointer-events-auto inline-flex items-center gap-2 rounded-2xl border px-3.5 py-2 text-xs font-medium shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md ${
-              record.weather.isAlert
-                ? 'border-[#D97706]/40 bg-[#FFFBEB]/95 text-[#B45309]'
-                : 'border-[#E2E8F0] bg-white/95 text-[#0F172A]'
-            }`}
+        <div className="pointer-events-auto flex items-center gap-2">
+          {record.weather ? (
+            <div
+              className={`inline-flex items-center gap-2 rounded-2xl border px-3.5 py-2 text-xs font-medium shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md ${
+                record.weather.isAlert
+                  ? 'border-[#D97706]/40 bg-[#FFFBEB]/95 text-[#B45309]'
+                  : 'border-[#E2E8F0] bg-white/95 text-[#0F172A]'
+              }`}
+            >
+              {record.weather.isAlert ? (
+                <AlertTriangle className="h-4 w-4 shrink-0 text-[#D97706]" />
+              ) : (
+                <CloudSun className="h-4 w-4 shrink-0 text-[#1D4ED8]" />
+              )}
+              <span className="font-bold tabular-nums">
+                {record.weather.temperatureC.toFixed(0)}°C
+              </span>
+              <span className="hidden text-[#475569] sm:inline">
+                {record.weather.conditionLabel}
+              </span>
+            </div>
+          ) : null}
+
+          <button
+            type="button"
+            onClick={() =>
+              setMapStyle((current) =>
+                current === 'streets' ? 'dark' : 'streets',
+              )
+            }
+            aria-label={
+              mapStyle === 'streets'
+                ? 'Cambiar a mapa oscuro'
+                : 'Cambiar a mapa claro'
+            }
+            title={
+              mapStyle === 'streets'
+                ? 'Cambiar a mapa oscuro'
+                : 'Cambiar a mapa claro'
+            }
+            className="inline-flex h-9 items-center gap-1.5 rounded-2xl border border-[#E2E8F0] bg-white/95 px-3 text-xs font-semibold text-[#0F172A] shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md transition hover:bg-[#F1F5F9]"
           >
-            {record.weather.isAlert ? (
-              <AlertTriangle className="h-4 w-4 shrink-0 text-[#D97706]" />
+            {mapStyle === 'streets' ? (
+              <>
+                <Moon className="h-3.5 w-3.5 text-[#475569]" />
+                <span className="hidden sm:inline">Oscuro</span>
+              </>
             ) : (
-              <CloudSun className="h-4 w-4 shrink-0 text-[#1D4ED8]" />
+              <>
+                <Sun className="h-3.5 w-3.5 text-[#D97706]" />
+                <span className="hidden sm:inline">Claro</span>
+              </>
             )}
-            <span className="font-bold tabular-nums">
-              {record.weather.temperatureC.toFixed(0)}°C
-            </span>
-            <span className="hidden text-[#475569] sm:inline">
-              {record.weather.conditionLabel}
-            </span>
-          </div>
-        ) : null}
+          </button>
+        </div>
       </div>
 
       {sources.length > 0 ? (

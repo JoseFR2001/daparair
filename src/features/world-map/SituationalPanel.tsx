@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Check,
   ChevronDown,
@@ -279,91 +280,94 @@ export function SituationalPanel({
               />
             </button>
 
-            {showNavMenu ? (
-              <div
-                role="dialog"
-                aria-modal="true"
-                aria-label="Elegir aplicación para ir"
-                onClick={() => setShowNavMenu(false)}
-                className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/35 p-4 backdrop-blur-[2px]"
-              >
-                <div
-                  onClick={(event) => event.stopPropagation()}
-                  className="w-full max-w-xs rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-[0_24px_60px_rgba(15,23,42,0.24)]"
-                >
-                  <div className="mb-3 flex items-center justify-between">
-                    <div>
-                      <h3 className="text-sm font-bold text-[#0F172A]">
-                        Ir a esta zona con...
-                      </h3>
-                      <p className="truncate text-xs text-[#64748B]">
-                        {locationTitle}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowNavMenu(false)}
-                      aria-label="Cerrar"
-                      className="rounded-lg p-1.5 text-[#64748B] transition hover:bg-[#F1F5F9] hover:text-[#0F172A]"
-                    >
-                      ✕
-                    </button>
-                  </div>
-
-                  <div className="space-y-2">
-                    <a
-                      href={navLinks.googleMaps}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setShowNavMenu(false)}
-                      className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#0F172A] transition hover:border-[#1D4ED8]/40 hover:bg-[#EFF6FF]"
-                    >
-                      <span>Google Maps</span>
-                      <ExternalLink className="h-4 w-4 text-[#1D4ED8]" />
-                    </a>
-                    <a
-                      href={navLinks.uber}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setShowNavMenu(false)}
-                      className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#0F172A] transition hover:border-[#0F172A]/40 hover:bg-[#F1F5F9]"
-                    >
-                      <span>Uber</span>
-                      <ExternalLink className="h-4 w-4 text-[#0F172A]" />
-                    </a>
-                    <a
-                      href={navLinks.waze}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setShowNavMenu(false)}
-                      className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#0F172A] transition hover:border-[#0D9488]/40 hover:bg-[#ECFDF5]"
-                    >
-                      <span>Waze</span>
-                      <ExternalLink className="h-4 w-4 text-[#0D9488]" />
-                    </a>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void handleCopyLocation();
-                    }}
-                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#CBD5E1] px-3 py-2 text-xs font-medium text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+            {showNavMenu && typeof document !== 'undefined'
+              ? createPortal(
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Elegir aplicación para ir"
+                    onClick={() => setShowNavMenu(false)}
+                    className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-[2px]"
                   >
-                    {copiedLocation ? (
-                      <Check className="h-3.5 w-3.5 text-[#0D9488]" />
-                    ) : (
-                      <Copy className="h-3.5 w-3.5 text-[#64748B]" />
-                    )}
-                    <span>
-                      {copiedLocation
-                        ? '¡Ubicación copiada!'
-                        : 'Copiar ubicación (DiDi / otros)'}
-                    </span>
-                  </button>
-                </div>
-              </div>
-            ) : null}
+                    <div
+                      onClick={(event) => event.stopPropagation()}
+                      className="w-full max-w-xs rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-[0_24px_60px_rgba(15,23,42,0.28)]"
+                    >
+                      <div className="mb-3 flex items-center justify-between">
+                        <div className="min-w-0 pr-2">
+                          <h3 className="text-sm font-bold text-[#0F172A]">
+                            Ir a esta zona con...
+                          </h3>
+                          <p className="truncate text-xs text-[#64748B]">
+                            {locationTitle}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setShowNavMenu(false)}
+                          aria-label="Cerrar"
+                          className="rounded-lg p-1.5 text-[#64748B] transition hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                        >
+                          ✕
+                        </button>
+                      </div>
+
+                      <div className="space-y-2">
+                        <a
+                          href={navLinks.googleMaps}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setShowNavMenu(false)}
+                          className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#0F172A] transition hover:border-[#1D4ED8]/40 hover:bg-[#EFF6FF]"
+                        >
+                          <span>Google Maps</span>
+                          <ExternalLink className="h-4 w-4 text-[#1D4ED8]" />
+                        </a>
+                        <a
+                          href={navLinks.uber}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setShowNavMenu(false)}
+                          className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#0F172A] transition hover:border-[#0F172A]/40 hover:bg-[#F1F5F9]"
+                        >
+                          <span>Uber</span>
+                          <ExternalLink className="h-4 w-4 text-[#0F172A]" />
+                        </a>
+                        <a
+                          href={navLinks.waze}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setShowNavMenu(false)}
+                          className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#0F172A] transition hover:border-[#0D9488]/40 hover:bg-[#ECFDF5]"
+                        >
+                          <span>Waze</span>
+                          <ExternalLink className="h-4 w-4 text-[#0D9488]" />
+                        </a>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void handleCopyLocation();
+                        }}
+                        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#CBD5E1] px-3 py-2 text-xs font-medium text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+                      >
+                        {copiedLocation ? (
+                          <Check className="h-3.5 w-3.5 text-[#0D9488]" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5 text-[#64748B]" />
+                        )}
+                        <span>
+                          {copiedLocation
+                            ? '¡Ubicación copiada!'
+                            : 'Copiar ubicación (DiDi / otros)'}
+                        </span>
+                      </button>
+                    </div>
+                  </div>,
+                  document.body,
+                )
+              : null}
           </div>
 
           <button
