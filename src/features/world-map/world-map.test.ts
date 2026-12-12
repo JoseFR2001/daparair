@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildAnalyzePayload,
+  buildNavigationLinks,
   DEMO_PRESETS,
   escapeHtml,
+  extractShareTargetRequest,
   formatCoordinates,
   formatLatencyPill,
   formatLocationTitle,
@@ -182,6 +184,58 @@ describe('world-map helpers', () => {
       expect(escapeHtml('<script>"alert(\'x\')&"</script>')).toBe(
         '&lt;script&gt;&quot;alert(&#39;x&#39;)&amp;&quot;&lt;/script&gt;',
       );
+    });
+  });
+
+  describe('buildNavigationLinks', () => {
+    it('builds Google Maps, Uber, and Waze deep links with encoded label', () => {
+      const links = buildNavigationLinks(
+        -26.1849,
+        -58.1731,
+        'Centro, Formosa, Argentina',
+      );
+
+      expect(links.googleMaps).toBe(
+        'https://www.google.com/maps/dir/?api=1&destination=-26.1849,-58.1731',
+      );
+      expect(links.uber).toBe(
+        'https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[latitude]=-26.1849&dropoff[longitude]=-58.1731&dropoff[nickname]=Centro%2C%20Formosa%2C%20Argentina',
+      );
+      expect(links.waze).toBe(
+        'https://waze.com/ul?ll=-26.1849,-58.1731&navigate=yes',
+      );
+    });
+  });
+
+  describe('extractShareTargetRequest', () => {
+    it('extracts numeric lat and lng query parameters', () => {
+      expect(extractShareTargetRequest('?lat=-26.1849&lng=-58.1731')).toEqual({
+        lat: -26.1849,
+        lng: -58.1731,
+      });
+    });
+
+    it('extracts shared text or url query parameters', () => {
+      expect(
+        extractShareTargetRequest(
+          '?text=Ubicaci%C3%B3n%3A%20https%3A%2F%2Fmaps.app.goo.gl%2Fxyz123',
+        ),
+      ).toEqual({
+        input: 'Ubicación: https://maps.app.goo.gl/xyz123',
+      });
+
+      expect(
+        extractShareTargetRequest(
+          '?url=https%3A%2F%2Fmaps.app.goo.gl%2Fabc987',
+        ),
+      ).toEqual({
+        input: 'https://maps.app.goo.gl/abc987',
+      });
+    });
+
+    it('returns null when no supported query parameters are present', () => {
+      expect(extractShareTargetRequest('')).toBeNull();
+      expect(extractShareTargetRequest('?utm_source=demo')).toBeNull();
     });
   });
 });

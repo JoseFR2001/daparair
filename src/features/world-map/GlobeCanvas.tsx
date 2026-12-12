@@ -20,7 +20,37 @@ export function GlobeCanvas() {
 
     let animationFrameId = 0;
     let currentPhi = 1.05;
+    let currentTheta = 0.24;
     let width = canvas.offsetWidth || 420;
+    let pointerDown = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      pointerDown = true;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      canvas.setPointerCapture(event.pointerId);
+    };
+
+    const handlePointerMove = (event: PointerEvent) => {
+      if (!pointerDown) {
+        return;
+      }
+      const deltaX = event.clientX - lastX;
+      const deltaY = event.clientY - lastY;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      currentPhi += deltaX * 0.008;
+      currentTheta = Math.max(-0.85, Math.min(0.85, currentTheta + deltaY * 0.006));
+    };
+
+    const handlePointerUp = (event: PointerEvent) => {
+      pointerDown = false;
+      if (canvas.hasPointerCapture(event.pointerId)) {
+        canvas.releasePointerCapture(event.pointerId);
+      }
+    };
 
     const handleResize = () => {
       if (canvasRef.current) {
@@ -29,6 +59,10 @@ export function GlobeCanvas() {
     };
 
     window.addEventListener('resize', handleResize);
+    canvas.addEventListener('pointerdown', handlePointerDown);
+    canvas.addEventListener('pointermove', handlePointerMove);
+    canvas.addEventListener('pointerup', handlePointerUp);
+    canvas.addEventListener('pointercancel', handlePointerUp);
 
     let globe: ReturnType<typeof createGlobe> | null = null;
     try {
@@ -37,7 +71,7 @@ export function GlobeCanvas() {
         width: width * 2,
         height: width * 2,
         phi: currentPhi,
-        theta: 0.24,
+        theta: currentTheta,
         dark: 0,
         diffuse: 1.2,
         mapSamples: 18000,
@@ -64,9 +98,12 @@ export function GlobeCanvas() {
       });
 
       const animate = () => {
-        currentPhi += 0.0024;
+        if (!pointerDown) {
+          currentPhi += 0.0024;
+        }
         globe?.update({
           phi: currentPhi,
+          theta: currentTheta,
           width: width * 2,
           height: width * 2,
         });
@@ -81,19 +118,23 @@ export function GlobeCanvas() {
     return () => {
       window.cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', handleResize);
+      canvas.removeEventListener('pointerdown', handlePointerDown);
+      canvas.removeEventListener('pointermove', handlePointerMove);
+      canvas.removeEventListener('pointerup', handlePointerUp);
+      canvas.removeEventListener('pointercancel', handlePointerUp);
       globe?.destroy();
     };
   }, []);
 
   return (
     <div
-      aria-hidden="true"
-      className="pointer-events-none relative mx-auto aspect-square w-[min(74vw,340px)] sm:w-[380px]"
+      aria-label="Globo 3D interactivo"
+      className="relative mx-auto aspect-square w-[min(74vw,340px)] sm:w-[380px]"
     >
-      <div className="absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(29,78,216,0.08)_0%,rgba(241,245,249,0)_72%)]" />
+      <div className="pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(29,78,216,0.08)_0%,rgba(241,245,249,0)_72%)]" />
       <canvas
         ref={canvasRef}
-        className="relative h-full w-full"
+        className="relative h-full w-full cursor-grab touch-none select-none active:cursor-grabbing"
         style={{ contain: 'layout paint size' }}
       />
     </div>

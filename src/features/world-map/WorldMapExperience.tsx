@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { AnimatePresence, motion } from 'motion/react';
 import { Loader2 } from 'lucide-react';
@@ -12,6 +12,7 @@ import {
 } from '@/features/risk-analysis/types';
 import { GlobeCanvas } from './GlobeCanvas';
 import { LocationModal } from './LocationModal';
+import { extractShareTargetRequest } from './mapHelpers';
 
 export interface WorldMapBotContext {
   currentLocation: { lat: number; lng: number } | null;
@@ -41,6 +42,7 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
   const [isComparingNeighbors, setIsComparingNeighbors] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showSearchOverlay, setShowSearchOverlay] = useState(false);
+  const hasConsumedShareQueryRef = useRef(false);
 
   const handleAnalyze = useCallback(
     async (
@@ -89,6 +91,27 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
     },
     [],
   );
+
+  useEffect(() => {
+    if (hasConsumedShareQueryRef.current) {
+      return;
+    }
+
+    const shareRequest = extractShareTargetRequest(window.location.search);
+    if (!shareRequest) {
+      hasConsumedShareQueryRef.current = true;
+      return;
+    }
+
+    const timerId = window.setTimeout(() => {
+      hasConsumedShareQueryRef.current = true;
+      void handleAnalyze(shareRequest);
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timerId);
+    };
+  }, [handleAnalyze]);
 
   const handleCompareNeighbors = useCallback(async () => {
     if (!analysis || isComparingNeighbors) {

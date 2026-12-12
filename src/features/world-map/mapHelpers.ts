@@ -231,3 +231,55 @@ export function escapeHtml(value: string): string {
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
 }
+
+export interface NavigationLinks {
+  googleMaps: string;
+  uber: string;
+  waze: string;
+}
+
+export function buildNavigationLinks(
+  lat: number,
+  lng: number,
+  label: string,
+): NavigationLinks {
+  return {
+    googleMaps: `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`,
+    uber: `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[latitude]=${lat}&dropoff[longitude]=${lng}&dropoff[nickname]=${encodeURIComponent(label)}`,
+    waze: `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`,
+  };
+}
+
+export function extractShareTargetRequest(search: string): AnalyzeRequest | null {
+  if (!search) {
+    return null;
+  }
+
+  const params = new URLSearchParams(search);
+  const rawLat = params.get('lat');
+  const rawLng = params.get('lng');
+
+  if (rawLat !== null && rawLng !== null) {
+    const lat = Number.parseFloat(rawLat);
+    const lng = Number.parseFloat(rawLng);
+    if (
+      Number.isFinite(lat) &&
+      Number.isFinite(lng) &&
+      lat >= -90 &&
+      lat <= 90 &&
+      lng >= -180 &&
+      lng <= 180
+    ) {
+      return { lat, lng };
+    }
+  }
+
+  for (const key of ['url', 'text', 'q'] as const) {
+    const value = params.get(key)?.trim();
+    if (value) {
+      return buildAnalyzePayload(value);
+    }
+  }
+
+  return null;
+}

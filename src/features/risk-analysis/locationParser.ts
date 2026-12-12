@@ -77,6 +77,51 @@ export function parseCoordinatesOrMapsUrl(rawInput: string): ParsedCoordinates |
   return null;
 }
 
+const SHORT_MAPS_URL_REGEX =
+  /https:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps)\/[^\s"'<>]+/i;
+
+export function isAllowedShortMapsUrl(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return false;
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return false;
+  }
+
+  if (parsed.protocol !== 'https:') {
+    return false;
+  }
+
+  if (parsed.username !== '' || parsed.password !== '' || parsed.port !== '') {
+    return false;
+  }
+
+  const hostname = parsed.hostname.toLowerCase();
+  if (hostname === 'maps.app.goo.gl') {
+    return parsed.pathname.length > 1;
+  }
+
+  if (hostname === 'goo.gl') {
+    return parsed.pathname.startsWith('/maps/') && parsed.pathname.length > '/maps/'.length;
+  }
+
+  return false;
+}
+
+function extractAllowedShortMapsUrl(rawInput: string): string | null {
+  const match = SHORT_MAPS_URL_REGEX.exec(rawInput);
+  if (!match) {
+    return null;
+  }
+  const candidate = match[0].replace(/[.,;)\]]+$/, '');
+  return isAllowedShortMapsUrl(candidate) ? candidate : null;
+}
+
 export async function resolveLocationInput(
   rawInput: string,
   fetchImpl: typeof fetch = fetch,
@@ -89,6 +134,33 @@ export async function resolveLocationInput(
   const parsed = parseCoordinatesOrMapsUrl(trimmed);
   if (parsed) {
     return parsed;
+  }
+
+  const shortMapsUrl = extractAllowedShortMapsUrl(trimmed);
+  if (shortMapsUrl) {
+    const redirectResponse = await fetchImpl(shortMapsUrl, {
+      redirect: 'follow',
+      signal: AbortSignal.timeout(6000),
+    });
+
+    const expandedUrl = redirectResponse.url ?? '';
+    const expandedParsed = parseCoordinatesOrMapsUrl(expandedUrl);
+    if (expandedParsed) {
+      return expandedParsed;
+    }
+
+    try {
+      const decodedParsed = parseCoordinatesOrMapsUrl(decodeURIComponent(expandedUrl));
+      if (decodedParsed) {
+        return decodedParsed;
+      }
+    } catch {
+      // Ignore malformed percent-encoding in redirected URL.
+    }
+
+    throw new LocationResolutionError(
+      'No se pudieron extraer coordenadas del enlace de Google Maps.',
+    );
   }
 
   const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(trimmed)}`;

@@ -1,17 +1,25 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  Check,
   ChevronDown,
   ChevronUp,
+  Copy,
   ExternalLink,
   Flag,
   Hexagon,
   Loader2,
+  Navigation,
   ShieldCheck,
 } from 'lucide-react';
 import type { AnalyzeResponse } from '@/features/risk-analysis/types';
-import { getCategoryMeta, getRiskVisualConfig } from './mapHelpers';
+import {
+  buildNavigationLinks,
+  formatLocationTitle,
+  getCategoryMeta,
+  getRiskVisualConfig,
+} from './mapHelpers';
 import { ReportFormPanel } from './ReportFormPanel';
 
 export interface SituationalPanelProps {
@@ -31,18 +39,81 @@ export function SituationalPanel({
 }: SituationalPanelProps) {
   const [showReportForm, setShowReportForm] = useState(false);
   const [isMobileExpanded, setIsMobileExpanded] = useState(true);
+  const [showNavMenu, setShowNavMenu] = useState(false);
+  const [copiedLocation, setCopiedLocation] = useState(false);
+
+  const navMenuRef = useRef<HTMLDivElement | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (!showNavMenu) {
+      return;
+    }
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        navMenuRef.current &&
+        !navMenuRef.current.contains(event.target as Node)
+      ) {
+        setShowNavMenu(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowNavMenu(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showNavMenu]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const { record, cacheHit } = analysis;
   const risk = getRiskVisualConfig(record.riskLevel);
   const sources = record.sources;
+  const locationTitle = formatLocationTitle(
+    record.neighborhood,
+    record.city,
+    record.country,
+  );
+  const navLinks = buildNavigationLinks(record.lat, record.lng, locationTitle);
   const activeCategories = (
     ['security', 'weather', 'infrastructure'] as const
   ).filter((key) => record.categories[key] > 0);
 
+  const handleCopyLocation = async () => {
+    const text = `${record.lat.toFixed(5)}, ${record.lng.toFixed(5)} (${locationTitle})`;
+    try {
+      await navigator.clipboard?.writeText(text);
+      setCopiedLocation(true);
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = setTimeout(() => {
+        setCopiedLocation(false);
+      }, 2000);
+    } catch {
+      setCopiedLocation(false);
+    }
+  };
+
   return (
     <aside
       aria-label="Resumen situacional de la zona"
-      className="pointer-events-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white/96 shadow-[0_16px_48px_rgba(15,23,42,0.12)] backdrop-blur-md"
+      className="pointer-events-auto w-full max-w-2xl overflow-visible rounded-2xl border border-[#E2E8F0] bg-white/96 shadow-[0_16px_48px_rgba(15,23,42,0.12)] backdrop-blur-md"
     >
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E2E8F0] px-4 py-3">
         <div className="flex flex-wrap items-center gap-2.5">
@@ -175,52 +246,140 @@ export function SituationalPanel({
             onCancel={() => setShowReportForm(false)}
           />
         ) : null}
+      </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-          <span className="text-xs text-[#64748B]">
-            {cacheHit ? 'Cache DynamoDB' : 'Actualizado recién'}
-          </span>
+      <div
+        className={`${
+          isMobileExpanded ? 'flex' : 'hidden'
+        } flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] px-4 py-3 sm:flex`}
+      >
+        <span className="text-xs text-[#64748B]">
+          {cacheHit ? 'Cache DynamoDB' : 'Actualizado recién'}
+        </span>
 
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div ref={navMenuRef} className="relative">
             <button
               type="button"
-              disabled={isComparingNeighbors}
-              onClick={onCompareNeighbors}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition disabled:opacity-60 ${
-                showNeighbors
-                  ? 'border-[#CBD5E1] bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0]'
-                  : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#1D4ED8]/45 hover:bg-[#F8FAFC]'
-              }`}
-            >
-              {isComparingNeighbors ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#1D4ED8]" />
-              ) : (
-                <Hexagon className="h-3.5 w-3.5 text-[#1D4ED8]" />
-              )}
-              <span>
-                {isComparingNeighbors
-                  ? 'Comparando...'
-                  : showNeighbors
-                    ? 'Ocultar alrededores'
-                    : 'Comparar alrededores'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowReportForm((current) => !current)}
+              aria-haspopup="menu"
+              aria-expanded={showNavMenu}
+              onClick={() => setShowNavMenu((current) => !current)}
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                showReportForm
-                  ? 'border-[#CBD5E1] bg-[#F1F5F9] text-[#0F172A]'
-                  : 'border-[#1D4ED8]/25 bg-[#EFF6FF] text-[#1D4ED8] hover:border-[#1D4ED8]/45 hover:bg-[#DBEAFE]'
+                showNavMenu
+                  ? 'border-[#0D9488]/45 bg-[#ECFDF5] text-[#0F766E]'
+                  : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#0D9488]/45 hover:bg-[#F8FAFC]'
               }`}
             >
-              <Flag className="h-3.5 w-3.5" />
-              <span>
-                {showReportForm ? 'Ocultar formulario' : 'Reportar incidente'}
-              </span>
+              <Navigation className="h-3.5 w-3.5 text-[#0D9488]" />
+              <span>Ir con...</span>
+              <ChevronUp
+                className={`h-3.5 w-3.5 text-[#64748B] transition-transform ${
+                  showNavMenu ? 'rotate-180' : ''
+                }`}
+              />
             </button>
+
+            {showNavMenu ? (
+              <div
+                role="menu"
+                aria-label="Opciones de navegación"
+                className="absolute right-0 bottom-full z-30 mb-2 w-60 rounded-xl border border-[#E2E8F0] bg-white p-1.5 shadow-[0_12px_32px_rgba(15,23,42,0.16)]"
+              >
+                <a
+                  role="menuitem"
+                  href={navLinks.googleMaps}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setShowNavMenu(false)}
+                  className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-[#0F172A] transition hover:bg-[#F1F5F9]"
+                >
+                  <span>Google Maps</span>
+                  <ExternalLink className="h-3.5 w-3.5 text-[#64748B]" />
+                </a>
+                <a
+                  role="menuitem"
+                  href={navLinks.uber}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setShowNavMenu(false)}
+                  className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-[#0F172A] transition hover:bg-[#F1F5F9]"
+                >
+                  <span>Uber</span>
+                  <ExternalLink className="h-3.5 w-3.5 text-[#64748B]" />
+                </a>
+                <a
+                  role="menuitem"
+                  href={navLinks.waze}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setShowNavMenu(false)}
+                  className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-[#0F172A] transition hover:bg-[#F1F5F9]"
+                >
+                  <span>Waze</span>
+                  <ExternalLink className="h-3.5 w-3.5 text-[#64748B]" />
+                </a>
+                <div className="my-1 border-t border-[#E2E8F0]" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    void handleCopyLocation();
+                  }}
+                  className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium text-[#0F172A] transition hover:bg-[#F1F5F9]"
+                >
+                  <span>
+                    {copiedLocation
+                      ? '¡Copiado!'
+                      : 'Copiar ubicación (DiDi / otros)'}
+                  </span>
+                  {copiedLocation ? (
+                    <Check className="h-3.5 w-3.5 text-[#0D9488]" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5 text-[#64748B]" />
+                  )}
+                </button>
+              </div>
+            ) : null}
           </div>
+
+          <button
+            type="button"
+            disabled={isComparingNeighbors}
+            onClick={onCompareNeighbors}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition disabled:opacity-60 ${
+              showNeighbors
+                ? 'border-[#CBD5E1] bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0]'
+                : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#1D4ED8]/45 hover:bg-[#F8FAFC]'
+            }`}
+          >
+            {isComparingNeighbors ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#1D4ED8]" />
+            ) : (
+              <Hexagon className="h-3.5 w-3.5 text-[#1D4ED8]" />
+            )}
+            <span>
+              {isComparingNeighbors
+                ? 'Comparando...'
+                : showNeighbors
+                  ? 'Ocultar alrededores'
+                  : 'Comparar alrededores'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowReportForm((current) => !current)}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+              showReportForm
+                ? 'border-[#CBD5E1] bg-[#F1F5F9] text-[#0F172A]'
+                : 'border-[#1D4ED8]/25 bg-[#EFF6FF] text-[#1D4ED8] hover:border-[#1D4ED8]/45 hover:bg-[#DBEAFE]'
+            }`}
+          >
+            <Flag className="h-3.5 w-3.5" />
+            <span>
+              {showReportForm ? 'Ocultar formulario' : 'Reportar incidente'}
+            </span>
+          </button>
         </div>
       </div>
     </aside>

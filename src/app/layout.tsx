@@ -12,6 +12,10 @@ export const metadata: Metadata = {
   title: '¿Da para ir? — Atlas situacional urbano y climático',
   description:
     'Consulta el clima, incidentes recientes y fuentes públicas de cualquier zona antes de desplazarte.',
+  manifest: '/manifest.json',
+  icons: {
+    icon: '/icon.svg',
+  },
 };
 
 export default function RootLayout({

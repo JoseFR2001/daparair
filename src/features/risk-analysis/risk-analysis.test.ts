@@ -16,6 +16,7 @@ import {
   latLngToH3,
 } from './h3Utils';
 import {
+  isAllowedShortMapsUrl,
   parseCoordinatesOrMapsUrl,
   resolveLocationInput,
 } from './locationParser';
@@ -208,6 +209,40 @@ describe('Location parser (locationParser.ts)', () => {
       lat: -26.1849,
       lng: -58.1731,
       source: 'geocoding',
+    });
+  });
+
+  it('validates allowed Google Maps short URLs and rejects unsafe hosts/schemes', () => {
+    expect(isAllowedShortMapsUrl('https://maps.app.goo.gl/abc123XYZ')).toBe(true);
+    expect(isAllowedShortMapsUrl('https://goo.gl/maps/xyz789')).toBe(true);
+
+    expect(isAllowedShortMapsUrl('http://127.0.0.1')).toBe(false);
+    expect(isAllowedShortMapsUrl('http://maps.app.goo.gl/abc123')).toBe(false);
+    expect(isAllowedShortMapsUrl('https://evil.com')).toBe(false);
+    expect(isAllowedShortMapsUrl('https://maps.app.goo.gl.evil.com/abc')).toBe(false);
+    expect(isAllowedShortMapsUrl('https://goo.gl/other/123')).toBe(false);
+    expect(isAllowedShortMapsUrl('javascript:alert(1)')).toBe(false);
+  });
+
+  it('expands allowed short Google Maps URLs embedded in shared text', async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      url: 'https://www.google.com/maps/place/Formosa/@-26.1849,-58.1731,15z/data=!3m1!4b1',
+    }) as unknown as typeof fetch;
+
+    const resolved = await resolveLocationInput(
+      'Ubicación: https://maps.app.goo.gl/xyz123',
+      mockFetch,
+    );
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      'https://maps.app.goo.gl/xyz123',
+      expect.objectContaining({ redirect: 'follow' }),
+    );
+    expect(resolved).toEqual({
+      lat: -26.1849,
+      lng: -58.1731,
+      source: 'google-maps-url',
     });
   });
 });
