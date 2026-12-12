@@ -215,7 +215,11 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
                 transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                 className="w-full"
               >
-                <GlobeCanvas />
+                <GlobeCanvas
+                  onSelectPoint={(lat, lng) => {
+                    void handleAnalyze({ lat, lng });
+                  }}
+                />
               </motion.div>
 
               <motion.div

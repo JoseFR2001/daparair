@@ -9,8 +9,56 @@ const GLOBE_MARKERS = DEMO_PRESETS.map((preset) => ({
   size: 0.065,
 }));
 
-export function GlobeCanvas() {
+export interface GlobeCanvasProps {
+  onSelectPoint?: (lat: number, lng: number) => void;
+}
+
+const GLOBE_RADIUS_RATIO = 0.8;
+
+function projectCanvasPointToLatLng(
+  clientX: number,
+  clientY: number,
+  rect: DOMRect,
+  phi: number,
+  theta: number,
+): { lat: number; lng: number } | null {
+  const halfW = rect.width / 2;
+  const halfH = rect.height / 2;
+  const nx = (clientX - rect.left - halfW) / (halfW * GLOBE_RADIUS_RATIO);
+  const ny = -(clientY - rect.top - halfH) / (halfH * GLOBE_RADIUS_RATIO);
+  const r2 = nx * nx + ny * ny;
+  if (r2 > 1) {
+    return null;
+  }
+
+  const nz = Math.sqrt(1 - r2);
+  const cosT = Math.cos(theta);
+  const sinT = Math.sin(theta);
+  const y1 = ny * cosT + nz * sinT;
+  const z1 = -ny * sinT + nz * cosT;
+  const x1 = nx;
+
+  const lat = Math.asin(Math.max(-1, Math.min(1, y1))) * (180 / Math.PI);
+  const angle = Math.atan2(x1, z1) - phi;
+  let lng = ((angle * 180) / Math.PI + 180) % 360;
+  if (lng < 0) {
+    lng += 360;
+  }
+  lng -= 180;
+
+  return {
+    lat: Number(lat.toFixed(4)),
+    lng: Number(lng.toFixed(4)),
+  };
+}
+
+export function GlobeCanvas({ onSelectPoint }: GlobeCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const onSelectPointRef = useRef(onSelectPoint);
+
+  useEffect(() => {
+    onSelectPointRef.current = onSelectPoint;
+  }, [onSelectPoint]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -23,6 +71,7 @@ export function GlobeCanvas() {
     let currentTheta = 0.24;
     let width = canvas.offsetWidth || 420;
     let pointerDown = false;
+    let pauseUntil = 0;
     let lastX = 0;
     let lastY = 0;
 
@@ -47,8 +96,22 @@ export function GlobeCanvas() {
 
     const handlePointerUp = (event: PointerEvent) => {
       pointerDown = false;
+      pauseUntil = performance.now() + 1000;
       if (canvas.hasPointerCapture(event.pointerId)) {
         canvas.releasePointerCapture(event.pointerId);
+      }
+    };
+
+    const handleDoubleClick = (event: MouseEvent) => {
+      const coords = projectCanvasPointToLatLng(
+        event.clientX,
+        event.clientY,
+        canvas.getBoundingClientRect(),
+        currentPhi,
+        currentTheta,
+      );
+      if (coords) {
+        onSelectPointRef.current?.(coords.lat, coords.lng);
       }
     };
 
@@ -63,6 +126,7 @@ export function GlobeCanvas() {
     canvas.addEventListener('pointermove', handlePointerMove);
     canvas.addEventListener('pointerup', handlePointerUp);
     canvas.addEventListener('pointercancel', handlePointerUp);
+    canvas.addEventListener('dblclick', handleDoubleClick);
 
     let globe: ReturnType<typeof createGlobe> | null = null;
     try {
@@ -98,7 +162,7 @@ export function GlobeCanvas() {
       });
 
       const animate = () => {
-        if (!pointerDown) {
+        if (!pointerDown && performance.now() >= pauseUntil) {
           currentPhi += 0.0024;
         }
         globe?.update({
@@ -122,6 +186,7 @@ export function GlobeCanvas() {
       canvas.removeEventListener('pointermove', handlePointerMove);
       canvas.removeEventListener('pointerup', handlePointerUp);
       canvas.removeEventListener('pointercancel', handlePointerUp);
+      canvas.removeEventListener('dblclick', handleDoubleClick);
       globe?.destroy();
     };
   }, []);
