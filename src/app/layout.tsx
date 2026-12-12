@@ -9,7 +9,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: '¿Da para ir? — Atlas situacional urbano y climático',
+  title: '¿Da para ir?',
   description:
     'Consulta el clima, incidentes recientes y fuentes públicas de cualquier zona antes de desplazarte.',
   manifest: '/manifest.json',

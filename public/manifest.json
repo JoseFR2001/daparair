@@ -1,6 +1,6 @@
 {
   "name": "¿Da para ir?",
-  "short_name": "DaParaIr",
+  "short_name": "¿Da para ir?",
   "description": "Atlas situacional urbano y climático en tiempo real.",
   "start_url": "/",
   "display": "standalone",
@@ -17,6 +17,7 @@
   "share_target": {
     "action": "/",
     "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
     "params": {
       "title": "title",
       "text": "text",
