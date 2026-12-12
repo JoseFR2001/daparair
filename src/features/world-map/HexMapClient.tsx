@@ -34,8 +34,10 @@ export interface HexMapClientProps {
   onReportSubmitted: (updated: AnalyzeResponse) => void;
 }
 
-const STREET_TILE_URL =
-  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+const LIGHT_GRAY_BASE_URL =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+const LIGHT_GRAY_REF_URL =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
 
 export default function HexMapClient({
   analysis,
@@ -75,9 +77,15 @@ export default function HexMapClient({
       worldCopyJump: true,
     });
 
-    L.tileLayer(STREET_TILE_URL, {
+    L.tileLayer(LIGHT_GRAY_BASE_URL, {
       attribution: 'Tiles &copy; Esri',
-      maxZoom: 19,
+      maxZoom: 16,
+      maxNativeZoom: 16,
+    }).addTo(map);
+
+    L.tileLayer(LIGHT_GRAY_REF_URL, {
+      maxZoom: 16,
+      maxNativeZoom: 16,
     }).addTo(map);
 
     L.control.zoom({ position: 'topright' }).addTo(map);
