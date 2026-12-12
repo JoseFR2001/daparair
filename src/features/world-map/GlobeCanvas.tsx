@@ -6,7 +6,7 @@ import { DEMO_PRESETS } from './mapHelpers';
 
 const GLOBE_MARKERS = DEMO_PRESETS.map((preset) => ({
   location: [preset.lat, preset.lng] as [number, number],
-  size: 0.06,
+  size: 0.065,
 }));
 
 export function GlobeCanvas() {
@@ -20,11 +20,11 @@ export function GlobeCanvas() {
 
     let animationFrameId = 0;
     let currentPhi = 1.05;
-    let width = canvas.offsetWidth || 640;
+    let width = canvas.offsetWidth || 420;
 
     const handleResize = () => {
       if (canvasRef.current) {
-        width = canvasRef.current.offsetWidth || 640;
+        width = canvasRef.current.offsetWidth || 420;
       }
     };
 
@@ -38,14 +38,14 @@ export function GlobeCanvas() {
         height: width * 2,
         phi: currentPhi,
         theta: 0.24,
-        dark: 1,
-        diffuse: 1.45,
+        dark: 0,
+        diffuse: 1.2,
         mapSamples: 18000,
-        mapBrightness: 5.5,
-        mapBaseBrightness: 0.08,
-        baseColor: [0.06, 0.11, 0.2],
-        markerColor: [0.06, 0.72, 0.5],
-        glowColor: [0.05, 0.22, 0.34],
+        mapBrightness: 6,
+        mapBaseBrightness: 0.05,
+        baseColor: [1, 1, 1],
+        markerColor: [0.11, 0.31, 0.85],
+        glowColor: [0.92, 0.95, 0.99],
         markers: GLOBE_MARKERS,
         arcs: [
           {
@@ -57,14 +57,14 @@ export function GlobeCanvas() {
             to: [DEMO_PRESETS[2].lat, DEMO_PRESETS[2].lng],
           },
         ],
-        arcColor: [0.06, 0.72, 0.5],
-        arcWidth: 0.45,
+        arcColor: [0.11, 0.31, 0.85],
+        arcWidth: 0.42,
         arcHeight: 0.22,
-        opacity: 0.92,
+        opacity: 0.96,
       });
 
       const animate = () => {
-        currentPhi += 0.0028;
+        currentPhi += 0.0024;
         globe?.update({
           phi: currentPhi,
           width: width * 2,
@@ -88,19 +88,14 @@ export function GlobeCanvas() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 overflow-hidden bg-[#070B14]"
+      className="pointer-events-none relative mx-auto aspect-square w-[min(74vw,340px)] sm:w-[380px]"
     >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(16,185,129,0.14),rgba(15,23,42,0.35)_45%,rgba(7,11,20,0.96)_78%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(148,163,184,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.04)_1px,transparent_1px)] bg-[size:48px_48px]" />
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div className="relative aspect-square w-[min(92vw,860px)] max-w-[860px] opacity-90">
-          <canvas
-            ref={canvasRef}
-            className="h-full w-full"
-            style={{ contain: 'layout paint size' }}
-          />
-        </div>
-      </div>
+      <div className="absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(29,78,216,0.08)_0%,rgba(241,245,249,0)_72%)]" />
+      <canvas
+        ref={canvasRef}
+        className="relative h-full w-full"
+        style={{ contain: 'layout paint size' }}
+      />
     </div>
   );
 }

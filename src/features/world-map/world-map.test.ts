@@ -31,23 +31,29 @@ describe('world-map helpers', () => {
   });
 
   describe('getRiskVisualConfig', () => {
-    it('returns emerald styling and Spanish label for LOW risk', () => {
+    it('returns teal transit styling and Spanish verdict for LOW risk', () => {
       const config = getRiskVisualConfig('LOW');
-      expect(config.label).toBe('Precaución Baja');
-      expect(config.hex).toBe('#10B981');
+      expect(config.label).toBe('Da para ir');
+      expect(config.hex).toBe('#0D9488');
+      expect(config.inkHex).toBe('#0F766E');
+      expect(config.surfaceHex).toBe('#ECFDF5');
       expect(config.fillOpacity).toBeGreaterThan(0);
     });
 
-    it('returns amber styling and Spanish label for MODERATE risk', () => {
+    it('returns amber transit styling and Spanish verdict for MODERATE risk', () => {
       const config = getRiskVisualConfig('MODERATE');
-      expect(config.label).toBe('Precaución Moderada');
-      expect(config.hex).toBe('#F59E0B');
+      expect(config.label).toBe('Ir con cuidado');
+      expect(config.hex).toBe('#D97706');
+      expect(config.inkHex).toBe('#B45309');
+      expect(config.surfaceHex).toBe('#FFFBEB');
     });
 
-    it('returns rose styling and Spanish label for HIGH risk', () => {
+    it('returns crimson transit styling and Spanish verdict for HIGH risk', () => {
       const config = getRiskVisualConfig('HIGH');
-      expect(config.label).toBe('Alerta Alta');
-      expect(config.hex).toBe('#F43F5E');
+      expect(config.label).toBe('Mejor evitar');
+      expect(config.hex).toBe('#E11D48');
+      expect(config.inkHex).toBe('#BE123C');
+      expect(config.surfaceHex).toBe('#FFF1F2');
     });
   });
 

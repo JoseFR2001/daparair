@@ -1,23 +1,17 @@
 import type { Metadata } from 'next';
-import { JetBrains_Mono, Space_Grotesk } from 'next/font/google';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 
-const spaceGrotesk = Space_Grotesk({
-  variable: '--font-space-grotesk',
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: '--font-plus-jakarta-sans',
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: '--font-jetbrains-mono',
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  weight: ['400', '500', '600', '700', '800'],
 });
 
 export const metadata: Metadata = {
-  title: '¿DaParaIr? — Radar Situacional Urbano y Climático',
+  title: '¿Da para ir? — Atlas situacional urbano y climático',
   description:
-    'Evalúa el nivel de precaución urbana y climática en cualquier zona del mundo mediante celdas H3, clima en vivo e inteligencia artificial.',
+    'Consulta el clima, incidentes recientes y fuentes públicas de cualquier zona antes de desplazarte.',
 };
 
 export default function RootLayout({
@@ -28,9 +22,9 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
+      className={`${plusJakartaSans.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#070B14] font-sans text-slate-100 selection:bg-emerald-500/30 selection:text-emerald-200">
+      <body className="min-h-full bg-[#F7F8FA] font-sans text-[#0F172A] selection:bg-[#1D4ED8]/15 selection:text-[#1E40AF]">
         {children}
       </body>
     </html>

@@ -1,15 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import {
-  AlertCircle,
-  Compass,
-  Loader2,
-  MapPin,
-  Radar,
-  Search,
-  X,
-} from 'lucide-react';
+import { AlertCircle, ArrowRight, Loader2, MapPin, Search, X } from 'lucide-react';
 import type { AnalyzeRequest } from '@/features/risk-analysis/types';
 import {
   buildAnalyzePayload,
@@ -59,44 +51,36 @@ export function LocationModal({
   return (
     <section
       aria-label="Buscador de ubicación"
-      className="relative w-full max-w-xl rounded-2xl border border-slate-700/60 bg-[#0F172A]/82 p-6 shadow-[0_24px_80px_rgba(0,0,0,0.65)] backdrop-blur-xl sm:p-8"
+      className="relative w-full max-w-2xl rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_16px_48px_rgba(15,23,42,0.08)] sm:p-7"
     >
       {variant === 'overlay' && onClose ? (
         <button
           type="button"
           onClick={onClose}
           aria-label="Cerrar buscador"
-          className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700/70 bg-slate-900/70 text-slate-300 transition hover:border-slate-500 hover:text-white"
+          className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F7F8FA] text-[#475569] transition hover:border-[#CBD5E1] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
         >
           <X className="h-4 w-4" />
         </button>
       ) : null}
 
-      <div className="mb-5 flex items-center gap-2.5">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-medium tracking-wider text-emerald-300 uppercase">
-          <Radar className="h-3.5 w-3.5" />
-          Radar Situacional H3
-        </span>
-        <span className="font-mono text-[11px] text-slate-400">
-          AWS Bedrock · DynamoDB
-        </span>
+      <div className="pr-10">
+        <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
+          ¿Da para ir?
+        </h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+          Pegá un enlace de Google Maps o escribí una zona para ver clima,
+          incidentes y fuentes recientes.
+        </p>
       </div>
 
-      <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-        ¿DaParaIr?
-      </h1>
-      <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">
-        Consulta el índice preventivo urbano y climático de cualquier zona del
-        mundo antes de desplazarte.
-      </p>
-
-      <form onSubmit={handleSubmit} className="mt-6 space-y-3" noValidate>
+      <form onSubmit={handleSubmit} className="mt-5 space-y-3" noValidate>
         <label htmlFor="location-input" className="sr-only">
           Enlace de Google Maps, coordenadas o ciudad
         </label>
         <div className="flex flex-col gap-2.5 sm:flex-row">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
             <input
               id="location-input"
               name="locationQuery"
@@ -109,24 +93,24 @@ export function LocationModal({
                 }
               }}
               disabled={isLoading}
-              placeholder="Link de Google Maps, coords o ciudad"
-              className="h-12 w-full rounded-xl border border-slate-700/80 bg-[#070B14]/85 pl-10 pr-4 text-sm text-slate-100 placeholder:text-slate-500 transition focus:border-emerald-400/70 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 disabled:opacity-60"
+              placeholder="Enlace de Google Maps, coordenadas o ciudad"
+              className="h-12 w-full rounded-xl border border-[#E2E8F0] bg-[#F7F8FA] pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition focus:border-[#1D4ED8] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#1D4ED8]/15 disabled:opacity-60"
             />
           </div>
           <button
             type="submit"
             disabled={isLoading}
-            className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1E40AF] focus:outline-none focus:ring-3 focus:ring-[#1D4ED8]/30 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isLoading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Analizando...
+                Analizando
               </>
             ) : (
               <>
-                <Compass className="h-4 w-4" />
-                Analizar zona
+                <span>Analizar</span>
+                <ArrowRight className="h-4 w-4" />
               </>
             )}
           </button>
@@ -135,38 +119,32 @@ export function LocationModal({
         {displayError ? (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200"
+            className="flex items-start gap-2 rounded-xl border border-[#E11D48]/25 bg-[#FFF1F2] px-3.5 py-2.5 text-xs text-[#BE123C]"
           >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#E11D48]" />
             <span>{displayError}</span>
           </div>
         ) : null}
       </form>
 
-      <div className="mt-6 border-t border-slate-800/80 pt-5">
-        <p className="mb-3 font-mono text-[11px] font-medium tracking-wider text-slate-400 uppercase">
-          Accesos rápidos de demostración
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {DEMO_PRESETS.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              disabled={isLoading}
-              onClick={() => handlePresetClick(preset)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900/75 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800/90 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <MapPin className="h-3.5 w-3.5 text-emerald-400" />
-              <span>{preset.label}</span>
-            </button>
-          ))}
-        </div>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        {DEMO_PRESETS.map((preset) => (
+          <button
+            key={preset.id}
+            type="button"
+            disabled={isLoading}
+            onClick={() => handlePresetClick(preset)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F7F8FA] px-3.5 py-1.5 text-xs font-medium text-[#0F172A] transition hover:border-[#1D4ED8]/40 hover:bg-[#EFF6FF] hover:text-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <MapPin className="h-3.5 w-3.5 text-[#1D4ED8]" />
+            <span>{preset.label}</span>
+          </button>
+        ))}
       </div>
 
-      <p className="mt-5 text-[11px] leading-relaxed text-slate-500">
-        Orientación preventiva basada en clima en vivo, fuentes públicas y
-        reportes anonimizados (Ley 25.326). No reemplaza al 911 ni a servicios
-        de emergencia.
+      <p className="mt-4 text-xs text-[#64748B]">
+        Orientación preventiva basada en clima y fuentes públicas. No reemplaza
+        al 911 ni a servicios de emergencia.
       </p>
     </section>
   );

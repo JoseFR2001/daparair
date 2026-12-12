@@ -37,6 +37,8 @@ export interface RiskVisualConfig {
   label: string;
   shortLabel: string;
   hex: string;
+  inkHex: string;
+  surfaceHex: string;
   fillOpacity: number;
   strokeWeight: number;
   badgeClass: string;
@@ -49,42 +51,48 @@ export interface RiskVisualConfig {
 const RISK_VISUAL_MAP: Record<RiskLevel, RiskVisualConfig> = {
   LOW: {
     level: 'LOW',
-    label: 'Precaución Baja',
+    label: 'Da para ir',
     shortLabel: 'Baja',
-    hex: '#10B981',
-    fillOpacity: 0.22,
+    hex: '#0D9488',
+    inkHex: '#0F766E',
+    surfaceHex: '#ECFDF5',
+    fillOpacity: 0.2,
     strokeWeight: 2.5,
-    badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
-    textClass: 'text-emerald-400',
-    borderClass: 'border-emerald-500/35',
-    dotClass: 'bg-emerald-400',
-    ringBg: 'rgba(16, 185, 129, 0.28)',
+    badgeClass: 'bg-[#ECFDF5] text-[#0F766E] border-[#0D9488]/30',
+    textClass: 'text-[#0F766E]',
+    borderClass: 'border-[#0D9488]/35',
+    dotClass: 'bg-[#0D9488]',
+    ringBg: 'rgba(13, 148, 136, 0.22)',
   },
   MODERATE: {
     level: 'MODERATE',
-    label: 'Precaución Moderada',
+    label: 'Ir con cuidado',
     shortLabel: 'Moderada',
-    hex: '#F59E0B',
-    fillOpacity: 0.26,
+    hex: '#D97706',
+    inkHex: '#B45309',
+    surfaceHex: '#FFFBEB',
+    fillOpacity: 0.22,
     strokeWeight: 2.5,
-    badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
-    textClass: 'text-amber-400',
-    borderClass: 'border-amber-500/35',
-    dotClass: 'bg-amber-400',
-    ringBg: 'rgba(245, 158, 11, 0.30)',
+    badgeClass: 'bg-[#FFFBEB] text-[#B45309] border-[#D97706]/35',
+    textClass: 'text-[#B45309]',
+    borderClass: 'border-[#D97706]/35',
+    dotClass: 'bg-[#D97706]',
+    ringBg: 'rgba(217, 119, 6, 0.24)',
   },
   HIGH: {
     level: 'HIGH',
-    label: 'Alerta Alta',
+    label: 'Mejor evitar',
     shortLabel: 'Alta',
-    hex: '#F43F5E',
-    fillOpacity: 0.32,
+    hex: '#E11D48',
+    inkHex: '#BE123C',
+    surfaceHex: '#FFF1F2',
+    fillOpacity: 0.24,
     strokeWeight: 3,
-    badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
-    textClass: 'text-rose-400',
-    borderClass: 'border-rose-500/40',
-    dotClass: 'bg-rose-400',
-    ringBg: 'rgba(244, 63, 94, 0.34)',
+    badgeClass: 'bg-[#FFF1F2] text-[#BE123C] border-[#E11D48]/35',
+    textClass: 'text-[#BE123C]',
+    borderClass: 'border-[#E11D48]/35',
+    dotClass: 'bg-[#E11D48]',
+    ringBg: 'rgba(225, 29, 72, 0.26)',
   },
 };
 
@@ -105,20 +113,20 @@ const CATEGORY_META_MAP: Record<ReportableCategory, CategoryMeta> = {
   security: {
     key: 'security',
     label: 'Seguridad',
-    dotClass: 'bg-rose-400',
-    chipClass: 'border-rose-500/30 bg-rose-500/10 text-rose-200',
+    dotClass: 'bg-[#E11D48]',
+    chipClass: 'border-[#E11D48]/25 bg-[#FFF1F2] text-[#BE123C]',
   },
   weather: {
     key: 'weather',
     label: 'Clima',
-    dotClass: 'bg-sky-400',
-    chipClass: 'border-sky-500/30 bg-sky-500/10 text-sky-200',
+    dotClass: 'bg-[#1D4ED8]',
+    chipClass: 'border-[#1D4ED8]/25 bg-[#EFF6FF] text-[#1E40AF]',
   },
   infrastructure: {
     key: 'infrastructure',
     label: 'Infraestructura',
-    dotClass: 'bg-amber-400',
-    chipClass: 'border-amber-500/30 bg-amber-500/10 text-amber-200',
+    dotClass: 'bg-[#D97706]',
+    chipClass: 'border-[#D97706]/25 bg-[#FFFBEB] text-[#B45309]',
   },
 };
 
@@ -138,7 +146,7 @@ export function formatLatencyPill(
 ): { label: string; detail: string; isCached: boolean } {
   const rounded = Math.max(1, Math.round(latencyMs));
   if (cacheHit) {
-    const detail = rounded < 100 ? `${rounded} ms · <100ms` : `${rounded} ms`;
+    const detail = rounded < 100 ? `${rounded} ms` : `${rounded} ms`;
     return {
       label: 'DynamoDB <100ms',
       detail,

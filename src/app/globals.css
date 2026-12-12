@@ -1,28 +1,29 @@
 @import "tailwindcss";
 
 :root {
-  --background: #070b14;
-  --foreground: #f1f5f9;
-  --surface: #0f172a;
-  --surface-elevated: #162033;
-  --border-subtle: rgba(148, 163, 184, 0.16);
-  --risk-low: #10b981;
-  --risk-moderate: #f59e0b;
-  --risk-high: #f43f5e;
+  --background: #f7f8fa;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-subtle: #f1f5f9;
+  --border-subtle: #e2e8f0;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --risk-low: #0f766e;
+  --risk-moderate: #b45309;
+  --risk-high: #be123c;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-obsidian: #070b14;
-  --color-surface: #0f172a;
-  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --color-surface: var(--surface);
+  --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+  scrollbar-color: rgba(15, 23, 42, 0.18) transparent;
 }
 
 body {
@@ -31,42 +32,41 @@ body {
 }
 
 .leaflet-container {
-  background: #070b14;
-  font-family: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-}
-
-.leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(92%) saturate(70%);
+  background: #e2e8f0;
+  font-family: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 .leaflet-control-attribution {
-  background: rgba(7, 11, 20, 0.78) !important;
-  color: rgba(148, 163, 184, 0.75) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #475569 !important;
   backdrop-filter: blur(8px);
+  border-top: 1px solid #e2e8f0;
+  border-left: 1px solid #e2e8f0;
   border-top-left-radius: 8px;
   font-size: 10px !important;
 }
 
 .leaflet-control-attribution a {
-  color: rgba(148, 163, 184, 0.9) !important;
+  color: #1d4ed8 !important;
 }
 
 .leaflet-control-zoom {
-  border: 1px solid rgba(148, 163, 184, 0.2) !important;
-  border-radius: 10px !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
   overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08) !important;
 }
 
 .leaflet-control-zoom a {
-  background: rgba(15, 23, 42, 0.9) !important;
-  color: #e2e8f0 !important;
-  border-color: rgba(148, 163, 184, 0.15) !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+  font-weight: 600;
 }
 
 .leaflet-control-zoom a:hover {
-  background: rgba(30, 41, 59, 0.95) !important;
-  color: #ffffff !important;
+  background: #f1f5f9 !important;
+  color: #1d4ed8 !important;
 }
 
 .leaflet-bottom.leaflet-right {
@@ -76,7 +76,7 @@ body {
 @keyframes radar-pulse {
   0% {
     transform: scale(0.92);
-    opacity: 0.75;
+    opacity: 0.72;
   }
   70% {
     transform: scale(1.65);

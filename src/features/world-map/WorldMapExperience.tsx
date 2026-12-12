@@ -24,10 +24,10 @@ export interface WorldMapExperienceProps {
 const HexMapClient = dynamic(() => import('./HexMapClient'), {
   ssr: false,
   loading: () => (
-    <div className="flex h-screen w-screen items-center justify-center bg-[#070B14] text-slate-300">
-      <div className="inline-flex items-center gap-2.5 rounded-xl border border-slate-800 bg-[#0F172A]/90 px-4 py-3 font-mono text-xs">
-        <Loader2 className="h-4 w-4 animate-spin text-emerald-400" />
-        <span>Inicializando mapa cartográfico H3...</span>
+    <div className="flex h-screen w-screen items-center justify-center bg-[#F7F8FA] text-[#475569]">
+      <div className="inline-flex items-center gap-2.5 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm font-medium shadow-sm">
+        <Loader2 className="h-4 w-4 animate-spin text-[#1D4ED8]" />
+        <span>Cargando mapa...</span>
       </div>
     </div>
   ),
@@ -72,7 +72,7 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
       setAnalysis(parsed.data);
       setShowSearchOverlay(false);
     } catch {
-      setError('Error de conexión al consultar el radar situacional.');
+      setError('Error de conexión al consultar el servicio de análisis.');
     } finally {
       setIsAnalyzing(false);
     }
@@ -103,31 +103,46 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
     : null;
 
   return (
-    <main className="relative min-h-screen w-full overflow-hidden bg-[#070B14]">
+    <main className="relative min-h-screen w-full overflow-hidden bg-[#F7F8FA]">
       <AnimatePresence mode="wait">
         {!analysis ? (
           <motion.div
             key="landing-globe"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 1.03 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="relative flex min-h-screen w-full items-center justify-center px-4 py-10"
+            exit={{ opacity: 0, scale: 1.02 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="relative flex min-h-screen w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_30%,#FFFFFF_0%,#F1F5F9_70%,#E2E8F0_100%)] px-4 py-8"
           >
-            <GlobeCanvas />
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 w-full max-w-xl"
-            >
-              <LocationModal
-                onAnalyze={handleAnalyze}
-                isLoading={isAnalyzing}
-                error={error}
-                variant="landing"
-              />
-            </motion.div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(15,23,42,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.035)_1px,transparent_1px)] bg-[size:44px_44px]"
+            />
+
+            <div className="relative z-10 flex w-full max-w-2xl flex-col items-center gap-4 sm:gap-6">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                className="w-full"
+              >
+                <GlobeCanvas />
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                className="w-full"
+              >
+                <LocationModal
+                  onAnalyze={handleAnalyze}
+                  isLoading={isAnalyzing}
+                  error={error}
+                  variant="landing"
+                />
+              </motion.div>
+            </div>
           </motion.div>
         ) : (
           <motion.div
@@ -135,7 +150,7 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
+            transition={{ duration: 0.35 }}
             className="relative h-screen w-screen"
           >
             <HexMapClient
@@ -159,14 +174,14 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[700] flex items-center justify-center bg-[#070B14]/75 px-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[700] flex items-center justify-center bg-[#0F172A]/35 px-4 backdrop-blur-xs"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 10 }}
+              initial={{ opacity: 0, scale: 0.97, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 10 }}
-              transition={{ duration: 0.25 }}
-              className="w-full max-w-xl"
+              exit={{ opacity: 0, scale: 0.97, y: 8 }}
+              transition={{ duration: 0.22 }}
+              className="w-full max-w-2xl"
             >
               <LocationModal
                 onAnalyze={handleAnalyze}
