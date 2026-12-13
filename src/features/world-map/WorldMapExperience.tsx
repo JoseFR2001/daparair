@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
@@ -16,16 +16,6 @@ import { GlobeCanvas } from './GlobeCanvas';
 import { LocationModal } from './LocationModal';
 import { extractShareTargetRequest } from './mapHelpers';
 
-export interface WorldMapBotContext {
-  currentLocation: { lat: number; lng: number } | null;
-  onSelectLocation: (lat: number, lng: number, data?: AnalyzeResponse) => void;
-  isDark: boolean;
-}
-
-export interface WorldMapExperienceProps {
-  renderBot?: (ctx: WorldMapBotContext) => ReactNode;
-}
-
 const HexMapClient = dynamic(() => import('./HexMapClient'), {
   ssr: false,
   loading: () => (
@@ -38,7 +28,7 @@ const HexMapClient = dynamic(() => import('./HexMapClient'), {
   ),
 });
 
-export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) {
+export function WorldMapExperience() {
   const [analysis, setAnalysis] = useState<AnalyzeResponse | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [showNeighbors, setShowNeighbors] = useState(false);
@@ -176,24 +166,6 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
     },
     [handleAnalyze],
   );
-
-  const handleBotSelectLocation = useCallback(
-    (lat: number, lng: number, data?: AnalyzeResponse) => {
-      setShowNeighbors(false);
-      if (data) {
-        setError(null);
-        setAnalysis(data);
-        setShowSearchOverlay(false);
-        return;
-      }
-      void handleAnalyze({ lat, lng });
-    },
-    [handleAnalyze],
-  );
-
-  const currentLocation = analysis
-    ? { lat: analysis.record.lat, lng: analysis.record.lng }
-    : null;
 
   return (
     <main
@@ -368,14 +340,6 @@ export function WorldMapExperience({ renderBot }: WorldMapExperienceProps = {}) 
           </motion.div>
         ) : null}
       </AnimatePresence>
-
-      {renderBot
-        ? renderBot({
-            currentLocation,
-            onSelectLocation: handleBotSelectLocation,
-            isDark,
-          })
-        : null}
     </main>
   );
 }

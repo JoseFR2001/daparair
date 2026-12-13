@@ -75,10 +75,6 @@ body {
   }
 }
 
-.leaflet-bottom.leaflet-right {
-  margin-bottom: 72px;
-}
-
 @keyframes radar-pulse {
   0% {
     transform: scale(0.92);
