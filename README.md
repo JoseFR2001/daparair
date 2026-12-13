@@ -88,6 +88,14 @@ Construir un radar situacional urbano y climático de baja latencia sobre AWS qu
 - **Comparador de sectores vecinos:** `POST /api/analyze/neighbors` consulta los 6 hexágonos adyacentes en un único `BatchGetItem` y analiza bajo demanda únicamente los vecinos terrestres faltantes.
 - **Indicador de observabilidad en vivo:** el panel situacional expone el origen real de cada consulta (`Índice H3` con latencia en ms al leer de DynamoDB, o `Bedrock IA` con duración en segundos cuando sintetiza en vivo).
 
+### Diagrama de Casos de Uso (Interacción de Usuarios)
+
+<div align="center">
+  <img src="docs/use-case-diagram.svg" alt="Diagrama de Casos de Uso UML — ¿Da para ir?" width="960" />
+</div>
+
+> El detalle paso a paso de cada interacción (`CU-01` a `CU-08`, actores, precondiciones, flujos alternativos y manejo de errores HTTP `400`/`422`) está documentado en [**`docs/casos-de-uso.md`**](docs/casos-de-uso.md).
+
 ---
 
 ## Arquitectura AWS e Integraciones
@@ -176,6 +184,7 @@ El proyecto organiza el código como un **DAG acíclico estricto** por funcional
 | Documento | Contenido | Audiencia principal |
 |---|---|---|
 | [**`docs/documento-base.md`**](docs/documento-base.md) | Documento Base del proyecto: problemática extendida, usuarios, objetivos, alcances, RF1–RF8, RNF1–RNF7, modelo H3/temporal, seguridad y roadmap. | Jurado técnico, evaluación integral |
+| [**`docs/casos-de-uso.md`**](docs/casos-de-uso.md) | Diagrama UML actualizado ([`docs/use-case-diagram.svg`](docs/use-case-diagram.svg)) y especificación paso a paso de cada interacción (`CU-01` a `CU-08`). | Producto, QA, jurado |
 | [**`docs/adr.md`**](docs/adr.md) | 6 Architecture Decision Records (`ADR-001` a `ADR-006`) con contexto, alternativas descartadas y consecuencias. | Arquitectos, revisores de diseño |
 | [**`.kiro/specs/scope-and-requirements.md`**](.kiro/specs/scope-and-requirements.md) | Alcances, límites, resumen de requerimientos y diagrama de flujo de uso actualizado a V2. | Producto, evaluación de alcance |
 | [**`.kiro/specs/requirements.md`**](.kiro/specs/requirements.md) | Especificación detallada de requerimientos funcionales (`RF1–RF8`) y no funcionales (`RNF1–RNF7`). | QA, ingeniería |

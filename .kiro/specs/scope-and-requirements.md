@@ -56,6 +56,8 @@
 
 ## 5. Diagrama de Interacción de Usuarios (V2)
 
+> Ver especificación completa paso a paso (`CU-01` a `CU-08`) y diagrama UML en [`docs/casos-de-uso.md`](../../docs/casos-de-uso.md) y [`docs/use-case-diagram.svg`](../../docs/use-case-diagram.svg).
+
 ```mermaid
 flowchart LR
     Trabajador(["Trabajador de última milla<br/>(Repartidor / Conductor)"])

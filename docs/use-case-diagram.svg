@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 740" width="1120" height="740" role="img" aria-labelledby="title desc">
+  <title id="title">Diagrama de Casos de Uso UML — ¿Da para ir? (V2)</title>
+  <desc id="desc">Diagrama UML de casos de uso del sistema ¿Da para ir? mostrando los actores Usuario / Trabajador de Última Milla, Colaborador Comunitario y Servicios AWS y Externos interactuando con los 8 casos de uso del sistema.</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .sys-box { fill: #FFFFFF; stroke: #1E293B; stroke-width: 2; }
+      .sys-header { fill: #0F172A; }
+      .sys-title { font: 700 18px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #FFFFFF; text-anchor: middle; }
+      .sys-sub { font: 500 12px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #94A3B8; text-anchor: middle; }
+      .actor-label { font: 700 13.5px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #0F172A; text-anchor: middle; }
+      .actor-sub { font: 500 11px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #475569; text-anchor: middle; }
+      .uc-title { font: 700 13px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #0F172A; text-anchor: middle; }
+      .uc-sub { font: 500 11px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #475569; text-anchor: middle; }
+      .uc-blue { fill: #EFF6FF; stroke: #2563EB; stroke-width: 2; }
+      .uc-teal { fill: #ECFDF5; stroke: #0D9488; stroke-width: 2; }
+      .uc-amber { fill: #FFFBEB; stroke: #D97706; stroke-width: 2; }
+      .uc-slate { fill: #F1F5F9; stroke: #475569; stroke-width: 1.8; }
+      .assoc { stroke: #334155; stroke-width: 1.75; fill: none; }
+      .assoc-sec { stroke: #64748B; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+      .rel { stroke: #2563EB; stroke-width: 1.5; fill: none; stroke-dasharray: 4 3; }
+      .rel-label { font: 600 10.5px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #1D4ED8; text-anchor: middle; }
+      .legend-text { font: 500 11.5px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #475569; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <!-- Outer Canvas -->
+  <rect x="8" y="8" width="1104" height="724" rx="20" class="bg" />
+
+  <!-- System Boundary -->
+  <rect x="255" y="34" width="600" height="628" rx="18" class="sys-box" />
+  <path d="M 273 34 H 837 A 18 18 0 0 1 855 52 V 92 H 255 V 52 A 18 18 0 0 1 273 34 Z" class="sys-header" />
+  <text x="555" y="61" class="sys-title">Sistema ¿Da para ir? (AWS + H3)</text>
+  <text x="555" y="80" class="sys-sub">Radar Situacional Urbano y Climático · Reto 5: Productividad Laboral</text>
+
+  <!-- Left Actor: Usuario / Trabajador de Última Milla -->
+  <g transform="translate(122, 245)">
+    <circle cx="0" cy="-34" r="15" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.4" />
+    <line x1="0" y1="-19" x2="0" y2="20" stroke="#1D4ED8" stroke-width="2.6" stroke-linecap="round" />
+    <line x1="-22" y1="-4" x2="22" y2="-4" stroke="#1D4ED8" stroke-width="2.6" stroke-linecap="round" />
+    <line x1="0" y1="20" x2="-17" y2="48" stroke="#1D4ED8" stroke-width="2.6" stroke-linecap="round" />
+    <line x1="0" y1="20" x2="17" y2="48" stroke="#1D4ED8" stroke-width="2.6" stroke-linecap="round" />
+    <text x="0" y="72" class="actor-label">Usuario / Trabajador</text>
+    <text x="0" y="89" class="actor-label">de Última Milla</text>
+    <text x="0" y="107" class="actor-sub">Repartidor · Conductor</text>
+    <text x="0" y="122" class="actor-sub">Marketplace · Vecino</text>
+  </g>
+
+  <!-- Right Top Actor: Servicios AWS y Externos -->
+  <g transform="translate(992, 210)">
+    <rect x="-56" y="-42" width="112" height="72" rx="12" fill="#ECFDF5" stroke="#0D9488" stroke-width="2.2" />
+    <text x="0" y="-12" class="actor-label">«sistema»</text>
+    <text x="0" y="7" class="actor-label">AWS &amp; Fuentes</text>
+    <text x="0" y="23" class="actor-sub">DynamoDB · Bedrock</text>
+    <text x="0" y="50" class="actor-sub">Open-Meteo · Nominatim</text>
+    <text x="0" y="65" class="actor-sub">Google News RSS · Maps/Uber</text>
+  </g>
+
+  <!-- Right Bottom Actor: Colaborador Comunitario -->
+  <g transform="translate(992, 478)">
+    <circle cx="0" cy="-34" r="15" fill="#FEF3C7" stroke="#D97706" stroke-width="2.4" />
+    <line x1="0" y1="-19" x2="0" y2="20" stroke="#D97706" stroke-width="2.6" stroke-linecap="round" />
+    <line x1="-22" y1="-4" x2="22" y2="-4" stroke="#D97706" stroke-width="2.6" stroke-linecap="round" />
+    <line x1="0" y1="20" x2="-17" y2="48" stroke="#D97706" stroke-width="2.6" stroke-linecap="round" />
+    <line x1="0" y1="20" x2="17" y2="48" stroke="#D97706" stroke-width="2.6" stroke-linecap="round" />
+    <text x="0" y="72" class="actor-label">Colaborador</text>
+    <text x="0" y="89" class="actor-label">Comunitario</text>
+    <text x="0" y="107" class="actor-sub">Reporte anónimo</text>
+    <text x="0" y="122" class="actor-sub">Ley 25.326</text>
+  </g>
+
+  <!-- Association Lines (Left Actor -> Use Cases) -->
+  <line x1="150" y1="226" x2="315" y2="146" class="assoc" />
+  <line x1="150" y1="238" x2="315" y2="226" class="assoc" />
+  <line x1="150" y1="252" x2="315" y2="306" class="assoc" />
+  <line x1="150" y1="264" x2="315" y2="386" class="assoc" />
+  <line x1="150" y1="276" x2="315" y2="466" class="assoc" />
+  <line x1="150" y1="292" x2="315" y2="546" class="assoc" />
+  <line x1="150" y1="306" x2="315" y2="618" class="assoc" />
+
+  <!-- Association Lines (Right Secondary Actor AWS & External -> Use Cases) -->
+  <line x1="795" y1="146" x2="936" y2="188" class="assoc-sec" />
+  <line x1="795" y1="226" x2="936" y2="205" class="assoc-sec" />
+  <line x1="795" y1="306" x2="936" y2="220" class="assoc-sec" />
+  <line x1="795" y1="386" x2="936" y2="236" class="assoc-sec" />
+  <line x1="795" y1="466" x2="936" y2="250" class="assoc-sec" />
+
+  <!-- Association Lines (Right Actor Colaborador -> CU-06) -->
+  <line x1="795" y1="466" x2="964" y2="472" class="assoc" />
+
+  <!-- Use Cases (Centered vertically inside system boundary) -->
+  <!-- CU-01 -->
+  <rect x="315" y="114" width="480" height="58" rx="29" class="uc-blue" />
+  <text x="555" y="139" class="uc-title">CU-01 · Buscar y validar ubicación terrestre</text>
+  <text x="555" y="156" class="uc-sub">Autocompletado accesible · Link Google Maps · Doble clic (rechaza agua)</text>
+
+  <!-- CU-02 -->
+  <rect x="315" y="194" width="480" height="58" rx="29" class="uc-teal" />
+  <text x="555" y="219" class="uc-title">CU-02 · Consultar radar H3, clima y resumen IA</text>
+  <text x="555" y="236" class="uc-sub">Índice DynamoDB (&lt;100 ms) · Bedrock Nova Lite · Noticias 30d / 72h</text>
+
+  <!-- CU-03 -->
+  <rect x="315" y="274" width="480" height="58" rx="29" class="uc-teal" />
+  <text x="555" y="299" class="uc-title">CU-03 · Comparar los 6 hexágonos vecinos</text>
+  <text x="555" y="316" class="uc-sub">Lectura en lote (BatchGetItem) · Detección de sectores alternativos</text>
+
+  <!-- CU-04 -->
+  <rect x="315" y="354" width="480" height="58" rx="29" class="uc-blue" />
+  <text x="555" y="379" class="uc-title">CU-04 · Iniciar recorrido desde «Cómo ir»</text>
+  <text x="555" y="396" class="uc-sub">Deep links a Google Maps, Uber, Waze o copiar coordenadas</text>
+
+  <!-- CU-06 -->
+  <rect x="315" y="434" width="480" height="58" rx="29" class="uc-amber" />
+  <text x="555" y="459" class="uc-title">CU-06 · Enviar reporte ciudadano anónimo en vivo</text>
+  <text x="555" y="476" class="uc-sub">Validación terrestre · Moderación Bedrock · Anonimización Ley 25.326</text>
+
+  <!-- CU-05 -->
+  <rect x="315" y="514" width="480" height="58" rx="29" class="uc-blue" />
+  <text x="555" y="539" class="uc-title">CU-05 · Instalar PWA y compartir desde WhatsApp</text>
+  <text x="555" y="556" class="uc-sub">Guía /instalar (0 MB) · Android Web Share Target · iPhone pantalla completa</text>
+
+  <!-- CU-07 & CU-08 -->
+  <rect x="315" y="590" width="232" height="54" rx="27" class="uc-slate" />
+  <text x="431" y="613" class="uc-title">CU-07 · Ver /como-funciona</text>
+  <text x="431" y="629" class="uc-sub">H3 y Arquitectura AWS</text>
+
+  <rect x="563" y="590" width="232" height="54" rx="27" class="uc-slate" />
+  <text x="679" y="613" class="uc-title">CU-08 · Ver /terminos</text>
+  <text x="679" y="629" class="uc-sub">Aviso orientativo · Ley 25.326</text>
+
+  <!-- Internal Include/Extend Relationships -->
+  <line x1="555" y1="172" x2="555" y2="192" class="rel" marker-end="url(#arrow)" />
+  <text x="594" y="186" class="rel-label">«include»</text>
+
+  <line x1="555" y1="274" x2="555" y2="254" class="rel" marker-end="url(#arrow)" />
+  <text x="594" y="268" class="rel-label">«extend»</text>
+
+  <!-- Bottom Legend -->
+  <g transform="translate(260, 686)">
+    <rect x="0" y="0" width="16" height="12" rx="4" class="uc-blue" />
+    <text x="24" y="10" class="legend-text">Entrada, navegación y PWA</text>
+
+    <rect x="200" y="0" width="16" height="12" rx="4" class="uc-teal" />
+    <text x="224" y="10" class="legend-text">Análisis H3, DynamoDB y Bedrock</text>
+
+    <rect x="440" y="0" width="16" height="12" rx="4" class="uc-amber" />
+    <text x="464" y="10" class="legend-text">Reporte ciudadano (Ley 25.326)</text>
+  </g>
+</svg>
