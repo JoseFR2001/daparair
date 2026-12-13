@@ -422,19 +422,32 @@ export function HowItWorksPage() {
             </span>
           </div>
 
-          <p
-            className={`flex items-center gap-2 text-xs font-medium ${
-              isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
-            }`}
-          >
-            <ShieldAlert
-              className={`h-4 w-4 shrink-0 ${
-                isDark ? 'text-[#FBBF24]' : 'text-[#B45309]'
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link
+              href="/terminos"
+              className={`inline-flex min-h-[44px] items-center text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                isDark
+                  ? 'text-[#CBD5E1] hover:text-[#60A5FA] focus-visible:outline-[#3B82F6]'
+                  : 'text-[#334155] hover:text-[#1D4ED8] focus-visible:outline-[#1D4ED8]'
               }`}
-              aria-hidden="true"
-            />
-            <span>Info orientativa. Ante emergencias, llamá al 911.</span>
-          </p>
+            >
+              Términos y privacidad
+            </Link>
+
+            <p
+              className={`flex items-center gap-2 text-xs font-medium ${
+                isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
+              }`}
+            >
+              <ShieldAlert
+                className={`h-4 w-4 shrink-0 ${
+                  isDark ? 'text-[#FBBF24]' : 'text-[#B45309]'
+                }`}
+                aria-hidden="true"
+              />
+              <span>Info orientativa. Ante emergencias, llamá al 911.</span>
+            </p>
+          </div>
         </div>
       </footer>
     </div>

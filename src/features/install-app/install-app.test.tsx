@@ -45,14 +45,19 @@ describe('InstallAppPage', () => {
       const installAnchorLink = within(footer).getByRole('link', {
         name: /instalar app/i,
       });
+      const termsLink = within(footer).getByRole('link', {
+        name: /términos y privacidad/i,
+      });
 
       expect(footerMapLink.getAttribute('href')).toBe('/');
       expect(howItWorksLink.getAttribute('href')).toBe('/como-funciona');
       expect(installAnchorLink.getAttribute('href')).toBe('#guia-instalacion');
+      expect(termsLink.getAttribute('href')).toBe('/terminos');
 
       expect(footerMapLink.className).toContain('min-h-[44px]');
       expect(howItWorksLink.className).toContain('min-h-[44px]');
       expect(installAnchorLink.className).toContain('min-h-[44px]');
+      expect(termsLink.className).toContain('min-h-[44px]');
 
       expect(
         within(footer).getByText(

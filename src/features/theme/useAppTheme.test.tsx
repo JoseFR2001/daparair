@@ -36,8 +36,8 @@ describe('useAppTheme', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('theme-state').textContent).toBe('dark');
+      expect(document.body.style.backgroundColor).toBe('rgb(9, 14, 26)');
     });
-    expect(document.body.style.backgroundColor).toBe('rgb(9, 14, 26)');
   });
 
   it('toggles theme, persists to localStorage, and updates body background color', () => {

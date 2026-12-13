@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -13,11 +14,15 @@ import {
   Loader2,
   Navigation,
   ShieldCheck,
+  Sparkles,
+  Zap,
 } from 'lucide-react';
+import { formatRelativeAgeEs } from '@/features/risk-analysis/freshness';
 import type { AnalyzeResponse, RiskLevel } from '@/features/risk-analysis/types';
 import { useAppTheme } from '@/features/theme/useAppTheme';
 import {
   buildNavigationLinks,
+  formatAnalysisSourceBadge,
   formatLocationTitle,
   getCategoryMeta,
   getRiskVisualConfig,
@@ -88,7 +93,15 @@ export function SituationalPanel({
   }, []);
 
   const { record } = analysis;
+  const referenceNowMs = Date.parse(record.updatedAt);
+  const relativeTimeNowMs = Number.isFinite(referenceNowMs)
+    ? referenceNowMs
+    : undefined;
   const risk = getRiskVisualConfig(record.riskLevel);
+  const sourceBadge = formatAnalysisSourceBadge(
+    analysis.cacheHit,
+    analysis.latencyMs,
+  );
   const sources = record.sources;
   const locationTitle = formatLocationTitle(
     record.neighborhood,
@@ -140,22 +153,31 @@ export function SituationalPanel({
           isDark ? 'border-[#1F2937]' : 'border-[#E2E8F0]'
         }`}
       >
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span
-            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-bold ${
-              isDark ? DARK_RISK_BADGE_MAP[record.riskLevel] : risk.badgeClass
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span
+              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-bold ${
+                isDark ? DARK_RISK_BADGE_MAP[record.riskLevel] : risk.badgeClass
+              }`}
+            >
+              <span className={`h-2.5 w-2.5 rounded-full ${risk.dotClass}`} />
+              <span>{risk.label}</span>
+            </span>
+            <span
+              className={`text-sm font-semibold tabular-nums ${
+                isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
+              }`}
+            >
+              {Math.round(record.riskScore)}/100
+            </span>
+          </div>
+          <p
+            className={`mt-1 text-xs leading-snug ${
+              isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
             }`}
           >
-            <span className={`h-2.5 w-2.5 rounded-full ${risk.dotClass}`} />
-            <span>{risk.label}</span>
-          </span>
-          <span
-            className={`text-sm font-semibold tabular-nums ${
-              isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
-            }`}
-          >
-            {Math.round(record.riskScore)}/100
-          </span>
+            {risk.subtitle}
+          </p>
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -312,24 +334,40 @@ export function SituationalPanel({
           <div className="flex gap-2 overflow-x-auto pb-1 sm:hidden">
             {sources.slice(0, 4).map((source, index) => {
               const meta = getCategoryMeta(source.category);
+              const relativeAge = formatRelativeAgeEs(
+                source.publishedAt,
+                relativeTimeNowMs,
+              );
               return (
                 <a
                   key={`${source.url}-${index}`}
                   href={source.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`inline-flex max-w-[220px] shrink-0 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs ${
+                  className={`inline-flex max-w-[240px] shrink-0 items-start gap-2 rounded-xl border px-2.5 py-2 text-xs ${
                     isDark
                       ? 'border-[#1F2937] bg-[#1E293B] text-[#F8FAFC]'
                       : 'border-[#E2E8F0] bg-white text-[#0F172A]'
                   }`}
                 >
                   <span
-                    className={`h-2 w-2 shrink-0 rounded-full ${meta.dotClass}`}
+                    className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${meta.dotClass}`}
                   />
-                  <span className="truncate font-medium">{source.title}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">
+                      {source.title}
+                    </span>
+                    <span
+                      className={`mt-0.5 block truncate text-[11px] ${
+                        isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
+                      }`}
+                    >
+                      {source.source} · {relativeAge}
+                    </span>
+                  </span>
                   <ExternalLink
-                    className={`h-3 w-3 shrink-0 ${
+                    aria-hidden="true"
+                    className={`mt-0.5 h-3 w-3 shrink-0 ${
                       isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
                     }`}
                   />
@@ -358,14 +396,27 @@ export function SituationalPanel({
           <div
             className={`${
               isMobileExpanded ? 'flex' : 'hidden'
-            } order-2 items-center justify-between gap-3 sm:order-1 sm:flex sm:justify-start`}
+            } order-2 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 sm:order-1 sm:flex sm:justify-start`}
           >
             <span
-              className={`text-xs ${
-                isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
+              title={sourceBadge.title}
+              aria-label={sourceBadge.title}
+              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+                sourceBadge.isCached
+                  ? isDark
+                    ? 'border-[#0D9488]/40 bg-[#0D9488]/15 text-[#5EEAD4]'
+                    : 'border-[#0D9488]/30 bg-[#ECFDF5] text-[#0F766E]'
+                  : isDark
+                    ? 'border-[#3B82F6]/40 bg-[#3B82F6]/15 text-[#93C5FD]'
+                    : 'border-[#1D4ED8]/25 bg-[#EFF6FF] text-[#1D4ED8]'
               }`}
             >
-              Actualizado recién
+              {sourceBadge.isCached ? (
+                <Zap aria-hidden="true" className="h-3 w-3 shrink-0" />
+              ) : (
+                <Sparkles aria-hidden="true" className="h-3 w-3 shrink-0" />
+              )}
+              <span>{sourceBadge.label}</span>
             </span>
             <span
               aria-hidden="true"
@@ -384,11 +435,29 @@ export function SituationalPanel({
                   : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
-              <Flag className="h-3.5 w-3.5" />
+              <Flag aria-hidden="true" className="h-3.5 w-3.5" />
               <span>
                 {showReportForm ? 'Ocultar formulario' : 'Reportar incidente'}
               </span>
             </button>
+            <span
+              aria-hidden="true"
+              className={`hidden sm:inline ${
+                isDark ? 'text-[#334155]' : 'text-[#CBD5E1]'
+              }`}
+            >
+              ·
+            </span>
+            <Link
+              href="/terminos"
+              className={`text-xs font-medium underline underline-offset-4 transition focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                isDark
+                  ? 'text-[#CBD5E1] hover:text-[#F8FAFC] focus-visible:outline-[#3B82F6]'
+                  : 'text-[#475569] hover:text-[#0F172A] focus-visible:outline-[#1D4ED8]'
+              }`}
+            >
+              Aviso orientativo · Términos
+            </Link>
           </div>
 
           <div className="order-1 grid w-full grid-cols-2 gap-2 sm:order-2 sm:flex sm:w-auto sm:items-center">
@@ -397,7 +466,7 @@ export function SituationalPanel({
               aria-haspopup="dialog"
               aria-expanded={showNavMenu}
               onClick={() => onSetNavMenuOpen(!showNavMenu)}
-              className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition sm:order-2 sm:w-auto ${
+              className={`inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm font-semibold transition sm:order-2 sm:w-auto ${
                 isDark
                   ? 'bg-[#F8FAFC] text-[#0F172A] hover:bg-[#E2E8F0]'
                   : 'bg-[#0F172A] text-white hover:bg-[#1E293B]'

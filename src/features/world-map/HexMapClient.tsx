@@ -14,6 +14,7 @@ import {
   Search,
   Sun,
 } from 'lucide-react';
+import { formatRelativeAgeEs } from '@/features/risk-analysis/freshness';
 import type { AnalyzeResponse } from '@/features/risk-analysis/types';
 import { useAppTheme } from '@/features/theme/useAppTheme';
 import {
@@ -256,6 +257,10 @@ export default function HexMapClient({
   }, [analysis, showNeighbors]);
 
   const { record } = analysis;
+  const referenceNowMs = Date.parse(record.updatedAt);
+  const relativeTimeNowMs = Number.isFinite(referenceNowMs)
+    ? referenceNowMs
+    : undefined;
   const locationTitle = formatLocationTitle(
     record.neighborhood,
     record.city,
@@ -407,6 +412,10 @@ export default function HexMapClient({
         >
           {sources.slice(0, 4).map((source, index) => {
             const meta = getCategoryMeta(source.category);
+            const relativeAge = formatRelativeAgeEs(
+              source.publishedAt,
+              relativeTimeNowMs,
+            );
             return (
               <a
                 key={`${source.url}-${index}`}
@@ -433,14 +442,17 @@ export default function HexMapClient({
                     {source.title}
                   </span>
                   <span
-                    className={`mt-0.5 block truncate text-[11px] ${
+                    className={`mt-0.5 flex items-center gap-1.5 text-[11px] ${
                       isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
                     }`}
                   >
-                    {source.source}
+                    <span className="truncate">{source.source}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="shrink-0">{relativeAge}</span>
                   </span>
                 </span>
                 <ExternalLink
+                  aria-hidden="true"
                   className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
                     isDark
                       ? 'text-[#64748B] group-hover:text-[#60A5FA]'

@@ -11,7 +11,7 @@ export interface DemoPreset {
 export const DEMO_PRESETS: readonly DemoPreset[] = [
   {
     id: 'formosa-centro',
-    label: 'Formosa Centro',
+    label: 'Formosa, Argentina',
     subtitle: 'Argentina',
     lat: -26.1849,
     lng: -58.1731,
@@ -35,6 +35,7 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
 export interface RiskVisualConfig {
   level: RiskLevel;
   label: string;
+  subtitle: string;
   shortLabel: string;
   hex: string;
   inkHex: string;
@@ -52,6 +53,7 @@ const RISK_VISUAL_MAP: Record<RiskLevel, RiskVisualConfig> = {
   LOW: {
     level: 'LOW',
     label: 'Da para ir',
+    subtitle: 'Sin alertas públicas recientes',
     shortLabel: 'Baja',
     hex: '#0D9488',
     inkHex: '#0F766E',
@@ -67,6 +69,7 @@ const RISK_VISUAL_MAP: Record<RiskLevel, RiskVisualConfig> = {
   MODERATE: {
     level: 'MODERATE',
     label: 'Ir con cuidado',
+    subtitle: 'Alertas o antecedentes recientes en la zona',
     shortLabel: 'Moderada',
     hex: '#D97706',
     inkHex: '#B45309',
@@ -82,6 +85,7 @@ const RISK_VISUAL_MAP: Record<RiskLevel, RiskVisualConfig> = {
   HIGH: {
     level: 'HIGH',
     label: 'Mejor evitar',
+    subtitle: 'Incidentes graves o alerta climática activa',
     shortLabel: 'Alta',
     hex: '#E11D48',
     inkHex: '#BE123C',
@@ -282,4 +286,33 @@ export function extractShareTargetRequest(search: string): AnalyzeRequest | null
   }
 
   return null;
+}
+
+export interface AnalysisSourceBadge {
+  isCached: boolean;
+  label: string;
+  title: string;
+}
+
+export function formatAnalysisSourceBadge(
+  cacheHit: boolean,
+  latencyMs: number,
+): AnalysisSourceBadge {
+  const safeMs = Math.max(1, Math.round(latencyMs));
+  const durationLabel =
+    safeMs >= 1000 ? `${(safeMs / 1000).toFixed(1)} s` : `${safeMs} ms`;
+
+  if (cacheHit) {
+    return {
+      isCached: true,
+      label: `Índice H3 · ${durationLabel}`,
+      title: `Lectura pre-indexada desde Amazon DynamoDB en ${durationLabel}`,
+    };
+  }
+
+  return {
+    isCached: false,
+    label: `Bedrock IA · ${durationLabel}`,
+    title: `Zona sintetizada en vivo con Amazon Bedrock en ${durationLabel}`,
+  };
 }

@@ -655,6 +655,16 @@ export function InstallAppPage() {
               >
                 Instalar app
               </a>
+              <Link
+                href="/terminos"
+                className={`inline-flex min-h-[44px] items-center px-2 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                  isDark
+                    ? 'text-[#CBD5E1] hover:text-[#F8FAFC] focus-visible:outline-[#3B82F6]'
+                    : 'text-[#475569] hover:text-[#0F172A] focus-visible:outline-[#1D4ED8]'
+                }`}
+              >
+                Términos y privacidad
+              </Link>
             </nav>
           </div>
 

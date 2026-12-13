@@ -5,6 +5,7 @@ import {
   DEMO_PRESETS,
   escapeHtml,
   extractShareTargetRequest,
+  formatAnalysisSourceBadge,
   formatCoordinates,
   formatLatencyPill,
   formatLocationTitle,
@@ -18,7 +19,7 @@ describe('world-map helpers', () => {
     it('provides the 3 quick-demo presets with valid coordinates', () => {
       expect(DEMO_PRESETS).toHaveLength(3);
       expect(DEMO_PRESETS.map((preset) => preset.label)).toEqual([
-        'Formosa Centro',
+        'Formosa, Argentina',
         'Palermo, Buenos Aires',
         'CDMX Centro',
       ]);
@@ -33,26 +34,29 @@ describe('world-map helpers', () => {
   });
 
   describe('getRiskVisualConfig', () => {
-    it('returns teal transit styling and Spanish verdict for LOW risk', () => {
+    it('returns teal transit styling, honest subtitle, and Spanish verdict for LOW risk', () => {
       const config = getRiskVisualConfig('LOW');
       expect(config.label).toBe('Da para ir');
+      expect(config.subtitle).toBe('Sin alertas públicas recientes');
       expect(config.hex).toBe('#0D9488');
       expect(config.inkHex).toBe('#0F766E');
       expect(config.surfaceHex).toBe('#ECFDF5');
       expect(config.fillOpacity).toBeGreaterThan(0);
     });
 
-    it('returns amber transit styling and Spanish verdict for MODERATE risk', () => {
+    it('returns amber transit styling, subtitle, and Spanish verdict for MODERATE risk', () => {
       const config = getRiskVisualConfig('MODERATE');
       expect(config.label).toBe('Ir con cuidado');
+      expect(config.subtitle).toBe('Alertas o antecedentes recientes en la zona');
       expect(config.hex).toBe('#D97706');
       expect(config.inkHex).toBe('#B45309');
       expect(config.surfaceHex).toBe('#FFFBEB');
     });
 
-    it('returns crimson transit styling and Spanish verdict for HIGH risk', () => {
+    it('returns crimson transit styling, subtitle, and Spanish verdict for HIGH risk', () => {
       const config = getRiskVisualConfig('HIGH');
       expect(config.label).toBe('Mejor evitar');
+      expect(config.subtitle).toBe('Incidentes graves o alerta climática activa');
       expect(config.hex).toBe('#E11D48');
       expect(config.inkHex).toBe('#BE123C');
       expect(config.surfaceHex).toBe('#FFF1F2');
@@ -236,6 +240,28 @@ describe('world-map helpers', () => {
     it('returns null when no supported query parameters are present', () => {
       expect(extractShareTargetRequest('')).toBeNull();
       expect(extractShareTargetRequest('?utm_source=demo')).toBeNull();
+    });
+  });
+
+  describe('formatAnalysisSourceBadge', () => {
+    it('formats cached DynamoDB reads in milliseconds', () => {
+      expect(formatAnalysisSourceBadge(true, 48)).toEqual({
+        isCached: true,
+        label: 'Índice H3 · 48 ms',
+        title: 'Lectura pre-indexada desde Amazon DynamoDB en 48 ms',
+      });
+    });
+
+    it('formats fresh Bedrock synthesis in seconds when >= 1000 ms', () => {
+      expect(formatAnalysisSourceBadge(false, 4240)).toEqual({
+        isCached: false,
+        label: 'Bedrock IA · 4.2 s',
+        title: 'Zona sintetizada en vivo con Amazon Bedrock en 4.2 s',
+      });
+    });
+
+    it('clamps sub-millisecond latencies to at least 1 ms', () => {
+      expect(formatAnalysisSourceBadge(true, 0).label).toBe('Índice H3 · 1 ms');
     });
   });
 });
