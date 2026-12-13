@@ -1,33 +1,120 @@
-# Architecture, Design Patterns & SOLID — ¿DaParaIr?
+# Architecture, Design Patterns & SOLID — ¿Da para ir? (V2)
 
-## 1. Estructura de Carpetas (*Agent-Friendly / Screaming Architecture*)
+Arquitectura vertical modular (*Feature-Sliced Architecture*) con grafo de dependencias acíclico estricto (DAG), validación de contratos en frontera con **Zod** e integración desacoplada con **AWS Amplify Gen 3**, **Amazon DynamoDB** y **Amazon Bedrock**.
 
-Cada funcionalidad vive aislada con su lógica, tipos, componentes y tests (`*.test.ts`). Ningún agente debe cruzar límites de otra feature sin usar contratos públicos.
+---
+
+## 1. Estructura de Carpetas Real (`src/`)
 
 ```text
 src/
 ├── app/
 │   ├── api/
-│   │   ├── analyze/route.ts      # POST: analiza coordenada o link de Google Maps
-│   │   └── reports/route.ts      # POST: reporte ciudadano en vivo
-│   ├── layout.tsx
-│   └── page.tsx                  # Integra world-map + bot-simulator
+│   │   ├── analyze/
+│   │   │   ├── route.ts              # POST: análisis situacional H3 (cache HIT/MISS)
+│   │   │   └── neighbors/route.ts    # POST: comparación en lote de 6 vecinos H3
+│   │   ├── locations/
+│   │   │   └── search/route.ts       # GET: autocompletado accesible (Nominatim + filtro agua)
+│   │   └── reports/
+│   │       └── route.ts              # POST: reporte comunitario anónimo en vivo
+│   ├── como-funciona/page.tsx        # Explicabilidad técnica, H3 y arquitectura AWS
+│   ├── instalar/page.tsx             # Guía PWA + WhatsApp Share Target (Android / iOS)
+│   ├── terminos/page.tsx             # Aviso orientativo, 30d/72h y Ley 25.326
+│   ├── DaParaIrApp.tsx               # Contenedor cliente principal
+│   ├── layout.tsx                    # RootLayout + ThemeProvider + metadatos PWA
+│   └── page.tsx                      # Ruta principal `/`
 └── features/
-    ├── aws-client/               # env.ts (estricto, sin fallbacks inseguros), DynamoDB, Bedrock
-    ├── risk-analysis/            # Open-Meteo, Nominatim, Google News RSS, H3 + Scoring
-    ├── world-map/                # Mapa mundial Leaflet + modal ubicación + zoom + fuentes flotantes
-    └── bot-simulator/            # Simulador tipo WhatsApp conectado a /api/analyze
+    ├── risk-analysis/                # Dominio puro + casos de uso + puertos + adaptadores
+    │   ├── adapters/
+    │   │   ├── googleNewsRssAdapter.ts  # Google News RSS (when:30d, locale dinámico)
+    │   │   ├── nominatimAdapter.ts      # Geocodificación inversa + WATER_BODY_TYPES
+    │   │   ├── openMeteoAdapter.ts      # Clima en tiempo real + alertas WMO/calor
+    │   │   └── types.ts                 # DataSourceAdapter<T>, LocationMetadata
+    │   ├── analyzeZoneUseCase.ts     # Orquestador HIT/MISS + NonLandLocationError
+    │   ├── compareNeighborsUseCase.ts # BatchGet de 6 vecinos + análisis bajo demanda
+    │   ├── submitReportUseCase.ts    # Validación, anonimización y recálculo por reporte
+    │   ├── freshness.ts              # Decaimiento temporal 72h / 14d / 30d
+    │   ├── h3Utils.ts                # latLngToH3 (res 8), boundary, center, neighbors
+    │   ├── locationParser.ts         # Coordenadas, URLs Maps y anti-SSRF en links cortos
+    │   ├── locationSearch.ts         # Sugerencias accesibles filtradas de agua
+    │   ├── pii.ts                    # Sanitización determinista Ley 25.326
+    │   ├── ports.ts                  # RiskReader, RiskWriter, HexagonRepository, AiAnalyzer
+    │   ├── scoring.ts                # scoreToRiskLevel (LOW / MODERATE / HIGH)
+    │   └── types.ts                  # Esquemas Zod de dominio y API
+    ├── aws-client/                   # Implementaciones concretas de infraestructura AWS
+    │   ├── env.ts                    # AwsEnvSchema estricto (Zod, cero fallbacks inseguros)
+    │   ├── dynamoRepository.ts       # DynamoHexagonRepository (Get/BatchGet/Put) + InMemory
+    │   └── bedrockAnalyzer.ts        # BedrockZoneAnalyzer (Converse) + HeuristicZoneAnalyzer
+    ├── world-map/                    # Experiencia de mapa Leaflet + globo inicial cobe
+    │   ├── WorldMapExperience.tsx    # Coordinador principal de estado e interacción
+    │   ├── HexMapClient.tsx          # Render Leaflet 2D + polígonos H3 y vecinos
+    │   ├── GlobeCanvas.tsx           # Vista global inicial ligera (cobe)
+    │   ├── LocationModal.tsx         # Búsqueda con combobox accesible
+    │   ├── SituationalPanel.tsx      # Semáforo, clima, fuentes, badge AWS/Bedrock, navegación
+    │   ├── ReportFormPanel.tsx       # Formulario de reporte anónimo
+    │   └── mapHelpers.ts             # Formateadores puros, links externos, Share Target
+    ├── how-it-works/                 # Página explicativa y diagramas interactivos
+    ├── install-app/                  # Flujo visual de instalación PWA
+    ├── legal/                        # Página legal y privacidad Ley 25.326
+    └── theme/                        # ThemeProvider + useAppTheme (Light / Dark)
 ```
 
-## 2. Patrones de Diseño (TypeScript)
+---
 
-- **Repository Pattern (`HexagonRepository`):** Desacopla la lectura y escritura de `HexagonRiskIndex` para alternar entre DynamoDB Local (Docker), DynamoDB AWS (`us-east-2`) o repositorios en memoria para tests.
-- **Adapter / Strategy Pattern (`DataSourceAdapter`):** Cada fuente externa (Open-Meteo, Google News RSS, Nominatim) implementa una interfaz común `fetchZoneSignals(lat, lng)` para agregar o reemplazar fuentes sin modificar el orquestador.
-- **Factory / DTO Validation:** Parsers puros para links de Google Maps, coordenadas y respuestas JSON de Amazon Bedrock.
+## 2. Grafo de Dependencias (DAG Acíclico Estricto)
 
-## 3. Principios SOLID Aplicados
+```mermaid
+flowchart TD
+    App["src/app/*<br/>(Pages + API Route Handlers)"]
+    WorldMap["features/world-map"]
+    Pages["features/how-it-works · install-app · legal"]
+    Theme["features/theme"]
+    AwsClient["features/aws-client<br/>(DynamoDB + Bedrock + env.ts)"]
+    Domain["features/risk-analysis<br/>(Use Cases + Ports + Adapters + PII + Freshness)"]
 
-- **S — Single Responsibility:** Un archivo por responsabilidad (`parseGoogleMapsUrl.ts`, `h3Cell.ts`, `bedrockAnalyzer.ts`).
-- **O — Open/Closed:** Sumar una nueva fuente de datos implica crear un nuevo Adapter, sin tocar el motor de scoring.
-- **L & I — Liskov & Interface Segregation:** Interfaces pequeñas y específicas (`RiskReader`, `RiskWriter`, `ZoneAnalyzer`).
-- **D — Dependency Inversion:** Los casos de uso dependen de abstracciones (`HexagonRepository`, `AiAnalyzer`), nunca de instancias concretas del AWS SDK.
+    App --> WorldMap
+    App --> Pages
+    App --> Theme
+    App --> AwsClient
+    App --> Domain
+    WorldMap --> Domain
+    WorldMap --> Theme
+    Pages --> Theme
+    AwsClient --> Domain
+```
+
+> **Invariante arquitectónico:** `features/risk-analysis` nunca importa módulos de `features/aws-client` ni de componentes React. Toda infraestructura entra por inyección de dependencias a través de `ports.ts`.
+
+---
+
+## 3. Contratos HTTP (`src/app/api/*`)
+
+| Endpoint | Método | Validación Zod | Casos de uso / Servicio | Códigos HTTP |
+|---|---|---|---|---|
+| `/api/analyze` | `POST` | `AnalyzeRequestSchema` | `AnalyzeZoneUseCase` | `200`, `400`, `422` (agua), `500` |
+| `/api/analyze/neighbors` | `POST` | `CompareNeighborsRequestSchema` | `CompareNeighborsUseCase` | `200`, `400`, `500` |
+| `/api/reports` | `POST` | `ReportRequestSchema` | `SubmitReportUseCase` | `201` (aceptado), `200` (irrelevante), `400`, `422` (agua), `500` |
+| `/api/locations/search` | `GET` | `LocationSearchQuerySchema` | `searchLocationSuggestions` | `200` (`max-age=300`), `400` |
+
+---
+
+## 4. Patrones de Diseño Aplicados
+
+| Patrón | Implementación | Propósito |
+|---|---|---|
+| **Repository** | `DynamoHexagonRepository` (`GetCommand`, `BatchGetCommand`, `PutCommand`) e `InMemoryHexagonRepository` | Aísla la persistencia en `HexagonRiskIndex` y habilita DynamoDB AWS, DynamoDB Local (Docker) y tests sin red. |
+| **Adapter** | `OpenMeteoAdapter`, `NominatimAdapter`, `GoogleNewsRssAdapter` | Normaliza APIs heterogéneas detrás de `DataSourceAdapter<T>` y `NewsSourceAdapter` con timeouts acotados. |
+| **Use Case / Application Service** | `AnalyzeZoneUseCase`, `CompareNeighborsUseCase`, `SubmitReportUseCase` | Centraliza la lógica de negocio sin acoplarla a Next.js ni al protocolo HTTP. |
+| **Factory + Lazy Singleton** | `createHexagonRepository()`, `createAiAnalyzer()` | Reutiliza clientes SDK validados por entorno y habilita degradación segura en local. |
+| **Strategy / Fail-Safe Fallback** | `BedrockZoneAnalyzer` → `HeuristicZoneAnalyzer` | Garantiza continuidad operativa con el mismo contrato `AiAnalyzer` si Bedrock falla o no está configurado. |
+| **Schema-First Validation** | `Zod` en `types.ts`, `env.ts` y adaptadores | Rechaza entradas malformadas y datos corruptos en los límites del sistema. |
+
+---
+
+## 5. Principios SOLID Verificados
+
+- **S — Single Responsibility:** módulos enfocados y testeables por separado (`freshness.ts`, `pii.ts`, `locationParser.ts`, `locationSearch.ts`, `h3Utils.ts`, `scoring.ts`).
+- **O — Open/Closed:** incorporar una nueva fuente (p. ej. boletines SMN o tránsito municipal) solo requiere agregar un nuevo adaptador sin modificar el scoring ni la persistencia.
+- **L — Liskov Substitution:** `DynamoHexagonRepository` e `InMemoryHexagonRepository` son intercambiables bajo `HexagonRepository`, al igual que `BedrockZoneAnalyzer` y `HeuristicZoneAnalyzer` bajo `AiAnalyzer`.
+- **I — Interface Segregation:** `ports.ts` separa `RiskReader` (usado por `loadNeighborHexes` y `CompareNeighborsUseCase`), `RiskWriter` y `AiAnalyzer`.
+- **D — Dependency Inversion:** los casos de uso reciben `repository` y `analyzer` por constructor, sin depender nunca de instancias concretas del AWS SDK v3.
