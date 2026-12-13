@@ -9,6 +9,9 @@ import type {
 
 export interface RiskReader {
   getByH3Index(h3Index: string): Promise<HexagonRiskRecord | null>;
+  getManyByH3Indices(
+    h3Indices: string[],
+  ): Promise<Map<string, HexagonRiskRecord>>;
 }
 
 export interface RiskWriter {

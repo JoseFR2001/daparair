@@ -3,15 +3,17 @@ import { scoreToRiskLevel } from './scoring';
 import { NominatimAdapter } from './adapters/nominatimAdapter';
 import { OpenMeteoAdapter } from './adapters/openMeteoAdapter';
 import type { DataSourceAdapter, LocationMetadata } from './adapters/types';
-import { loadNeighborHexes } from './analyzeZoneUseCase';
+import {
+  loadNeighborHexes,
+  NonLandLocationError,
+} from './analyzeZoneUseCase';
 import { h3ToBoundary, latLngToH3 } from './h3Utils';
 import {
   HexagonRiskRecordSchema,
-  type BedrockAnalysisOutput,
-  type HexagonRiskRecord,
-  type NeighborHex,
+  SubmitReportResponseSchema,
   type RecentEvent,
   type ReportRequest,
+  type SubmitReportResponse,
   type WeatherSnapshot,
 } from './types';
 
@@ -22,16 +24,7 @@ export interface SubmitReportDependencies {
   geocodeAdapter?: DataSourceAdapter<LocationMetadata>;
 }
 
-export interface SubmitReportResult {
-  accepted: boolean;
-  message: string;
-  analysis: BedrockAnalysisOutput;
-  record?: HexagonRiskRecord;
-  cacheHit: boolean;
-  latencyMs: number;
-  boundary: Array<[number, number]>;
-  neighbors?: NeighborHex[];
-}
+export type SubmitReportResult = SubmitReportResponse;
 
 export class SubmitReportUseCase {
   private readonly repository: HexagonRepository;
@@ -61,6 +54,10 @@ export class SubmitReportUseCase {
         }
       : await this.geocodeAdapter.fetchZoneSignals(request.lat, request.lng);
 
+    if (!locationMeta.isLand) {
+      throw new NonLandLocationError();
+    }
+
     const weather =
       existing?.weather ??
       (await this.weatherAdapter.fetchZoneSignals(request.lat, request.lng));
@@ -76,7 +73,7 @@ export class SubmitReportUseCase {
 
     if (!analysis.isRelevant || analysis.category === 'irrelevant') {
       const neighbors = await loadNeighborHexes(h3Index, this.repository);
-      return {
+      return SubmitReportResponseSchema.parse({
         accepted: false,
         message:
           'El reporte no contiene señales relevantes de riesgo urbano o climático.',
@@ -86,7 +83,7 @@ export class SubmitReportUseCase {
         latencyMs: Date.now() - startTime,
         boundary,
         neighbors,
-      };
+      });
     }
 
     const newEvent: RecentEvent = {
@@ -132,7 +129,7 @@ export class SubmitReportUseCase {
     await this.repository.save(record);
     const neighbors = await loadNeighborHexes(h3Index, this.repository);
 
-    return {
+    return SubmitReportResponseSchema.parse({
       accepted: true,
       message: 'Reporte anonimizado e incorporado al radar situacional.',
       analysis,
@@ -141,6 +138,6 @@ export class SubmitReportUseCase {
       latencyMs: Date.now() - startTime,
       boundary,
       neighbors,
-    };
+    });
   }
 }

@@ -1,8 +1,57 @@
 import { z } from 'zod';
 import type { DataSourceAdapter, LocationMetadata } from './types';
 
+export const WATER_BODY_TYPES = new Set([
+  'waterway',
+  'river',
+  'stream',
+  'canal',
+  'water',
+  'lake',
+  'reservoir',
+  'pond',
+  'bay',
+  'sea',
+  'ocean',
+  'strait',
+  'estuary',
+  'wetland',
+  'reef',
+  'coastline',
+]);
+
+export interface NominatimFeatureClassification {
+  category?: string;
+  class?: string;
+  type?: string;
+  addresstype?: string;
+}
+
+export function isWaterBodyFeature(
+  feature: NominatimFeatureClassification,
+): boolean {
+  const fields = [
+    feature.category,
+    feature.class,
+    feature.type,
+    feature.addresstype,
+  ];
+
+  for (const field of fields) {
+    if (field && WATER_BODY_TYPES.has(field.trim().toLowerCase())) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 const NominatimReverseResponseSchema = z.object({
   error: z.string().optional(),
+  category: z.string().optional(),
+  class: z.string().optional(),
+  type: z.string().optional(),
+  addresstype: z.string().optional(),
   address: z
     .object({
       city: z.string().optional(),
@@ -10,6 +59,9 @@ const NominatimReverseResponseSchema = z.object({
       village: z.string().optional(),
       municipality: z.string().optional(),
       state: z.string().optional(),
+      state_district: z.string().optional(),
+      county: z.string().optional(),
+      road: z.string().optional(),
       neighbourhood: z.string().optional(),
       suburb: z.string().optional(),
       quarter: z.string().optional(),
@@ -63,7 +115,26 @@ export class NominatimAdapter implements DataSourceAdapter<LocationMetadata> {
 
       const addr = parsed.data.address;
       const country = addr?.country;
-      if (parsed.data.error || !addr || !country) {
+      if (
+        parsed.data.error ||
+        !addr ||
+        !country ||
+        isWaterBodyFeature(parsed.data)
+      ) {
+        return NON_LAND_LOCATION;
+      }
+
+      const hasLandReference = Boolean(
+        addr.city ||
+          addr.town ||
+          addr.village ||
+          addr.municipality ||
+          addr.state ||
+          addr.state_district ||
+          addr.county ||
+          addr.road,
+      );
+      if (!hasLandReference) {
         return NON_LAND_LOCATION;
       }
 
@@ -72,7 +143,10 @@ export class NominatimAdapter implements DataSourceAdapter<LocationMetadata> {
         addr.town ??
         addr.village ??
         addr.municipality ??
+        addr.county ??
+        addr.state_district ??
         addr.state ??
+        addr.road ??
         DEFAULT_LOCATION.city;
 
       const neighborhood =
@@ -81,6 +155,7 @@ export class NominatimAdapter implements DataSourceAdapter<LocationMetadata> {
         addr.quarter ??
         addr.hamlet ??
         addr.city_district ??
+        addr.road ??
         city;
 
       return { city, neighborhood, country, isLand: true };

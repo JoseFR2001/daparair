@@ -4,6 +4,7 @@ import {
   DynamoDBClient,
 } from '@aws-sdk/client-dynamodb';
 import {
+  BatchGetCommand,
   DynamoDBDocumentClient,
   GetCommand,
   PutCommand,
@@ -27,6 +28,19 @@ export class InMemoryHexagonRepository implements HexagonRepository {
   async getByH3Index(h3Index: string): Promise<HexagonRiskRecord | null> {
     const found = this.store.get(h3Index);
     return found ? structuredClone(found) : null;
+  }
+
+  async getManyByH3Indices(
+    h3Indices: string[],
+  ): Promise<Map<string, HexagonRiskRecord>> {
+    const result = new Map<string, HexagonRiskRecord>();
+    for (const h3Index of new Set(h3Indices)) {
+      const found = this.store.get(h3Index);
+      if (found) {
+        result.set(h3Index, structuredClone(found));
+      }
+    }
+    return result;
   }
 
   async save(record: HexagonRiskRecord): Promise<void> {
@@ -126,6 +140,43 @@ export class DynamoHexagonRepository implements HexagonRepository {
 
     const parsed = HexagonRiskRecordSchema.safeParse(response.Item);
     return parsed.success ? parsed.data : null;
+  }
+
+  async getManyByH3Indices(
+    h3Indices: string[],
+  ): Promise<Map<string, HexagonRiskRecord>> {
+    const result = new Map<string, HexagonRiskRecord>();
+    const uniqueIds = Array.from(
+      new Set(h3Indices.filter((id) => id.trim().length > 0)),
+    );
+    if (uniqueIds.length === 0) {
+      return result;
+    }
+
+    await this.ensureLocalTable();
+
+    for (let offset = 0; offset < uniqueIds.length; offset += 100) {
+      const chunk = uniqueIds.slice(offset, offset + 100);
+      const response = await this.docClient.send(
+        new BatchGetCommand({
+          RequestItems: {
+            [this.tableName]: {
+              Keys: chunk.map((h3Index) => ({ h3Index })),
+            },
+          },
+        }),
+      );
+
+      const items = response.Responses?.[this.tableName] ?? [];
+      for (const item of items) {
+        const parsed = HexagonRiskRecordSchema.safeParse(item);
+        if (parsed.success) {
+          result.set(parsed.data.h3Index, parsed.data);
+        }
+      }
+    }
+
+    return result;
   }
 
   async save(record: HexagonRiskRecord): Promise<void> {

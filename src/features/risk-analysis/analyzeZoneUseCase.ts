@@ -1,4 +1,4 @@
-import type { AiAnalyzer, HexagonRepository } from './ports';
+import type { AiAnalyzer, HexagonRepository, RiskReader } from './ports';
 import {
   GoogleNewsRssAdapter,
   type NewsSourceAdapter,
@@ -16,6 +16,7 @@ import {
   LocationResolutionError,
   resolveLocationInput,
 } from './locationParser';
+import { sanitizePiiText } from './pii';
 import {
   AnalyzeResponseSchema,
   HexagonRiskRecordSchema,
@@ -28,11 +29,11 @@ import {
   type WeatherSnapshot,
 } from './types';
 
-const DEFAULT_CACHE_TTL_MS = 15 * 60 * 1000;
+const DEFAULT_CACHE_TTL_MS = 30 * 60 * 1000;
 
 export class NonLandLocationError extends Error {
   constructor(
-    message = 'Esa ubicación está en el océano o sin cobertura urbana. Tocá sobre tierra firme o ingresá una ciudad.',
+    message = 'Esa ubicación está sobre agua (océano, río o lago) o sin cobertura terrestre. Tocá sobre tierra firme o elegí un lugar.',
   ) {
     super(message);
     this.name = 'NonLandLocationError';
@@ -51,17 +52,15 @@ export interface AnalyzeZoneDependencies {
 
 export async function loadNeighborHexes(
   h3Index: string,
-  repository: HexagonRepository,
+  repository: RiskReader,
 ): Promise<NeighborHex[]> {
   const neighborIds = getNeighborH3Cells(h3Index);
-  const cachedRecords = await Promise.all(
-    neighborIds.map((id) => repository.getByH3Index(id)),
-  );
+  const cachedRecords = await repository.getManyByH3Indices(neighborIds);
 
-  return neighborIds.map((id, index) => {
+  return neighborIds.map((id) => {
     const center = h3ToCenter(id);
     const boundary = h3ToBoundary(id);
-    const cached = cachedRecords[index];
+    const cached = cachedRecords.get(id);
 
     if (!cached) {
       return {
@@ -165,10 +164,15 @@ export class AnalyzeZoneUseCase {
       throw new NonLandLocationError();
     }
 
-    const sources = await this.newsAdapter.fetchByLocation(
+    const rawSources = await this.newsAdapter.fetchByLocation(
       locationMeta.city,
       locationMeta.neighborhood,
+      locationMeta.country,
     );
+    const sources = rawSources.map((source) => ({
+      ...source,
+      title: sanitizePiiText(source.title),
+    }));
 
     const analysis = await this.analyzer.analyzeZone({
       lat,

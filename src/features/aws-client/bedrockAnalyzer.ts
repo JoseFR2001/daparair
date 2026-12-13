@@ -3,6 +3,12 @@ import {
   ConverseCommand,
 } from '@aws-sdk/client-bedrock-runtime';
 import { z } from 'zod';
+import {
+  computeFreshnessWeight,
+  formatRelativeAgeEs,
+  isEphemeralHeadline,
+} from '@/features/risk-analysis/freshness';
+import { sanitizePiiText } from '@/features/risk-analysis/pii';
 import type {
   AiAnalyzer,
   ReportAnalysisInput,
@@ -21,6 +27,8 @@ import {
   type WeatherSnapshot,
 } from '@/features/risk-analysis/types';
 import { tryGetAwsEnv } from './env';
+
+export { sanitizePiiText };
 
 export type {
   AiAnalyzer,
@@ -118,21 +126,6 @@ const HIGH_SEVERITY_KEYWORDS = [
   'incendio',
 ];
 
-export function sanitizePiiText(text: string): string {
-  return text
-    .replace(/\b[A-Z]{2}\s?\d{3}\s?[A-Z]{2}\b/gi, '[vehículo]')
-    .replace(/\b[A-Z]{3}\s?\d{3}\b/gi, '[vehículo]')
-    .replace(/\b(?:DNI|CUIT|CUIL)\s*[:.]?\s*[\d.-]{6,15}\b/gi, '[documento]')
-    .replace(/\b\d{2}\.\d{3}\.\d{3}\b/g, '[documento]')
-    .replace(/\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b/g, '[contacto]')
-    .replace(/\b(?:\+?\d{1,3}[\s-]?)?(?:\d{2,4}[\s-]?){2,3}\d{3,4}\b/g, (match) =>
-      match.replace(/\D/g, '').length >= 7 ? '[teléfono]' : match,
-    )
-    .replace(/\b(?:al\s+|n[°ºo.]?\s*)\d{2,5}\b/gi, 'en la zona')
-    .replace(/\s{2,}/g, ' ')
-    .trim();
-}
-
 function extractJsonObject(rawText: string): string {
   const cleaned = rawText
     .replace(/^```(?:json)?\s*/i, '')
@@ -165,13 +158,33 @@ export class HeuristicZoneAnalyzer implements AiAnalyzer {
       }
     }
 
-    const securitySources = input.sources.filter((s) => s.category === 'security').length;
-    const weatherSources = input.sources.filter((s) => s.category === 'weather').length;
-    const infraSources = input.sources.filter((s) => s.category === 'infrastructure').length;
+    let securitySources = 0;
+    let weatherSources = 0;
+    let infraSources = 0;
+    let securityWeight = 0;
+    let weatherWeight = 0;
+    let infraWeight = 0;
 
-    score += Math.min(securitySources * 10, 30);
-    score += Math.min(weatherSources * 8, 20);
-    score += Math.min(infraSources * 6, 18);
+    for (const source of input.sources) {
+      const weight = computeFreshnessWeight(
+        source.publishedAt,
+        isEphemeralHeadline(source.title),
+      );
+      if (source.category === 'security') {
+        securitySources += 1;
+        securityWeight += weight;
+      } else if (source.category === 'weather') {
+        weatherSources += 1;
+        weatherWeight += weight;
+      } else {
+        infraSources += 1;
+        infraWeight += weight;
+      }
+    }
+
+    score += Math.min(securityWeight * 10, 30);
+    score += Math.min(weatherWeight * 8, 20);
+    score += Math.min(infraWeight * 6, 18);
     score += Math.min(input.existingEvents.length * 7, 21);
 
     const riskScore = Math.max(0, Math.min(100, Math.round(score)));
@@ -260,10 +273,11 @@ export class HeuristicZoneAnalyzer implements AiAnalyzer {
     const baseSeverity = !isRelevant ? 1 : category === 'security' ? 7 : category === 'weather' ? 6 : 5;
     const severity = Math.min(10, Math.max(1, baseSeverity + (hasHighSeverity && isRelevant ? 2 : 0)));
 
-    const extractedLocation =
+    const rawLocation =
       input.neighborhood && input.neighborhood !== input.city
         ? `${input.neighborhood}, ${input.city}`
         : input.city;
+    const extractedLocation = sanitizePiiText(rawLocation);
 
     const preventiveAdvice = !isRelevant
       ? 'El mensaje no describe un evento de riesgo urbano o climático accionable.'
@@ -302,7 +316,7 @@ export class HeuristicZoneAnalyzer implements AiAnalyzer {
       return 'Circular con atención y revisar el clima o posibles desvíos antes de salir.';
     }
 
-    return 'Podés circular con normalidad. Revisá el clima si salís más tarde.';
+    return 'Sin alertas públicas recientes en la zona. Mantené precauciones habituales y revisá el clima si salís más tarde.';
   }
 }
 
@@ -327,6 +341,11 @@ export class BedrockZoneAnalyzer implements AiAnalyzer {
   async analyzeZone(input: ZoneAnalysisInput): Promise<ZoneAnalysisResult> {
     const prompt = JSON.stringify({
       task: 'Analiza el riesgo situacional urbano y climático de la zona y devuelve JSON exacto.',
+      guidelines: [
+        'Prioriza señales de las últimas 72 horas (freshnessWeight: 1) para evaluar el riesgo activo inmediato.',
+        'Trata los artículos de 4 a 30 días (freshnessWeight: 0.5 o 0.25) como contexto histórico reciente y nunca afirmes que una noticia antigua está ocurriendo en este momento.',
+        'Cuando riskLevel sea LOW, nunca prometas riesgo cero ni seguridad absoluta: indica que no hay alertas públicas recientes manteniendo precaución habitual.',
+      ],
       outputSchema: {
         riskLevel: 'LOW | MODERATE | HIGH',
         riskScore: 'number 0-100',
@@ -349,6 +368,11 @@ export class BedrockZoneAnalyzer implements AiAnalyzer {
         sources: input.sources.slice(0, 6).map((source) => ({
           ...source,
           title: sanitizePiiText(source.title),
+          relativeAge: formatRelativeAgeEs(source.publishedAt),
+          freshnessWeight: computeFreshnessWeight(
+            source.publishedAt,
+            isEphemeralHeadline(source.title),
+          ),
         })),
         existingEvents: input.existingEvents.slice(0, 4).map((event) => ({
           ...event,

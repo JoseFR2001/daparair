@@ -25,7 +25,7 @@ const WMO_WEATHER_MAP: Record<number, WmoWeatherMapping> = {
   2: { label: 'Parcialmente nublado', isSevereCode: false },
   3: { label: 'Nublado', isSevereCode: false },
   45: { label: 'Niebla', isSevereCode: false },
-  48: { label: 'Niebla con escarcha', isSevereCode: false },
+  48: { label: 'Niebla con escarcha', isSevereCode: true },
   51: { label: 'Llovizna leve', isSevereCode: false },
   53: { label: 'Llovizna moderada', isSevereCode: false },
   55: { label: 'Llovizna intensa', isSevereCode: false },
@@ -85,15 +85,22 @@ export class OpenMeteoAdapter implements DataSourceAdapter<WeatherSnapshot | und
       const { temperature_2m, precipitation, wind_speed_10m, weather_code } =
         parsed.data.current;
       const mapped = mapWmoCodeToWeather(weather_code);
+      const isExtremeHeat = temperature_2m >= 38;
       const isAlert =
-        mapped.isSevereCode || precipitation >= 10 || wind_speed_10m >= 50;
+        mapped.isSevereCode ||
+        precipitation >= 10 ||
+        wind_speed_10m >= 50 ||
+        isExtremeHeat;
+      const conditionLabel = isExtremeHeat
+        ? `${mapped.label} · Calor extremo`
+        : mapped.label;
 
       return WeatherSnapshotSchema.parse({
         temperatureC: temperature_2m,
         precipitationMm: precipitation,
         windSpeedKmh: wind_speed_10m,
         weatherCode: weather_code,
-        conditionLabel: mapped.label,
+        conditionLabel,
         isAlert,
       });
     } catch {

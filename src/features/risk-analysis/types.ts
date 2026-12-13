@@ -143,3 +143,21 @@ export const CompareNeighborsResponseSchema = z.object({
 export type CompareNeighborsResponse = z.infer<
   typeof CompareNeighborsResponseSchema
 >;
+
+export const LocationSuggestionSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  city: z.string().min(1),
+  neighborhood: z.string().min(1),
+  country: z.string().min(1),
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+});
+export type LocationSuggestion = z.infer<typeof LocationSuggestionSchema>;
+
+export const LocationSearchResponseSchema = z.object({
+  suggestions: z.array(LocationSuggestionSchema).max(5),
+});
+export type LocationSearchResponse = z.infer<
+  typeof LocationSearchResponseSchema
+>;
