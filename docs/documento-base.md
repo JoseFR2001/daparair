@@ -14,7 +14,7 @@ Este documento unifica el contexto de negocio, los requerimientos verificados, e
 | **Producción** | [https://daparair.amplify.app](https://daparair.amplify.app) (`AWS Amplify Gen 3 · us-east-2`) |
 | **Stack principal** | Next.js 16.5, React 19, TypeScript 5, Tailwind CSS 4, Uber H3 (`h3-js`), Leaflet, Zod 4, Vitest 5 |
 | **Servicios AWS** | AWS Amplify Gen 3, Amazon DynamoDB (`HexagonRiskIndex`), Amazon Bedrock (`us.amazon.nova-lite-v1:0`), IAM |
-| **Autor** | José Rafael Mendoza ([@JoseFR2001](https://github.com/JoseFR2001)) |
+| **Autor** | José Francisco Rafael Mendoza ([@JoseFR2001](https://github.com/JoseFR2001)) |
 | **Documentos relacionados** | [`README.md`](../README.md) · [`docs/adr.md`](adr.md) · [`.kiro/specs/architecture.md`](../.kiro/specs/architecture.md) |
 
 ---

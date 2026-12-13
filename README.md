@@ -205,11 +205,11 @@ El proyecto organiza el código como un **DAG acíclico estricto** por funcional
    Variables validadas estrictamente por [`src/features/aws-client/env.ts`](src/features/aws-client/env.ts) (sin valores por defecto hardcodeados):
    ```env
    AWS_PROFILE=
-   AWS_REGION=us-east-2
-   DYNAMODB_TABLE_NAME=HexagonRiskIndex
-   BEDROCK_MODEL_ID=us.amazon.nova-lite-v1:0
+   AWS_REGION=
+   DYNAMODB_TABLE_NAME=
+   BEDROCK_MODEL_ID=
    # Opcional para usar DynamoDB Local (Docker):
-   DYNAMODB_ENDPOINT=http://localhost:8000
+   DYNAMODB_ENDPOINT=
    ```
 3. **Levantar DynamoDB Local (opcional, mediante [`docker-compose.yml`](docker-compose.yml)):**
    ```bash
@@ -228,7 +228,7 @@ El proyecto organiza el código como un **DAG acíclico estricto** por funcional
 
 ## Autor y Aviso Orientativo
 
-- **Autor:** **José Rafael Mendoza** — [@JoseFR2001](https://github.com/JoseFR2001)
+- **Autor:** **José Francisco Rafael Mendoza** — [@JoseFR2001](https://github.com/JoseFR2001)
 - **Competencia:** Hackathon Código Facilito + AWS — **Reto 5: Productividad laboral**
 
 > **Aviso orientativo y privacidad:** *¿Da para ir?* sintetiza señales públicas recientes y reportes anónimos como herramienta de apoyo preventivo para planificar traslados. No garantiza riesgo cero, no reemplaza el criterio personal ni sustituye a los servicios oficiales de emergencia (**911**). La plataforma no requiere registro, no rastrea ubicación en segundo plano y anonimiza automáticamente datos personales conforme a la **Ley 25.326**.
