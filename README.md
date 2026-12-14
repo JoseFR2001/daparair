@@ -94,7 +94,7 @@ Construir un radar situacional urbano y climático de baja latencia sobre AWS qu
   <img src="docs/use-case-diagram.svg" alt="Diagrama de Casos de Uso UML — ¿Da para ir?" width="960" />
 </div>
 
-> El detalle paso a paso de cada interacción (`CU-01` a `CU-08`, actores, precondiciones, flujos alternativos y manejo de errores HTTP `400`/`422`) está documentado en [**`docs/casos-de-uso.md`**](docs/casos-de-uso.md).
+> El detalle paso a paso de cada interacción (`CU-01` a `CU-09`, actores, precondiciones, flujos alternativos y manejo de errores HTTP `400`/`422`) está documentado en [**`docs/casos-de-uso.md`**](docs/casos-de-uso.md).
 
 ---
 
@@ -184,13 +184,14 @@ El proyecto organiza el código como un **DAG acíclico estricto** por funcional
 | Documento | Contenido | Audiencia principal |
 |---|---|---|
 | [**`docs/documento-base.md`**](docs/documento-base.md) | Documento Base del proyecto: problemática extendida, usuarios, objetivos, alcances, RF1–RF8, RNF1–RNF7, modelo H3/temporal, seguridad y roadmap. | Jurado técnico, evaluación integral |
-| [**`docs/casos-de-uso.md`**](docs/casos-de-uso.md) | Diagrama UML actualizado ([`docs/use-case-diagram.svg`](docs/use-case-diagram.svg)) y especificación paso a paso de cada interacción (`CU-01` a `CU-08`). | Producto, QA, jurado |
+| [**`docs/casos-de-uso.md`**](docs/casos-de-uso.md) | Diagrama UML actualizado ([`docs/use-case-diagram.svg`](docs/use-case-diagram.svg)) y especificación paso a paso de cada interacción (`CU-01` a `CU-09`). | Producto, QA, jurado |
 | [**`docs/adr.md`**](docs/adr.md) | 6 Architecture Decision Records (`ADR-001` a `ADR-006`) con contexto, alternativas descartadas y consecuencias. | Arquitectos, revisores de diseño |
 | [**`.kiro/specs/scope-and-requirements.md`**](.kiro/specs/scope-and-requirements.md) | Alcances, límites, resumen de requerimientos y diagrama de flujo de uso actualizado a V2. | Producto, evaluación de alcance |
 | [**`.kiro/specs/requirements.md`**](.kiro/specs/requirements.md) | Especificación detallada de requerimientos funcionales (`RF1–RF8`) y no funcionales (`RNF1–RNF7`). | QA, ingeniería |
 | [**`.kiro/specs/architecture.md`**](.kiro/specs/architecture.md) | Estructura de carpetas, grafo de dependencias (DAG), contratos de API, patrones de diseño y SOLID. | Ingeniería backend / full-stack |
 | [**`.kiro/specs/design.md`**](.kiro/specs/design.md) | Sistema de diseño Light/Dark, semáforo honesto, accesibilidad, rutas UI e indicador de observabilidad AWS/Bedrock. | Diseño, frontend |
 | [**`.kiro/specs/tasks.md`**](.kiro/specs/tasks.md) | Bitácora de hitos completados (V1 y V2) con trazabilidad técnica. | Seguimiento del proyecto |
+| [**`.kiro/specs/mobile-specs.md`**](.kiro/specs/mobile-specs.md) | Especificación del wrapper APK Android en `mobile/` (`RF-M01–RF-M06`, `RNF-M01–RNF-M04`) para intents `geo:` de WhatsApp. | Ingeniería móvil, QA |
 
 ---
 
@@ -232,6 +233,18 @@ El proyecto organiza el código como un **DAG acíclico estricto** por funcional
    pnpm build        # Compilación de producción (Next.js 16)
    pnpm start        # Servidor de producción local
    ```
+
+### Extensión Móvil Android (`mobile/` — APK Wrapper)
+
+El subdirectorio aislado `mobile/` contiene el código fuente del **wrapper APK Android** (`com.daparair.app`, basado en Expo SDK 58 + `react-native-webview` + `expo-linking`), diseñado exclusivamente para registrar el *intent* nativo `ACTION_VIEW` (`scheme: "geo"`) que permite seleccionar **¿Da para ir?** en el menú **«Abrir con»** al tocar una ubicación en WhatsApp, redirigiendo de forma segura a `https://daparair.amplify.app` sin duplicar dependencias de Leaflet, H3 ni AWS SDK.
+
+Para generar el APK instalable mediante EAS Build (`mobile/eas.json`, perfil `preview`):
+
+```bash
+cd mobile && npx eas-cli build -p android --profile preview
+```
+
+> Ver especificación completa en [**`.kiro/specs/mobile-specs.md`**](.kiro/specs/mobile-specs.md) y flujo de usuario `CU-09` en [**`docs/casos-de-uso.md`**](docs/casos-de-uso.md).
 
 ---
 

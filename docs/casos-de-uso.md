@@ -32,6 +32,7 @@ Este documento detalla **cada interacción entre los usuarios y el sistema ¿Da 
 | **CU-06** | Enviar reporte ciudadano anónimo en vivo | `/`, `POST /api/reports` | RF6, RNF2, RNF3 |
 | **CU-07** | Comprender funcionamiento y arquitectura AWS | `/como-funciona` | RF8, RNF6 |
 | **CU-08** | Consultar alcance orientativo, términos y privacidad | `/terminos`, selector global de tema | RF8, RNF2, RNF6 |
+| **CU-09** | Abrir ubicación compartida desde WhatsApp (APK Android) | `geo:` → `/?lat=...&lng=...` / `/?q=...` (`mobile/`) | RF-M01–RF-M06, RNF-M01 |
 
 ---
 
@@ -190,3 +191,28 @@ Este documento detalla **cada interacción entre los usuarios y el sistema ¿Da 
 3. Opcionalmente alterna el modo Claro/Oscuro (sincronizado globalmente mediante `ThemeProvider` en `localStorage`) y regresa al mapa.
 
 - **Postcondición:** Expectativas de uso, alcance legal y política de privacidad comunicados con transparencia.
+
+---
+
+### CU-09 — Abrir ubicación compartida desde WhatsApp (APK Android)
+
+- **Actor principal:** Usuario / Trabajador de Última Milla.
+- **Actores secundarios:** Android OS (*intent* `ACTION_VIEW` con esquema `geo:`), WhatsApp, contenedor móvil Expo (`com.daparair.app`), `https://daparair.amplify.app` (`extractShareTargetRequest`) y aplicaciones externas de movilidad (Google Maps, Waze, Uber).
+- **Objetivo:** Abrir una ubicación recibida en WhatsApp directamente desde el menú nativo «Abrir con» de Android y obtener el análisis situacional H3 sin copiar ni pegar coordenadas manualmente.
+- **Precondiciones:** El usuario tiene instalado el APK Android de **¿Da para ir?** (`com.daparair.app`) y cuenta con conexión a internet.
+
+**Flujo principal:**
+1. El usuario recibe una burbuja de ubicación en WhatsApp y la toca para abrirla.
+2. Android despliega el selector nativo **«Abrir con»** gracias al `intentFilter` `ACTION_VIEW` (`scheme: "geo"`, categorías `BROWSABLE` y `DEFAULT`) registrado en `mobile/app.json`.
+3. El usuario elige **¿Da para ir?**; el contenedor captura la URI `geo:` tanto en inicio en frío (`Linking.getInitialURL`) como en segundo plano (`Linking.addEventListener('url', ...)`) y la intercepta en `mobile/src/app/+native-intent.ts` para evitar pantallas de ruta no encontrada.
+4. El parser valida estrictamente los límites geográficos (`lat ∈ [-90, 90]`, `lng ∈ [-180, 180]`) y traduce formatos como `geo:0,0?q=-26.18,-58.17(Etiqueta)`, `geo:-26.18,-58.17?z=16` o `geo:0,0?q=texto` hacia `https://daparair.amplify.app/?lat=...&lng=...` o `/?q=...`.
+5. El `WebView` (con lista blanca estricta de origen y CSS mínimo que oculta `/instalar` manteniendo visible `/terminos`) carga la URL; `extractShareTargetRequest` dispara automáticamente **CU-02** y presenta el semáforo situacional H3.
+6. Si el usuario pulsa **Cómo ir** (Google Maps, Waze, Uber) o un enlace `tel:` / `mailto:`, el contenedor deriva la navegación mediante `Linking.openURL` hacia la aplicación externa correspondiente.
+
+**Flujos alternativos y de error:**
+- **FA-01 (Botón Atrás de Android):** Al pulsar el botón físico o gestual *Back*, `BackHandler` retrocede en el historial interno del `WebView` antes de salir de la aplicación.
+- **FA-02 (URI `geo:` solo con texto):** Si la URI carece de coordenadas válidas y contiene texto en `q=`, se redirige a `/?q=<texto>` para su resolución mediante geocodificación.
+- **FE-01 (Sin conexión o fallo de carga):** Si el dispositivo no tiene conectividad, se muestra una pantalla nativa *offline* con botón **Reintentar** para recargar la última URL solicitada.
+- **FE-02 (Esquema u origen no permitido):** Si se intenta cargar un esquema peligroso (`javascript:`, `file:`, `data:`, `intent:`) o un origen fuera de la lista blanca, el `WebView` bloquea la navegación.
+
+- **Postcondición:** El usuario visualiza el veredicto situacional de la ubicación recibida por WhatsApp y puede iniciar su recorrido externo o consultar `/terminos` con total transparencia.

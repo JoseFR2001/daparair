@@ -24,3 +24,12 @@ Bitácora de hitos completados del proyecto para el **Hackathon Código Facilito
 - [x] **T11 — Privacidad Ley 25.326 y Seguridad:** doble capa PII (`pii.ts` previo y posterior a Bedrock), protección anti-SSRF en `locationParser.ts`, escape HTML en `mapHelpers.ts` y publicación de `/terminos` y `/como-funciona`.
 - [x] **T12 — Tema Light/Dark, Semáforo Honesto y Micro-Indicador AWS/Bedrock:** unificación de `ThemeProvider`, redacción preventiva honesta y exposición en vivo del origen de análisis (`Índice H3` / `Bedrock IA`) en `SituationalPanel.tsx`.
 - [x] **T13 — Calidad Multi-Agente y Suite Documental:** verificación de `109+` pruebas Vitest, auditorías de Browser QA, Arquitectura SOLID y Seguridad, creación de `docs/brand-header.svg`, `docs/documento-base.md`, `docs/adr.md`, renovación de `README.md` y sincronización completa de `.kiro/specs/*`.
+
+---
+
+## Extensión Móvil Android (APK Wrapper)
+
+- [x] **M1 — Especificación y Documentación Móvil:** creación de `.kiro/specs/mobile-specs.md` (`RF-M01–RF-M06`, `RNF-M01–RNF-M04`), incorporación de `CU-09` en `docs/casos-de-uso.md` y documentación del wrapper `mobile/` y comando EAS Build en `README.md`.
+- [x] **M2 — Branding, Configuración Expo y Aislamiento:** configuración de `mobile/app.json` (`com.daparair.app`, `intentFilters` `ACTION_VIEW` para `geo:`), `mobile/eas.json` (`buildType: "apk"`), activos visuales de marca y aislamiento respecto de `tsconfig.json`, `eslint.config.mjs` y `amplify.jsonc`.
+- [x] **M3 — Puente de Intents `geo:` y Contenedor WebView:** implementación del parser seguro de URIs `geo:`, `mobile/src/app/+native-intent.ts`, manejo de *cold-start*/*warm-start* (`expo-linking`), lista blanca de origen en `react-native-webview`, derivación externa («Cómo ir», `tel:`, `mailto:`), `BackHandler`, vista *offline* con reintento, sincronización de tema claro/oscuro y CSS mínimo para ocultar `/instalar` manteniendo `/terminos`.
+- [x] **M4 — Auditorías, Pruebas y Verificación:** pruebas unitarias del parser `geo:` y filtro de URLs (`17/17`), auditorías ciegas de Arquitectura, Seguridad WebView y QA/UX con remediación completa, verificación de cero duplicación de dependencias (Leaflet/H3/AWS SDK) y validación de aislamiento con `pnpm run check` (`112/112`) en la raíz.
