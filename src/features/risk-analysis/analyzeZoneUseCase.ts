@@ -30,6 +30,9 @@ import {
 } from './types';
 
 const DEFAULT_CACHE_TTL_MS = 30 * 60 * 1000;
+const DEFAULT_WEATHER_TTL_MS = 10 * 60 * 1000;
+export const CITIZEN_REPORT_TTL_MS = 30 * 60 * 1000;
+export const CITIZEN_REPORT_SOURCE = 'Reporte ciudadano';
 
 export class NonLandLocationError extends Error {
   constructor(
@@ -47,6 +50,7 @@ export interface AnalyzeZoneDependencies {
   geocodeAdapter?: DataSourceAdapter<LocationMetadata>;
   newsAdapter?: NewsSourceAdapter;
   cacheTtlMs?: number;
+  weatherTtlMs?: number;
   fetchImpl?: typeof fetch;
 }
 
@@ -83,9 +87,33 @@ export async function loadNeighborHexes(
   });
 }
 
-function countCategories(
+export function isCitizenReportActive(
+  event: RecentEvent,
+  nowMs = Date.now(),
+): boolean {
+  if (event.source !== CITIZEN_REPORT_SOURCE) {
+    return true;
+  }
+
+  const createdMs = event.createdAt ? Date.parse(event.createdAt) : Number.NaN;
+  if (!Number.isFinite(createdMs)) {
+    return false;
+  }
+
+  return nowMs - createdMs >= 0 && nowMs - createdMs < CITIZEN_REPORT_TTL_MS;
+}
+
+export function filterActiveRecentEvents(
+  events: RecentEvent[],
+  nowMs = Date.now(),
+): RecentEvent[] {
+  return events.filter((event) => isCitizenReportActive(event, nowMs));
+}
+
+export function countCategories(
   events: RecentEvent[],
   sources: SourceLink[],
+  nowMs = Date.now(),
 ): CategoriesCount {
   const counts: CategoriesCount = {
     security: 0,
@@ -94,8 +122,9 @@ function countCategories(
   };
 
   const seenUrls = new Set<string>();
+  const activeEvents = filterActiveRecentEvents(events, nowMs);
 
-  for (const event of events) {
+  for (const event of activeEvents) {
     counts[event.type] += 1;
     if (event.url) {
       seenUrls.add(event.url);
@@ -111,6 +140,30 @@ function countCategories(
   return counts;
 }
 
+function mergePersistedEvents(
+  freshEvents: RecentEvent[],
+  existingEvents: RecentEvent[],
+): RecentEvent[] {
+  const historicalCitizenReports = existingEvents.filter(
+    (event) => event.source === CITIZEN_REPORT_SOURCE,
+  );
+  const merged = [...freshEvents];
+
+  for (const report of historicalCitizenReports) {
+    const alreadyIncluded = merged.some(
+      (item) =>
+        item.source === report.source &&
+        item.description === report.description &&
+        item.createdAt === report.createdAt,
+    );
+    if (!alreadyIncluded) {
+      merged.push(report);
+    }
+  }
+
+  return merged.slice(0, 10);
+}
+
 export class AnalyzeZoneUseCase {
   private readonly repository: HexagonRepository;
   private readonly analyzer: AiAnalyzer;
@@ -118,6 +171,7 @@ export class AnalyzeZoneUseCase {
   private readonly geocodeAdapter: DataSourceAdapter<LocationMetadata>;
   private readonly newsAdapter: NewsSourceAdapter;
   private readonly cacheTtlMs: number;
+  private readonly weatherTtlMs: number;
   private readonly fetchImpl: typeof fetch;
 
   constructor(deps: AnalyzeZoneDependencies) {
@@ -131,6 +185,7 @@ export class AnalyzeZoneUseCase {
     this.newsAdapter =
       deps.newsAdapter ?? new GoogleNewsRssAdapter(this.fetchImpl);
     this.cacheTtlMs = deps.cacheTtlMs ?? DEFAULT_CACHE_TTL_MS;
+    this.weatherTtlMs = deps.weatherTtlMs ?? DEFAULT_WEATHER_TTL_MS;
   }
 
   async execute(request: AnalyzeRequest): Promise<AnalyzeResponse> {
@@ -143,10 +198,30 @@ export class AnalyzeZoneUseCase {
     const existing = await this.repository.getByH3Index(h3Index);
     if (existing && !request.forceRefresh) {
       const updatedMs = Date.parse(existing.updatedAt);
-      if (Number.isFinite(updatedMs) && Date.now() - updatedMs < this.cacheTtlMs) {
+      if (Number.isFinite(updatedMs) && startTime - updatedMs < this.cacheTtlMs) {
+        const weatherUpdatedMs = Date.parse(
+          existing.weatherUpdatedAt ?? existing.updatedAt,
+        );
+        const needsWeatherRefresh =
+          !Number.isFinite(weatherUpdatedMs) ||
+          startTime - weatherUpdatedMs >= this.weatherTtlMs;
+
+        let recordToReturn = existing;
+        if (needsWeatherRefresh) {
+          const freshWeather = await this.weatherAdapter.fetchZoneSignals(lat, lng);
+          if (freshWeather) {
+            recordToReturn = HexagonRiskRecordSchema.parse({
+              ...existing,
+              weather: freshWeather,
+              weatherUpdatedAt: new Date().toISOString(),
+            });
+            await this.repository.save(recordToReturn);
+          }
+        }
+
         const neighbors = await loadNeighborHexes(h3Index, this.repository);
         return AnalyzeResponseSchema.parse({
-          record: existing,
+          record: recordToReturn,
           cacheHit: true,
           latencyMs: Date.now() - startTime,
           boundary,
@@ -174,6 +249,10 @@ export class AnalyzeZoneUseCase {
       title: sanitizePiiText(source.title),
     }));
 
+    const activeExistingEvents = filterActiveRecentEvents(
+      existing?.recentEvents ?? [],
+    );
+
     const analysis = await this.analyzer.analyzeZone({
       lat,
       lng,
@@ -182,10 +261,15 @@ export class AnalyzeZoneUseCase {
       country: locationMeta.country,
       weather,
       sources,
-      existingEvents: existing?.recentEvents ?? [],
+      existingEvents: activeExistingEvents,
     });
 
     const categories = countCategories(analysis.recentEvents, sources);
+    const persistedEvents = mergePersistedEvents(
+      analysis.recentEvents,
+      existing?.recentEvents ?? [],
+    );
+    const nowIso = new Date().toISOString();
 
     const record = HexagonRiskRecordSchema.parse({
       h3Index,
@@ -199,10 +283,11 @@ export class AnalyzeZoneUseCase {
       aiSummary: analysis.aiSummary,
       preventiveAdvice: analysis.preventiveAdvice,
       categories,
-      recentEvents: analysis.recentEvents,
+      recentEvents: persistedEvents,
       sources,
       weather,
-      updatedAt: new Date().toISOString(),
+      weatherUpdatedAt: nowIso,
+      updatedAt: nowIso,
     });
 
     await this.repository.save(record);

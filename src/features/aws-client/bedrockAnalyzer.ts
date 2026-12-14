@@ -345,6 +345,7 @@ export class BedrockZoneAnalyzer implements AiAnalyzer {
         'Prioriza señales de las últimas 72 horas (freshnessWeight: 1) para evaluar el riesgo activo inmediato.',
         'Trata los artículos de 4 a 30 días (freshnessWeight: 0.5 o 0.25) como contexto histórico reciente y nunca afirmes que una noticia antigua está ocurriendo en este momento.',
         'Cuando riskLevel sea LOW, nunca prometas riesgo cero ni seguridad absoluta: indica que no hay alertas públicas recientes manteniendo precaución habitual.',
+        'Basate únicamente en los datos medidos de clima (temperatureC, precipitationMm, windSpeedKmh y conditionLabel). Nunca afirmes que cayó granizo ni inventes fenómenos no confirmados si conditionLabel solo indica posibilidad o tormenta eléctrica.',
       ],
       outputSchema: {
         riskLevel: 'LOW | MODERATE | HIGH',

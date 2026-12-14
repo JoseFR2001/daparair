@@ -4,6 +4,9 @@ import { NominatimAdapter } from './adapters/nominatimAdapter';
 import { OpenMeteoAdapter } from './adapters/openMeteoAdapter';
 import type { DataSourceAdapter, LocationMetadata } from './adapters/types';
 import {
+  CITIZEN_REPORT_SOURCE,
+  countCategories,
+  filterActiveRecentEvents,
   loadNeighborHexes,
   NonLandLocationError,
 } from './analyzeZoneUseCase';
@@ -86,19 +89,18 @@ export class SubmitReportUseCase {
       });
     }
 
+    const nowIso = new Date().toISOString();
     const newEvent: RecentEvent = {
-      date: new Date().toISOString().slice(0, 10),
+      date: nowIso.slice(0, 10),
       type: analysis.category,
       description: analysis.anonymizedSummary,
-      source: 'Reporte ciudadano',
+      source: CITIZEN_REPORT_SOURCE,
+      createdAt: nowIso,
     };
 
-    const categories = {
-      security: existing?.categories.security ?? 0,
-      weather: existing?.categories.weather ?? 0,
-      infrastructure: existing?.categories.infrastructure ?? 0,
-    };
-    categories[analysis.category] += 1;
+    const allEvents = [newEvent, ...(existing?.recentEvents ?? [])].slice(0, 10);
+    const activeEvents = filterActiveRecentEvents(allEvents);
+    const categories = countCategories(activeEvents, existing?.sources ?? []);
 
     const baseScore = existing?.riskScore ?? 20;
     const reportImpact = analysis.severity * 9;
@@ -120,10 +122,11 @@ export class SubmitReportUseCase {
       aiSummary: `Actualización por reporte ciudadano en ${analysis.extractedLocation}: ${analysis.anonymizedSummary}`,
       preventiveAdvice: analysis.preventiveAdvice,
       categories,
-      recentEvents: [newEvent, ...(existing?.recentEvents ?? [])].slice(0, 10),
+      recentEvents: allEvents,
       sources: existing?.sources ?? [],
       weather,
-      updatedAt: new Date().toISOString(),
+      weatherUpdatedAt: existing?.weatherUpdatedAt ?? nowIso,
+      updatedAt: nowIso,
     });
 
     await this.repository.save(record);

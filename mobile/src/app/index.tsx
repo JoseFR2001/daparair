@@ -1,5 +1,5 @@
 import * as Linking from 'expo-linking';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -36,7 +36,6 @@ const DARK_BACKGROUND = '#090E1A';
 let consumedColdStartRawUrl: string | null = null;
 
 export default function HomeScreen() {
-  const router = useRouter();
   const { incoming } = useLocalSearchParams<{ incoming?: string | string[] }>();
   const incomingParam = Array.isArray(incoming) ? incoming[0] : incoming;
 
@@ -73,17 +72,13 @@ export default function HomeScreen() {
   useEffect(() => {
     if (!didSkipInitialParamRef.current) {
       didSkipInitialParamRef.current = true;
-      if (incomingParam) {
-        router.replace('/');
-      }
       return;
     }
 
     if (incomingParam) {
       applyIncomingUrl(incomingParam);
-      router.replace('/');
     }
-  }, [incomingParam, applyIncomingUrl, router]);
+  }, [incomingParam, applyIncomingUrl]);
 
   useEffect(() => {
     let active = true;

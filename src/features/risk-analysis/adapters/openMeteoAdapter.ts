@@ -46,8 +46,8 @@ const WMO_WEATHER_MAP: Record<number, WmoWeatherMapping> = {
   85: { label: 'Chaparrones de nieve leves', isSevereCode: false },
   86: { label: 'Chaparrones de nieve intensos', isSevereCode: true },
   95: { label: 'Tormenta eléctrica', isSevereCode: true },
-  96: { label: 'Tormenta con granizo leve', isSevereCode: true },
-  99: { label: 'Tormenta con granizo intenso', isSevereCode: true },
+  96: { label: 'Tormenta eléctrica fuerte (posible caída de granizo)', isSevereCode: true },
+  99: { label: 'Tormenta eléctrica severa (posible caída de granizo)', isSevereCode: true },
 };
 
 export function mapWmoCodeToWeather(code: number): WmoWeatherMapping {

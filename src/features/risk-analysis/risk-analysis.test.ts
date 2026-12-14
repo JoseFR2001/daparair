@@ -17,7 +17,9 @@ import {
 } from './adapters/openMeteoAdapter';
 import {
   AnalyzeZoneUseCase,
+  CITIZEN_REPORT_SOURCE,
   NonLandLocationError,
+  filterActiveRecentEvents,
 } from './analyzeZoneUseCase';
 import { CompareNeighborsUseCase } from './compareNeighborsUseCase';
 import {
@@ -987,6 +989,146 @@ describe('Risk analysis use cases', () => {
     expect(analyzeReportSpy).not.toHaveBeenCalled();
     expect(saveSpy).not.toHaveBeenCalled();
     expect(weatherAdapter.fetchZoneSignals).not.toHaveBeenCalled();
+  });
+
+  it('refreshes weather every 10 minutes on cached hexagons without re-running AI', async () => {
+    const repository = new InMemoryHexagonRepository();
+    const analyzer = new HeuristicZoneAnalyzer();
+    const analyzeZoneSpy = vi.spyOn(analyzer, 'analyzeZone');
+    const h3Index = latLngToH3(-26.1848, -58.1731);
+    const elevenMinutesAgo = new Date(Date.now() - 11 * 60 * 1000).toISOString();
+
+    await repository.save({
+      h3Index,
+      lat: -26.1848,
+      lng: -58.1731,
+      city: 'Formosa',
+      neighborhood: 'San Martín',
+      country: 'Argentina',
+      riskLevel: 'LOW',
+      riskScore: 20,
+      aiSummary: 'Sin alertas recientes.',
+      preventiveAdvice: 'Precaución habitual.',
+      categories: { security: 0, weather: 0, infrastructure: 0 },
+      recentEvents: [],
+      sources: [],
+      weather: {
+        temperatureC: 29,
+        precipitationMm: 0,
+        windSpeedKmh: 10,
+        weatherCode: 3,
+        conditionLabel: 'Nublado',
+        isAlert: false,
+      },
+      weatherUpdatedAt: elevenMinutesAgo,
+      updatedAt: elevenMinutesAgo,
+    });
+
+    const weatherAdapter = {
+      fetchZoneSignals: vi.fn().mockResolvedValue({
+        temperatureC: 22,
+        precipitationMm: 2.4,
+        windSpeedKmh: 14,
+        weatherCode: 61,
+        conditionLabel: 'Lluvia leve',
+        isAlert: false,
+      }),
+    };
+
+    const useCase = new AnalyzeZoneUseCase({
+      repository,
+      analyzer,
+      weatherAdapter,
+      geocodeAdapter: {
+        fetchZoneSignals: vi.fn(),
+      },
+      newsAdapter: {
+        fetchByLocation: vi.fn().mockResolvedValue([]),
+      },
+    });
+
+    const result = await useCase.execute({ lat: -26.1848, lng: -58.1731 });
+
+    expect(result.cacheHit).toBe(true);
+    expect(result.record.weather?.temperatureC).toBe(22);
+    expect(result.record.weather?.conditionLabel).toBe('Lluvia leve');
+    expect(weatherAdapter.fetchZoneSignals).toHaveBeenCalledTimes(1);
+    expect(analyzeZoneSpy).not.toHaveBeenCalled();
+  });
+
+  it('keeps citizen reports persisted in recentEvents but ignores ones older than 30 minutes', async () => {
+    const now = Date.now();
+    const expiredReport = {
+      date: '2026-12-14',
+      type: 'weather' as const,
+      description: 'Llovizna previa hace 45 minutos.',
+      source: CITIZEN_REPORT_SOURCE,
+      createdAt: new Date(now - 45 * 60 * 1000).toISOString(),
+    };
+    const activeReport = {
+      date: '2026-12-14',
+      type: 'weather' as const,
+      description: 'Lluvia actual hace 10 minutos.',
+      source: CITIZEN_REPORT_SOURCE,
+      createdAt: new Date(now - 10 * 60 * 1000).toISOString(),
+    };
+
+    const filtered = filterActiveRecentEvents([expiredReport, activeReport], now);
+    expect(filtered).toEqual([activeReport]);
+
+    const repository = new InMemoryHexagonRepository();
+    const analyzer = new HeuristicZoneAnalyzer();
+    const analyzeZoneSpy = vi.spyOn(analyzer, 'analyzeZone');
+    const h3Index = latLngToH3(-26.1848, -58.1731);
+    const fortyMinutesAgo = new Date(now - 40 * 60 * 1000).toISOString();
+
+    await repository.save({
+      h3Index,
+      lat: -26.1848,
+      lng: -58.1731,
+      city: 'Formosa',
+      neighborhood: 'San Martín',
+      country: 'Argentina',
+      riskLevel: 'MODERATE',
+      riskScore: 45,
+      aiSummary: 'Reporte anterior.',
+      preventiveAdvice: 'Precaución.',
+      categories: { security: 0, weather: 1, infrastructure: 0 },
+      recentEvents: [expiredReport],
+      sources: [],
+      updatedAt: fortyMinutesAgo,
+    });
+
+    const useCase = new AnalyzeZoneUseCase({
+      repository,
+      analyzer,
+      weatherAdapter: { fetchZoneSignals: vi.fn().mockResolvedValue(undefined) },
+      geocodeAdapter: {
+        fetchZoneSignals: vi.fn().mockResolvedValue({
+          city: 'Formosa',
+          neighborhood: 'San Martín',
+          country: 'Argentina',
+          isLand: true,
+        }),
+      },
+      newsAdapter: { fetchByLocation: vi.fn().mockResolvedValue([]) },
+    });
+
+    const result = await useCase.execute({ lat: -26.1848, lng: -58.1731 });
+    expect(analyzeZoneSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ existingEvents: [] }),
+    );
+    expect(result.record.categories.weather).toBe(0);
+    expect(result.record.recentEvents).toContainEqual(expiredReport);
+  });
+
+  it('uses empirical storm phrasing for WMO codes 96 and 99 instead of claiming hail fell', () => {
+    expect(mapWmoCodeToWeather(96).label).toBe(
+      'Tormenta eléctrica fuerte (posible caída de granizo)',
+    );
+    expect(mapWmoCodeToWeather(99).label).toBe(
+      'Tormenta eléctrica severa (posible caída de granizo)',
+    );
   });
 });
 

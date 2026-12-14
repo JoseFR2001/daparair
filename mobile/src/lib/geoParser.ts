@@ -121,7 +121,8 @@ function parseGeoUri(rawUrl: string, baseUrl: string): string | null {
   const pathCoords = parseCoordinatePair(coordsPart);
 
   const params = new URLSearchParams(rawQueryPart);
-  const qParam = normalizeQueryParam(params.get('q'));
+  const rawQParam = normalizeQueryParam(params.get('q'));
+  const qParam = rawQParam.replace(/^loc:/i, '').trim();
   const qCoords = qParam ? parseCoordinatePair(qParam) : null;
 
   if (qCoords && !isZeroPlaceholder(qCoords.lat, qCoords.lng)) {

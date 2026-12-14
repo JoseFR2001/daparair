@@ -22,6 +22,7 @@ export const RecentEventSchema = z.object({
   description: z.string(),
   source: z.string(),
   url: HttpUrlSchema.optional(),
+  createdAt: z.string().optional(),
 });
 export type RecentEvent = z.infer<typeof RecentEventSchema>;
 
@@ -66,6 +67,7 @@ export const HexagonRiskRecordSchema = z.object({
   recentEvents: z.array(RecentEventSchema),
   sources: z.array(SourceLinkSchema),
   weather: WeatherSnapshotSchema.optional(),
+  weatherUpdatedAt: z.string().optional(),
   updatedAt: z.string(),
 });
 export type HexagonRiskRecord = z.infer<typeof HexagonRiskRecordSchema>;

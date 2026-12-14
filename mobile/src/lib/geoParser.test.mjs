@@ -185,4 +185,11 @@ describe('WEBVIEW_BRIDGE_SCRIPT', () => {
     assert.match(WEBVIEW_BRIDGE_SCRIPT, /data-theme/);
     assert.ok(WEBVIEW_BRIDGE_SCRIPT.endsWith('true;'));
   });
+
+  it('strips loc: prefix from geo q parameter coordinates', () => {
+    assert.equal(
+      buildTargetWebUrl('geo:0,0?q=loc:-26.1848,-58.1731'),
+      'https://daparair.amplify.app/?lat=-26.1848&lng=-58.1731'
+    );
+  });
 });
