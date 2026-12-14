@@ -44,7 +44,7 @@ Adoptar **Uber H3 en resolución 8** (~0,737 km² por celda, ~461 m de arista) u
 Los trabajadores de última milla necesitan una respuesta casi instantánea antes de aceptar un viaje. Ejecutar un chatbot o invocar un modelo LLM en cada solicitud introduce latencias de varios segundos y costos lineales por consulta.
 
 ### Decisión
-Aplicar **Write-Time AI Enrichment**: invocar **Amazon Bedrock** (`us.amazon.nova-lite-v1:0` vía `ConverseCommand`) únicamente ante un Cache MISS (celda inexistente o TTL de 30 minutos vencido) o al recibir un reporte comunitario. Todas las consultas subsecuentes leen el registro pre-indexado en **Amazon DynamoDB** (`GetCommand` / `BatchGetCommand`), con degradación segura a `HeuristicZoneAnalyzer` si Bedrock falla.
+Aplicar **Write-Time AI Enrichment**: invocar **Amazon Bedrock** (`us.amazon.nova-lite-v1:0` vía `ConverseCommand`) únicamente ante un Cache MISS (celda inexistente o TTL de 30 minutos vencido) o al recibir un reporte comunitario; la telemetría climática de **Open-Meteo** se refresca cada 10 minutos sobre la celda cacheada sin re-invocar Bedrock. Todas las consultas subsecuentes leen el registro pre-indexado en **Amazon DynamoDB** (`GetCommand` / `BatchGetCommand`), con degradación segura a `HeuristicZoneAnalyzer` si Bedrock falla. Los reportes ciudadanos persisten en DynamoDB para trazabilidad pero solo impactan el cálculo activo durante 30 minutos.
 
 ### Alternativas descartadas
 - **Chatbot LLM en vivo por solicitud:** latencia alta (3–8 s constantes), mayor costo por token repetido para zonas concurridas y respuestas poco reproducibles.

@@ -51,7 +51,7 @@ const RADAR_SOURCES = [
     id: 'weather',
     title: 'Clima en tiempo real (Open-Meteo)',
     description:
-      'Temperatura, lluvia, viento, calor extremo y niebla densa medidos en vivo para el punto consultado. Se actualiza cada 30 minutos por zona.',
+      'Temperatura, lluvia, viento, calor extremo y niebla densa medidos en vivo para el punto consultado. Se actualiza cada 10 minutos por zona.',
     icon: CloudSun,
   },
   {

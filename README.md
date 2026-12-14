@@ -37,7 +37,7 @@
 
 **¿Da para ir?** sintetiza clima en tiempo real, noticias locales recientes (con decaimiento temporal estricto de 30 días / 72 horas) y reportes comunitarios anónimos en un semáforo situacional claro (**`Da para ir`** · **`Ir con cuidado`** · **`Mejor evitar`**) sobre celdas hexagonales **Uber H3** de ~0,7 km².
 
-Su innovación arquitectónica central es el **Write-Time AI Enrichment**: **Amazon Bedrock** (`us.amazon.nova-lite-v1:0`) se ejecuta únicamente cuando una celda H3 vence su TTL (30 minutos) o recibe un reporte comunitario; las lecturas posteriores se sirven directamente desde **Amazon DynamoDB** (`GetItem` y `BatchGetItem`) en **< 100 ms dentro de la región AWS**, con costo marginal cercano a cero y cumplimiento estricto de privacidad bajo la **Ley 25.326**.
+Su innovación arquitectónica central es el **Write-Time AI Enrichment**: **Amazon Bedrock** (`us.amazon.nova-lite-v1:0`) se ejecuta únicamente cuando una celda H3 vence su TTL (30 minutos) o recibe un reporte comunitario (con refresco de clima Open-Meteo cada 10 minutos sin re-invocar IA, y reportes persistidos en historial pero activos solo durante 30 minutos); las lecturas posteriores se sirven directamente desde **Amazon DynamoDB** (`GetItem` y `BatchGetItem`) en **< 100 ms dentro de la región AWS**, con costo marginal cercano a cero y cumplimiento estricto de privacidad bajo la **Ley 25.326**.
 
 > ### Descarga directa Android (`DaParaIr.apk`)
 >

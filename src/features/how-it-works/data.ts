@@ -184,7 +184,7 @@ export const HOW_IT_WORKS_STEPS: FlowStep[] = [
     title: 'Analizamos la zona al instante',
     description:
       'Agrupamos el destino en un radio de ~7 cuadras y cruzamos clima en vivo, noticias locales recientes y avisos anónimos de vecinos. También podés comparar zonas cercanas.',
-    highlight: 'Actualizado cada 30 min · fuentes visibles',
+    highlight: 'Clima cada 10 min · fuentes visibles',
   },
   {
     number: '3',
