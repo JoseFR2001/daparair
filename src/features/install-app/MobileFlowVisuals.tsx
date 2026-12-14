@@ -422,7 +422,7 @@ function WhatsAppShareMockup({ isDark }: { isDark: boolean }) {
             isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
           }`}
         >
-          Compartir ubicación con
+          Abrir ubicación con
         </p>
 
         <div className="mt-2.5 grid grid-cols-3 gap-2 text-center">
@@ -691,7 +691,7 @@ export function MobileFlowVisuals({ isDark }: MobileFlowVisualsProps) {
               isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
             }`}
           >
-            Instalala en segundos, compartí cualquier ubicación desde WhatsApp y
+            Instalala en segundos, abrí cualquier ubicación desde WhatsApp y
             decidí antes de salir.
           </p>
         </div>
@@ -708,8 +708,8 @@ export function MobileFlowVisuals({ isDark }: MobileFlowVisualsProps) {
           <PhoneFrame
             isDark={isDark}
             stepNumber={1}
-            title="Agregá a inicio (0 MB)"
-            description="Instalá desde Chrome o Safari en segundos y accedé como una app nativa."
+            title="Instalá en tu celular"
+            description="En Android descargás DaParaIr.apk; en iPhone la agregás desde Safari en 2 toques."
           >
             <AddToHomeMockup isDark={isDark} />
           </PhoneFrame>
@@ -717,8 +717,8 @@ export function MobileFlowVisuals({ isDark }: MobileFlowVisualsProps) {
           <PhoneFrame
             isDark={isDark}
             stepNumber={2}
-            title="Compartí desde WhatsApp"
-            description="Tocá una ubicación del chat y elegí ¿Da para ir? directo en el menú Compartir."
+            title="Abrí desde WhatsApp"
+            description="Tocá una ubicación del chat y elegí ¿Da para ir? en el menú «Abrir con»."
           >
             <WhatsAppShareMockup isDark={isDark} />
           </PhoneFrame>

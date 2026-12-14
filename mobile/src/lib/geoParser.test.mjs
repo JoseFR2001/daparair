@@ -4,7 +4,6 @@ import { describe, it } from 'node:test';
 import {
   ALLOWED_WEBVIEW_ORIGIN,
   DEFAULT_BASE_URL,
-  HIDE_INSTALL_CTA_SCRIPT,
   MAX_QUERY_LENGTH,
   WEBVIEW_BRIDGE_SCRIPT,
   buildTargetWebUrl,
@@ -180,7 +179,6 @@ describe('classifyNavigationUrl', () => {
 
 describe('WEBVIEW_BRIDGE_SCRIPT', () => {
   it('hides /instalar CTA variants, observes data-theme, and ends with true;', () => {
-    assert.equal(HIDE_INSTALL_CTA_SCRIPT, WEBVIEW_BRIDGE_SCRIPT);
     assert.match(WEBVIEW_BRIDGE_SCRIPT, /a\[href="\/instalar"\]/);
     assert.match(WEBVIEW_BRIDGE_SCRIPT, /a\[href\^="\/instalar\?"\]/);
     assert.match(WEBVIEW_BRIDGE_SCRIPT, /a\[href\^="\/instalar#"\]/);

@@ -99,7 +99,7 @@ Proveer una plataforma web y PWA de consulta geoespacial rápida, auditable y re
 | **RF4** | **Filtrado temporal de noticias (30 días / 72 horas)** | Consulta RSS con `when:30d`, aplica localización por país, descarta eventos efímeros mayores a 72 horas y pondera por antigüedad (`1.0 / 0.5 / 0.25`). |
 | **RF5** | **Comparación en lote de 6 hexágonos vecinos** | `POST /api/analyze/neighbors` recupera celdas vecinas en un `BatchGetCommand` y analiza únicamente los vecinos terrestres no cacheados, omitiendo agua sin fallar. |
 | **RF6** | **Reporte ciudadano anónimo en vivo** | `POST /api/reports` valida relevancia, anonimiza PII en doble capa, recalcula el puntaje/nivel del hexágono y persiste el evento actualizado en DynamoDB. |
-| **RF7** | **Integración PWA y Web Share Target desde WhatsApp** | `public/manifest.json` registra `share_target` (`GET /` con `url`, `text`, `title`) procesado por `extractShareTargetRequest` y guiado en `/instalar`. |
+| **RF7** | **Integración PWA, Share Target y APK Android (`DaParaIr.apk`)** | `public/manifest.json` registra `share_target` (`GET /` con `url`, `text`, `title`) y la extensión móvil en `mobile/` (`DaParaIr.apk`, release `v1.0.0-android`) registra el *intent* `geo:` para «Abrir con» desde WhatsApp, ambos guiados en `/instalar`. |
 | **RF8** | **Transparencia, observabilidad y navegación externa** | Ofrece `/como-funciona`, `/terminos`, indicador en vivo `Índice H3` / `Bedrock IA` y accesos directos a Google Maps, Waze y Uber. |
 
 ### Requerimientos No Funcionales (`RNF1–RNF7`)
@@ -161,6 +161,14 @@ Para evitar que incidentes pasados distorsionen el semáforo actual, cada titula
 
 Los detalles completos del DAG y la justificación de cada decisión se encuentran en [`.kiro/specs/architecture.md`](../.kiro/specs/architecture.md) y [`docs/adr.md`](adr.md).
 
+### Extensión Móvil Android (`DaParaIr.apk` en `mobile/`)
+
+Para cubrir el flujo nativo de Android al tocar una burbuja de ubicación en WhatsApp (*intent* `ACTION_VIEW` con esquema `geo:` en el selector **«Abrir con»**, inaccesible para el estándar PWA `share_target`), el repositorio incorpora el subdirectorio aislado `mobile/`:
+
+- **Stack móvil:** **Expo SDK 58** + **`react-native-webview`** + **`expo-linking`** (paquete `com.daparair.app`), sin duplicar dependencias de Leaflet, Uber H3 ni AWS SDK.
+- **Integración con producción:** intercepta `geo:` en `mobile/src/app/+native-intent.ts`, valida rangos geográficos (`lat ∈ [-90, 90]`, `lng ∈ [-180, 180]`) y carga `https://daparair.amplify.app/?lat=...&lng=...` o `/?q=...` dentro de un `WebView` con lista blanca estricta de origen.
+- **Distribución y transparencia:** publicado como **`DaParaIr.apk`** en GitHub Releases ([`v1.0.0-android`](https://github.com/JoseFR2001/daparair/releases/tag/v1.0.0-android)) y enlazado directamente desde `/instalar`. Al distribuirse fuera de Google Play Store, el usuario puede aceptar el aviso preventivo de Play Protect (*«Instalar de todas formas»*) y auditar el código fuente completo en `mobile/`. Ver `ADR-007` en [`docs/adr.md`](adr.md) y [`.kiro/specs/mobile-specs.md`](../.kiro/specs/mobile-specs.md).
+
 ---
 
 ## 9. Seguridad y Privacidad
@@ -186,7 +194,23 @@ Los detalles completos del DAG y la justificación de cada decisión se encuentr
 
 ---
 
-## 11. Roadmap Futuro
+## 11. Licencias y Atribuciones
+
+El sistema utiliza componentes de código abierto y fuentes de datos abiertas respetando sus licencias y requisitos de atribución:
+
+| Componente / Fuente | Licencia / Atribución | Alcance en el proyecto |
+|---|---|---|
+| **Expo SDK (`mobile/LICENSE`)** | MIT License | Wrapper móvil Android (`DaParaIr.apk`) en `mobile/` |
+| **Next.js / React** | MIT License | Framework web App Router, Route Handlers e interfaz React 19 |
+| **Leaflet** | BSD-2-Clause License | Motor cartográfico 2D interactivo y capa hexagonal H3 |
+| **Uber H3 (`h3-js`)** | Apache-2.0 License | Indexación espacial hexagonal resolución 8 y anillo vecino |
+| **OpenStreetMap & Nominatim** | ODbL (Open Database License) | Geocodificación, autocompletado y filtro de cuerpos de agua |
+| **Esri / ArcGIS Dark Gray Basemap** | Esri Attribution (keyless) | Mapa base oscuro en modo Dark |
+| **Open-Meteo** | CC BY 4.0 (datos meteorológicos abiertos) | Datos meteorológicos en vivo y alertas climáticas |
+
+---
+
+## 12. Roadmap Futuro
 
 1. **Integración con feeds oficiales locales (SMN / Defensa Civil / tránsito municipal):** agregar nuevos `DataSourceAdapter` sin modificar los casos de uso existentes (principio Open/Closed).
 2. **Expiración nativa por TTL en Amazon DynamoDB:** habilitar atributo `ttl` en la tabla `HexagonRiskIndex` para depuración automática de celdas inactivas.

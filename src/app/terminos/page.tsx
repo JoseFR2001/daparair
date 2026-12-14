@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { TermsPage } from '@/features/legal/TermsPage';
 
 export const metadata: Metadata = {
-  title: 'Términos y privacidad — ¿Da para ir?',
+  title: 'Términos y privacidad',
   description:
     'Condiciones de uso, alcance orientativo del semáforo, frescura de señales (30 días / 72 horas) y anonimización bajo la Ley 25.326 en ¿Da para ir?.',
 };

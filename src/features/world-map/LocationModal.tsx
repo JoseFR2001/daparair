@@ -379,7 +379,7 @@ export function LocationModal({
                   }
                 }}
                 disabled={isLoading}
-                placeholder="Pegá un link de Maps o escribí un barrio"
+                placeholder="Link de Maps o nombre del barrio"
                 className={`min-h-[48px] w-full rounded-xl border pl-10 pr-10 text-base transition focus:outline-none focus:ring-3 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 ${
                   displayError
                     ? isDark

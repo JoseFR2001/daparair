@@ -37,12 +37,17 @@ export function WorldMapExperience() {
   const [showSearchOverlay, setShowSearchOverlay] = useState(false);
   const { isDark, toggleTheme } = useAppTheme();
   const hasConsumedShareQueryRef = useRef(false);
+  const analyzeRequestIdRef = useRef(0);
+  const compareRequestIdRef = useRef(0);
 
   const handleAnalyze = useCallback(
     async (
       request: AnalyzeRequest,
       options?: { preserveNeighbors?: boolean },
     ) => {
+      const requestId = ++analyzeRequestIdRef.current;
+      compareRequestIdRef.current += 1;
+      setIsComparingNeighbors(false);
       setIsAnalyzing(true);
       setError(null);
       if (!options?.preserveNeighbors) {
@@ -57,6 +62,9 @@ export function WorldMapExperience() {
         });
 
         const raw: unknown = await response.json().catch(() => null);
+        if (requestId !== analyzeRequestIdRef.current) {
+          return;
+        }
         if (!response.ok) {
           const message =
             raw &&
@@ -64,7 +72,7 @@ export function WorldMapExperience() {
             'error' in raw &&
             typeof raw.error === 'string'
               ? raw.error
-              : 'No se pudo analizar la ubicación solicitada. Verifica los datos e intenta nuevamente.';
+              : 'No se pudo analizar la ubicación solicitada. Verificá los datos e intentá nuevamente.';
           setError(message);
           return;
         }
@@ -78,9 +86,13 @@ export function WorldMapExperience() {
         setAnalysis(parsed.data);
         setShowSearchOverlay(false);
       } catch {
-        setError('Error de conexión al consultar el servicio de análisis.');
+        if (requestId === analyzeRequestIdRef.current) {
+          setError('Error de conexión al consultar el servicio de análisis.');
+        }
       } finally {
-        setIsAnalyzing(false);
+        if (requestId === analyzeRequestIdRef.current) {
+          setIsAnalyzing(false);
+        }
       }
     },
     [],
@@ -99,6 +111,7 @@ export function WorldMapExperience() {
 
     const timerId = window.setTimeout(() => {
       hasConsumedShareQueryRef.current = true;
+      window.history.replaceState({}, '', window.location.pathname);
       void handleAnalyze(shareRequest);
     }, 0);
 
@@ -113,10 +126,13 @@ export function WorldMapExperience() {
     }
 
     if (showNeighbors) {
+      compareRequestIdRef.current += 1;
+      setIsComparingNeighbors(false);
       setShowNeighbors(false);
       return;
     }
 
+    const requestId = ++compareRequestIdRef.current;
     const targetH3Index = analysis.record.h3Index;
     setIsComparingNeighbors(true);
     setError(null);
@@ -129,6 +145,9 @@ export function WorldMapExperience() {
       });
 
       const raw: unknown = await response.json().catch(() => null);
+      if (requestId !== compareRequestIdRef.current) {
+        return;
+      }
       if (!response.ok) {
         const message =
           raw &&
@@ -154,9 +173,13 @@ export function WorldMapExperience() {
       );
       setShowNeighbors(true);
     } catch {
-      setError('Error de conexión al comparar las zonas vecinas.');
+      if (requestId === compareRequestIdRef.current) {
+        setError('Error de conexión al comparar las zonas vecinas.');
+      }
     } finally {
-      setIsComparingNeighbors(false);
+      if (requestId === compareRequestIdRef.current) {
+        setIsComparingNeighbors(false);
+      }
     }
   }, [analysis, isComparingNeighbors, showNeighbors]);
 
@@ -233,6 +256,9 @@ export function WorldMapExperience() {
 
               <Link
                 href="/como-funciona"
+                data-apk-help="true"
+                aria-label="¿Cómo funciona?"
+                title="¿Cómo funciona?"
                 className={`inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold shadow-sm backdrop-blur-md transition ${
                   isDark
                     ? 'border-[#334155] bg-[#111827]/95 text-[#CBD5E1] hover:border-[#475569] hover:text-[#F8FAFC]'
@@ -298,6 +324,10 @@ export function WorldMapExperience() {
               }}
               onMapClick={handleMapClick}
               onBackToGlobe={() => {
+                analyzeRequestIdRef.current += 1;
+                compareRequestIdRef.current += 1;
+                setIsAnalyzing(false);
+                setIsComparingNeighbors(false);
                 setAnalysis(null);
                 setShowNeighbors(false);
               }}
@@ -306,7 +336,6 @@ export function WorldMapExperience() {
                 setShowSearchOverlay(true);
               }}
               onReportSubmitted={(updated) => setAnalysis(updated)}
-              initialMapStyle={isDark ? 'dark' : 'streets'}
             />
           </motion.div>
         )}

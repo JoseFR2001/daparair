@@ -144,31 +144,6 @@ export function formatCoordinates(lat: number, lng: number): string {
   return `${Math.abs(lat).toFixed(4)}° ${latHemisphere}, ${Math.abs(lng).toFixed(4)}° ${lngHemisphere}`;
 }
 
-export function formatLatencyPill(
-  cacheHit: boolean,
-  latencyMs: number,
-): { label: string; detail: string; isCached: boolean } {
-  const rounded = Math.max(1, Math.round(latencyMs));
-  if (cacheHit) {
-    const detail = rounded < 100 ? `${rounded} ms` : `${rounded} ms`;
-    return {
-      label: 'DynamoDB <100ms',
-      detail,
-      isCached: true,
-    };
-  }
-
-  const detail =
-    rounded >= 1000
-      ? `${(Math.round(rounded / 100) / 10).toFixed(1)} s`
-      : `${rounded} ms`;
-  return {
-    label: 'Bedrock IA',
-    detail,
-    isCached: false,
-  };
-}
-
 export function formatLocationTitle(
   neighborhood: string,
   city: string,
@@ -239,7 +214,6 @@ export function escapeHtml(value: string): string {
 export interface NavigationLinks {
   googleMaps: string;
   uber: string;
-  waze: string;
 }
 
 export function buildNavigationLinks(
@@ -250,7 +224,6 @@ export function buildNavigationLinks(
   return {
     googleMaps: `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`,
     uber: `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[latitude]=${lat}&dropoff[longitude]=${lng}&dropoff[nickname]=${encodeURIComponent(label)}`,
-    waze: `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`,
   };
 }
 

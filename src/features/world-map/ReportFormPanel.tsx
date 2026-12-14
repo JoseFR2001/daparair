@@ -47,7 +47,7 @@ export function ReportFormPanel({
     event.preventDefault();
     const trimmed = description.trim();
     if (trimmed.length < 8) {
-      setError('Describe brevemente el incidente (al menos 8 caracteres).');
+      setError('Describí brevemente el incidente (al menos 8 caracteres).');
       return;
     }
 
@@ -76,7 +76,7 @@ export function ReportFormPanel({
           'error' in payload &&
           typeof payload.error === 'string'
             ? payload.error
-            : 'No se pudo procesar el reporte. Intenta nuevamente.';
+            : 'No se pudo procesar el reporte. Intentá nuevamente.';
         setError(message);
         return;
       }
@@ -117,34 +117,44 @@ export function ReportFormPanel({
   return (
     <form
       onSubmit={handleSubmit}
-      className={`space-y-3 rounded-xl border p-3.5 ${
+      className={`space-y-3 rounded-2xl border p-4 ${
         isDark
-          ? 'border-[#1F2937] bg-[#0B1220]'
-          : 'border-[#E2E8F0] bg-[#F7F8FA]'
+          ? 'border-[#1E293B] bg-[#0F172A]/95 shadow-[0_24px_60px_rgba(0,0,0,0.6)]'
+          : 'border-[#E2E8F0] bg-white shadow-[0_24px_60px_rgba(15,23,42,0.28)]'
       }`}
     >
-      <div className="flex items-center justify-between">
-        <div
-          className={`flex items-center gap-2 text-xs font-semibold ${
-            isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
-          }`}
-        >
-          <ShieldAlert
-            className={`h-4 w-4 ${isDark ? 'text-[#FBBF24]' : 'text-[#B45309]'}`}
-          />
-          <span>Reportar incidente en esta zona</span>
+      <div className="space-y-1">
+        <div className="flex items-center justify-between gap-2">
+          <div
+            className={`flex items-center gap-2 text-sm font-bold ${
+              isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
+            }`}
+          >
+            <ShieldAlert
+              className={`h-4 w-4 shrink-0 ${isDark ? 'text-[#FBBF24]' : 'text-[#B45309]'}`}
+            />
+            <span>Reportar incidente en esta zona</span>
+          </div>
+          <button
+            type="button"
+            onClick={onCancel}
+            className={`shrink-0 rounded-lg px-2 py-1 text-xs font-medium transition ${
+              isDark
+                ? 'text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F8FAFC]'
+                : 'text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+            }`}
+          >
+            Cerrar
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={onCancel}
-          className={`text-xs font-medium transition ${
-            isDark
-              ? 'text-[#94A3B8] hover:text-[#F8FAFC]'
-              : 'text-[#475569] hover:text-[#0F172A]'
+        <p
+          className={`text-[11px] leading-snug ${
+            isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
           }`}
         >
-          Cerrar
-        </button>
+          Reporte anónimo, filtrado por IA y temporal (se renueva con la caché de
+          30 minutos de la zona). Máx. 3 reportes cada 10 min.
+        </p>
       </div>
 
       <div className="flex flex-wrap gap-1.5">
@@ -155,6 +165,7 @@ export function ReportFormPanel({
             <button
               key={item}
               type="button"
+              aria-pressed={isSelected}
               onClick={() => setCategory(item)}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
                 isSelected
@@ -180,15 +191,22 @@ export function ReportFormPanel({
         <textarea
           id="report-description"
           rows={2}
+          maxLength={1000}
           value={description}
           onChange={(event) => {
             setDescription(event.target.value);
             if (error) {
               setError(null);
             }
+            if (successMessage) {
+              setSuccessMessage(null);
+            }
+            if (rejectionMessage) {
+              setRejectionMessage(null);
+            }
           }}
           disabled={isSubmitting}
-          placeholder="Ej.: Semáforo sin funcionar o calle anegada. Evita incluir nombres o patentes."
+          placeholder="Ej.: Semáforo sin funcionar o calle anegada. Evitá incluir nombres o patentes."
           className={`w-full resize-none rounded-xl border p-2.5 text-xs focus:outline-none focus:ring-2 disabled:opacity-60 ${
             isDark
               ? 'border-[#1F2937] bg-[#111827] text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#3B82F6] focus:ring-[#3B82F6]/20'
@@ -251,18 +269,11 @@ export function ReportFormPanel({
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span
-          className={`text-[11px] ${
-            isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
-          }`}
-        >
-          Tu reporte es 100% anónimo.
-        </span>
+      <div className="flex items-center justify-end gap-2">
         <button
           type="submit"
           disabled={isSubmitting}
-          className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60 ${
+          className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60 ${
             isDark
               ? 'bg-[#2563EB] hover:bg-[#1D4ED8]'
               : 'bg-[#1D4ED8] hover:bg-[#1E40AF]'

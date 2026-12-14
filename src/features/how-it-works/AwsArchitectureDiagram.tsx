@@ -36,14 +36,14 @@ export function AwsArchitectureDiagram({
             isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
           }`}
         >
-          Flujo de lectura rápida e indexación bajo demanda
+          Lectura desde caché (&lt;100 ms) vs. análisis en vivo
         </h3>
         <p
           className={`mt-1 text-sm ${
             isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
           }`}
         >
-          Separación entre consultas de baja latencia y procesamiento asíncrono de fuentes externas.
+          Caché geoespacial bajo demanda (TTL 30 min) para respuestas instantáneas y análisis en vivo solo cuando la celda expira o entra un reporte nuevo.
         </p>
       </div>
 
@@ -161,7 +161,7 @@ export function AwsArchitectureDiagram({
               isDark ? 'text-[#CBD5E1]' : 'text-[#334155]'
             }`}
           >
-            Convierte latitud y longitud a clave H3 nivel 8, consulta el índice y solo dispara ingesta si la celda expiró o entra un reporte nuevo.
+            Convierte latitud y longitud a clave H3 nivel 8, consulta la caché geoespacial bajo demanda (TTL 30 min) y solo dispara análisis en vivo si la celda expiró o entra un reporte nuevo.
           </p>
         </div>
 
@@ -177,7 +177,7 @@ export function AwsArchitectureDiagram({
             }`}
           >
             <ArrowDown className="h-3 w-3" />
-            <span>Lectura</span>
+            <span>Caché</span>
           </div>
           <div
             className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
@@ -187,7 +187,7 @@ export function AwsArchitectureDiagram({
             }`}
           >
             <ArrowDown className="h-3 w-3" />
-            <span>Ingesta</span>
+            <span>En vivo</span>
           </div>
         </div>
 
@@ -234,7 +234,7 @@ export function AwsArchitectureDiagram({
               fill={isDark ? '#34D399' : '#0F766E'}
               className="text-[10px] font-bold"
             >
-              Lectura
+              Caché
             </text>
             <rect
               x="25"
@@ -253,7 +253,7 @@ export function AwsArchitectureDiagram({
               fill={isDark ? '#FBBF24' : '#92400E'}
               className="text-[10px] font-bold"
             >
-              Ingesta
+              En vivo
             </text>
           </svg>
         </div>
@@ -288,7 +288,7 @@ export function AwsArchitectureDiagram({
                       isDark ? 'text-[#34D399]' : 'text-[#0F766E]'
                     }`}
                   >
-                    Índice precomputado por h3Index
+                    Caché geoespacial por h3Index (TTL 30 min)
                   </p>
                 </div>
               </div>
@@ -307,7 +307,7 @@ export function AwsArchitectureDiagram({
                 isDark ? 'text-[#CBD5E1]' : 'text-[#334155]'
               }`}
             >
-              Lee el veredicto y los 6 vecinos por clave primaria en milisegundos, sin esperar scraping ni inferencia en vivo.
+              Sirve lecturas desde caché (&lt;100 ms) para la celda y los 6 vecinos del modo Comparar, evitando reconsultar fuentes externas durante 30 minutos.
             </p>
           </div>
 
@@ -340,7 +340,7 @@ export function AwsArchitectureDiagram({
                       isDark ? 'text-[#FBBF24]' : 'text-[#92400E]'
                     }`}
                   >
-                    Solo en ingesta y nuevos reportes
+                    En análisis en vivo y nuevos reportes
                   </p>
                 </div>
               </div>
@@ -360,7 +360,7 @@ export function AwsArchitectureDiagram({
                 isDark ? 'text-[#CBD5E1]' : 'text-[#334155]'
               }`}
             >
-              Resume contexto público y modera reportes ciudadanos descartando datos personales antes de guardar en DynamoDB.
+              Resume noticias públicas (ventana de 30 días, decaimiento efímero de 72 h) y modera reportes ciudadanos descartando datos personales antes de guardar en DynamoDB.
             </p>
           </div>
         </div>
@@ -399,7 +399,7 @@ export function AwsArchitectureDiagram({
               }`}
             >
               <ArrowUp className="h-3 w-3" />
-              <span>Ingesta hacia Bedrock</span>
+              <span>Análisis en vivo hacia Bedrock</span>
             </div>
           </div>
 

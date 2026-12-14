@@ -20,14 +20,6 @@ export interface FlowStep {
   highlight: string;
 }
 
-export interface ArchitectureService {
-  id: string;
-  name: string;
-  role: string;
-  detail: string;
-  lane: 'read' | 'ingest';
-}
-
 export interface StatusStyle {
   fill: string;
   fillActive: string;
@@ -182,29 +174,23 @@ export const PREVIEW_HEX_CELLS: PreviewHexCell[] = [
 export const HOW_IT_WORKS_STEPS: FlowStep[] = [
   {
     number: '1',
-    title: 'Compartí desde WhatsApp o pegá un link',
+    title: 'Abrí desde WhatsApp o pegá un link',
     description:
-      'Enviá una ubicación directo a la app instalada (PWA), pegá un enlace corto de Google Maps o tocá cualquier punto en el globo 3D.',
-    highlight: 'Sin crear cuenta',
+      'Con DaParaIr.apk en Android tocás una ubicación de WhatsApp y elegís «Abrir con → ¿Da para ir?». En web o iPhone, pegá un link de Google Maps o tocá el mapa.',
+    highlight: 'Sin crear cuenta · Android APK y web',
   },
   {
     number: '2',
-    title: 'Cruce por hexágono H3',
+    title: 'Analizamos la zona al instante',
     description:
-      'Ubicamos el destino en su celda H3 y cruzamos clima en vivo (Open-Meteo), prensa local y reportes anónimos junto con los 6 vecinos.',
-    highlight: 'Fuentes siempre visibles',
+      'Agrupamos el destino en un radio de ~7 cuadras y cruzamos clima en vivo, noticias locales recientes y avisos anónimos de vecinos. También podés comparar zonas cercanas.',
+    highlight: 'Actualizado cada 30 min · fuentes visibles',
   },
   {
     number: '3',
     title: 'Salí directo con tu app',
     description:
-      'Cuando confirmás la zona, tocás Cómo ir y pasás al instante a Google Maps, Uber o Waze con las coordenadas listas.',
+      'Cuando confirmás la zona, tocás «Cómo ir» y pasás directo a Google Maps, Uber o copiás las coordenadas para DiDi u otra app.',
     highlight: 'Un solo toque',
   },
 ];
-
-export const ARCHITECTURE_NOTES = {
-  readLatency: '< 100 ms',
-  resolution: 'Resolución H3 nivel 8 (~0,7 km² por zona)',
-  compliance: 'Anonimización y cumplimiento Ley 25.326',
-};

@@ -3,16 +3,14 @@
 import Link from 'next/link';
 import {
   Compass,
-  Moon,
   Navigation,
   Share2,
-  ShieldAlert,
   Sparkles,
-  Sun,
 } from 'lucide-react';
+import { PublicFooter } from '@/features/navigation/PublicFooter';
+import { PublicHeader } from '@/features/navigation/PublicHeader';
 import { useAppTheme } from '@/features/theme/useAppTheme';
 import { AwsArchitectureDiagram } from './AwsArchitectureDiagram';
-import { BrandMark } from './BrandMark';
 import { HOW_IT_WORKS_STEPS } from './data';
 import { GeometryComparison } from './GeometryComparison';
 import { HexClusterPreview } from './HexClusterPreview';
@@ -31,79 +29,11 @@ export function HowItWorksPage() {
           : 'bg-[#F7F8FA] text-[#0F172A]'
       }`}
     >
-      <header
-        className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors duration-200 ${
-          isDark
-            ? 'border-[#1F2937] bg-[#090E1A]/90'
-            : 'border-[#E2E8F0] bg-white/90'
-        }`}
-      >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link
-            href="/"
-            className={`inline-flex items-center gap-2.5 rounded-lg transition hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 ${
-              isDark
-                ? 'text-[#F8FAFC] focus-visible:outline-[#3B82F6]'
-                : 'text-[#0F172A] focus-visible:outline-[#1D4ED8]'
-            }`}
-          >
-            <BrandMark className="h-8 w-8" isDark={isDark} />
-            <span className="text-base font-extrabold tracking-[-0.02em]">
-              ¿Da para ir?
-            </span>
-          </Link>
-
-          <nav aria-label="Navegación principal" className="flex items-center gap-2.5 sm:gap-4">
-            <a
-              href="#pasos"
-              className={`hidden text-sm font-semibold transition sm:inline ${
-                isDark
-                  ? 'text-[#94A3B8] hover:text-[#F8FAFC]'
-                  : 'text-[#475569] hover:text-[#0F172A]'
-              }`}
-            >
-              Cómo se usa
-            </a>
-            <a
-              href="#arquitectura"
-              className={`hidden text-sm font-semibold transition sm:inline ${
-                isDark
-                  ? 'text-[#94A3B8] hover:text-[#F8FAFC]'
-                  : 'text-[#475569] hover:text-[#0F172A]'
-              }`}
-            >
-              Arquitectura AWS
-            </a>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-              aria-pressed={isDark}
-              className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                isDark
-                  ? 'border-[#334155] bg-[#111827] text-[#FBBF24] hover:border-[#475569] hover:bg-[#1E293B] focus-visible:outline-[#3B82F6]'
-                  : 'border-[#CBD5E1] bg-white text-[#334155] hover:border-[#94A3B8] hover:bg-[#F8FAFC] focus-visible:outline-[#1D4ED8]'
-              }`}
-            >
-              {isDark ? (
-                <Sun className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Moon className="h-4 w-4" aria-hidden="true" />
-              )}
-            </button>
-            <Link
-              href="/"
-              className={`inline-flex h-10 items-center justify-center rounded-full px-4 text-sm font-semibold text-white shadow-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                isDark
-                  ? 'bg-[#3B82F6] hover:bg-[#2563EB] focus-visible:outline-[#3B82F6]'
-                  : 'bg-[#1D4ED8] hover:bg-[#1E40AF] focus-visible:outline-[#1D4ED8]'
-              }`}
-            >
-              Probar el mapa
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <PublicHeader
+        activeRoute="como-funciona"
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
+      />
 
       <main>
         <section
@@ -137,7 +67,7 @@ export function HowItWorksPage() {
                     isDark ? 'bg-[#34D399]' : 'bg-[#0F766E]'
                   }`}
                 />
-                <span>Atlas situacional urbano y climático</span>
+                <span>Clima, noticias y avisos por barrio</span>
               </div>
 
               <h1
@@ -166,7 +96,7 @@ export function HowItWorksPage() {
                       : 'bg-[#1D4ED8] shadow-[0_8px_20px_rgba(29,78,216,0.22)] hover:bg-[#1E40AF] focus-visible:outline-[#1D4ED8]'
                   }`}
                 >
-                  Abrir el radar
+                  Abrir el mapa
                 </Link>
                 <a
                   href="#arquitectura"
@@ -190,7 +120,7 @@ export function HowItWorksPage() {
         <section
           id="pasos"
           aria-labelledby="steps-heading"
-          className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
+          className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
         >
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
@@ -294,7 +224,7 @@ export function HowItWorksPage() {
         <section
           id="arquitectura"
           aria-labelledby="architecture-heading"
-          className={`border-y transition-colors duration-200 ${
+          className={`scroll-mt-20 border-y transition-colors duration-200 ${
             isDark
               ? 'border-[#1F2937] bg-[#0B1120]'
               : 'border-[#E2E8F0] bg-white'
@@ -309,14 +239,14 @@ export function HowItWorksPage() {
                     isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
                   }`}
                 >
-                  Por qué hexágonos H3 y arquitectura pre-indexada en AWS
+                  Por qué hexágonos H3 y caché geoespacial bajo demanda en AWS
                 </h2>
                 <p
                   className={`mt-3 max-w-[62ch] text-sm leading-relaxed sm:text-base ${
                     isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
                   }`}
                 >
-                  Pre-indexamos cada celda H3 en Amazon DynamoDB para servir lecturas en menos de 100 ms; Amazon Bedrock corre únicamente en la ingesta y al moderar reportes nuevos.
+                  Almacenamos cada celda H3 en Amazon DynamoDB con caché geoespacial bajo demanda (TTL 30 min): las lecturas desde caché responden en menos de 100 ms y el análisis en vivo con Amazon Bedrock solo corre cuando la celda expira o al moderar reportes nuevos.
                 </p>
               </div>
 
@@ -388,7 +318,7 @@ export function HowItWorksPage() {
                   Probalo ahora en cualquier ciudad del mundo
                 </h2>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
-                  Pegá un link de Google Maps, escribí una dirección o explorá directamente sobre el globo interactivo.
+                  Abrí una ubicación de WhatsApp con DaParaIr.apk en Android, pegá un link de Google Maps o tocá cualquier punto del mapa.
                 </p>
               </div>
 
@@ -403,53 +333,7 @@ export function HowItWorksPage() {
         </section>
       </main>
 
-      <footer
-        className={`border-t transition-colors duration-200 ${
-          isDark
-            ? 'border-[#1F2937] bg-[#090E1A]'
-            : 'border-[#E2E8F0] bg-white'
-        }`}
-      >
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2.5">
-            <BrandMark className="h-7 w-7" isDark={isDark} />
-            <span
-              className={`text-sm font-bold ${
-                isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
-              }`}
-            >
-              ¿Da para ir?
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Link
-              href="/terminos"
-              className={`inline-flex min-h-[44px] items-center text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                isDark
-                  ? 'text-[#CBD5E1] hover:text-[#60A5FA] focus-visible:outline-[#3B82F6]'
-                  : 'text-[#334155] hover:text-[#1D4ED8] focus-visible:outline-[#1D4ED8]'
-              }`}
-            >
-              Términos y privacidad
-            </Link>
-
-            <p
-              className={`flex items-center gap-2 text-xs font-medium ${
-                isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
-              }`}
-            >
-              <ShieldAlert
-                className={`h-4 w-4 shrink-0 ${
-                  isDark ? 'text-[#FBBF24]' : 'text-[#B45309]'
-                }`}
-                aria-hidden="true"
-              />
-              <span>Info orientativa. Ante emergencias, llamá al 911.</span>
-            </p>
-          </div>
-        </div>
-      </footer>
+      <PublicFooter activeRoute="como-funciona" isDark={isDark} />
     </div>
   );
 }

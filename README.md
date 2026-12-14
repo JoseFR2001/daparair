@@ -22,6 +22,7 @@
 
 <p>
   <a href="https://daparair.amplify.app"><strong>Demo en Producción</strong></a> ·
+  <a href="https://github.com/JoseFR2001/daparair/releases/download/v1.0.0-android/DaParaIr.apk"><strong>Descargar APK Android (DaParaIr.apk)</strong></a> ·
   <a href="docs/documento-base.md">Documento Base</a> ·
   <a href="docs/adr.md">ADRs</a> ·
   <a href=".kiro/specs/scope-and-requirements.md">Especificaciones</a> ·
@@ -37,6 +38,13 @@
 **¿Da para ir?** sintetiza clima en tiempo real, noticias locales recientes (con decaimiento temporal estricto de 30 días / 72 horas) y reportes comunitarios anónimos en un semáforo situacional claro (**`Da para ir`** · **`Ir con cuidado`** · **`Mejor evitar`**) sobre celdas hexagonales **Uber H3** de ~0,7 km².
 
 Su innovación arquitectónica central es el **Write-Time AI Enrichment**: **Amazon Bedrock** (`us.amazon.nova-lite-v1:0`) se ejecuta únicamente cuando una celda H3 vence su TTL (30 minutos) o recibe un reporte comunitario; las lecturas posteriores se sirven directamente desde **Amazon DynamoDB** (`GetItem` y `BatchGetItem`) en **< 100 ms dentro de la región AWS**, con costo marginal cercano a cero y cumplimiento estricto de privacidad bajo la **Ley 25.326**.
+
+> ### Descarga directa Android (`DaParaIr.apk`)
+>
+> - **Descarga directa:** [**`DaParaIr.apk` (v1.0.0-android)**](https://github.com/JoseFR2001/daparair/releases/download/v1.0.0-android/DaParaIr.apk) · [**Ver página del Release en GitHub**](https://github.com/JoseFR2001/daparair/releases/tag/v1.0.0-android)
+> - **Integración nativa con WhatsApp:** registra el *intent* `geo:` para abrir ubicaciones de WhatsApp directamente desde **«Abrir con → ¿Da para ir?»** (también disponible desde [`/instalar`](https://daparair.amplify.app/instalar)).
+> - **Aviso de Play Protect:** al distribuirse fuera de Google Play Store, Android puede mostrar una advertencia preventiva de Google Play Protect; selecciona **«Instalar de todas formas»** para completar la instalación.
+> - **Código fuente 100 % auditable:** el código completo del contenedor APK reside en el subdirectorio aislado [`mobile/`](mobile/).
 
 ---
 
@@ -78,7 +86,7 @@ Construir un radar situacional urbano y climático de baja latencia sobre AWS qu
 |---|---|---|
 | **`/`** | Radar interactivo principal | Búsqueda accesible con autocompletado (*Google Modern Web Guidance*: `combobox`, navegación por teclado y debounce), enlaces de Google Maps o coordenadas directas, mapa interactivo Leaflet + vista global `cobe`, semáforo honesto (`Da para ir`, `Ir con cuidado`, `Mejor evitar`), indicador en vivo de origen (**`Índice H3`** desde DynamoDB vs. **`Bedrock IA`** en síntesis fresca), comparador en lote de los 6 hexágonos vecinos y reportes comunitarios anónimos. |
 | **`/como-funciona`** | Explicabilidad técnica y operativa | Recorrido visual del flujo de decisión, comparativa geométrica de hexágonos H3 frente a grillas cuadradas y diagrama interactivo de la arquitectura AWS. |
-| **`/instalar`** | Integración PWA sin fricción | Guía de instalación ligera (**0 MB**, sin APK ni tiendas). En Android registra **Web Share Target** (`public/manifest.json`) para recibir ubicaciones directamente desde **WhatsApp → Compartir → ¿Da para ir?**; en iOS se instala a pantalla completa desde Safari. |
+| **`/instalar`** | Integración PWA y descarga APK | Guía de instalación ligera PWA (**0 MB**, sin tiendas) con **Web Share Target** (`public/manifest.json`) y enlace de descarga directa del contenedor Android [**`DaParaIr.apk`**](https://github.com/JoseFR2001/daparair/releases/download/v1.0.0-android/DaParaIr.apk) para el selector nativo **«Abrir con»** (`geo:`) desde WhatsApp. En iOS se instala a pantalla completa desde Safari. |
 | **`/terminos`** | Transparencia legal y privacidad | Naturaleza orientativa del semáforo, recordatorio del **911** ante emergencias, explicación de ventanas temporales (`30d / 72h`) y cumplimiento de la **Ley 25.326**. |
 
 ### Capacidades técnicas destacadas
@@ -185,7 +193,7 @@ El proyecto organiza el código como un **DAG acíclico estricto** por funcional
 |---|---|---|
 | [**`docs/documento-base.md`**](docs/documento-base.md) | Documento Base del proyecto: problemática extendida, usuarios, objetivos, alcances, RF1–RF8, RNF1–RNF7, modelo H3/temporal, seguridad y roadmap. | Jurado técnico, evaluación integral |
 | [**`docs/casos-de-uso.md`**](docs/casos-de-uso.md) | Diagrama UML actualizado ([`docs/use-case-diagram.svg`](docs/use-case-diagram.svg)) y especificación paso a paso de cada interacción (`CU-01` a `CU-09`). | Producto, QA, jurado |
-| [**`docs/adr.md`**](docs/adr.md) | 6 Architecture Decision Records (`ADR-001` a `ADR-006`) con contexto, alternativas descartadas y consecuencias. | Arquitectos, revisores de diseño |
+| [**`docs/adr.md`**](docs/adr.md) | 7 Architecture Decision Records (`ADR-001` a `ADR-007`) con contexto, alternativas descartadas y consecuencias. | Arquitectos, revisores de diseño |
 | [**`.kiro/specs/scope-and-requirements.md`**](.kiro/specs/scope-and-requirements.md) | Alcances, límites, resumen de requerimientos y diagrama de flujo de uso actualizado a V2. | Producto, evaluación de alcance |
 | [**`.kiro/specs/requirements.md`**](.kiro/specs/requirements.md) | Especificación detallada de requerimientos funcionales (`RF1–RF8`) y no funcionales (`RNF1–RNF7`). | QA, ingeniería |
 | [**`.kiro/specs/architecture.md`**](.kiro/specs/architecture.md) | Estructura de carpetas, grafo de dependencias (DAG), contratos de API, patrones de diseño y SOLID. | Ingeniería backend / full-stack |
@@ -234,17 +242,34 @@ El proyecto organiza el código como un **DAG acíclico estricto** por funcional
    pnpm start        # Servidor de producción local
    ```
 
-### Extensión Móvil Android (`mobile/` — APK Wrapper)
+### Extensión Móvil Android (`mobile/` — `DaParaIr.apk`)
 
-El subdirectorio aislado `mobile/` contiene el código fuente del **wrapper APK Android** (`com.daparair.app`, basado en Expo SDK 58 + `react-native-webview` + `expo-linking`), diseñado exclusivamente para registrar el *intent* nativo `ACTION_VIEW` (`scheme: "geo"`) que permite seleccionar **¿Da para ir?** en el menú **«Abrir con»** al tocar una ubicación en WhatsApp, redirigiendo de forma segura a `https://daparair.amplify.app` sin duplicar dependencias de Leaflet, H3 ni AWS SDK.
+El subdirectorio aislado [`mobile/`](mobile/) contiene el código fuente completo y auditable del **wrapper APK Android (`DaParaIr.apk`, paquete `com.daparair.app`)**, basado en **Expo SDK 58 + `react-native-webview` + `expo-linking`**. Está diseñado exclusivamente para registrar el *intent* nativo `ACTION_VIEW` (`scheme: "geo"`) que permite seleccionar **¿Da para ir?** en el menú **«Abrir con»** al tocar una ubicación en WhatsApp, redirigiendo de forma segura a `https://daparair.amplify.app` sin duplicar dependencias de Leaflet, H3 ni AWS SDK.
 
-Para generar el APK instalable mediante EAS Build (`mobile/eas.json`, perfil `preview`):
+- **Descarga directa:** [`DaParaIr.apk` (`v1.0.0-android`)](https://github.com/JoseFR2001/daparair/releases/download/v1.0.0-android/DaParaIr.apk) ([página de GitHub Releases](https://github.com/JoseFR2001/daparair/releases/tag/v1.0.0-android)).
+- **Instalación en Android:** si Google Play Protect muestra un aviso preventivo por instalación directa, selecciona **«Instalar de todas formas»**.
+
+Para recompilar el APK instalable mediante EAS Build (`mobile/eas.json`, perfil `preview`):
 
 ```bash
 cd mobile && npx eas-cli build -p android --profile preview
 ```
 
-> Ver especificación completa en [**`.kiro/specs/mobile-specs.md`**](.kiro/specs/mobile-specs.md) y flujo de usuario `CU-09` en [**`docs/casos-de-uso.md`**](docs/casos-de-uso.md).
+> Ver especificación completa en [**`.kiro/specs/mobile-specs.md`**](.kiro/specs/mobile-specs.md), decisión arquitectónica en **`ADR-007`** ([`docs/adr.md`](docs/adr.md#adr-007-contenedor-android-apk-daparairapk-con-expo-webview-vs-reescritura-nativa)) y flujo de usuario `CU-09` en [**`docs/casos-de-uso.md`**](docs/casos-de-uso.md).
+
+---
+
+## Licencias y Atribuciones
+
+| Componente / Fuente | Licencia / Atribución | Uso en el proyecto |
+|---|---|---|
+| **Expo SDK (`mobile/LICENSE`)** | MIT License | Contenedor móvil Android (`DaParaIr.apk`) en `mobile/` |
+| **Next.js / React** | MIT License | Aplicación web App Router, Route Handlers e interfaz React 19 |
+| **Leaflet** | BSD-2-Clause License | Mapa interactivo 2D y renderizado de hexágonos H3 |
+| **Uber H3 (`h3-js`)** | Apache-2.0 License | Indexación geoespacial hexagonal resolución 8 y vecindad `gridDisk` |
+| **OpenStreetMap & Nominatim** | ODbL (Open Database License) | Geocodificación directa/inversa, autocompletado y detección de agua |
+| **Esri / ArcGIS Dark Gray Basemap** | Esri Attribution (keyless) | Capa base cartográfica oscura en modo Dark |
+| **Open-Meteo** | CC BY 4.0 (datos meteorológicos abiertos) | Clima en tiempo real, códigos WMO y alertas térmicas/tormentas |
 
 ---
 

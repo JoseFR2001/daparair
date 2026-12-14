@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { InstallAppPage } from '@/features/install-app/InstallAppPage';
 
 export const metadata: Metadata = {
-  title: 'Instalar app — ¿Da para ir?',
+  title: 'Instalar app',
   description:
-    'Instalá ¿Da para ir? en tu celular como PWA liviana sin APK ni tiendas y compartí ubicaciones directamente desde WhatsApp en Android.',
+    'Descarga DaParaIr.apk en Android para abrir ubicaciones directo desde WhatsApp o agrega ¿Da para ir? en iPhone desde Safari en 2 toques.',
 };
 
 export default function InstalarRoute() {

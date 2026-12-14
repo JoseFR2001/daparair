@@ -11,22 +11,90 @@ describe('HowItWorksPage', () => {
     it('renders header, main, navigation, and footer landmarks with links back to the radar', () => {
       render(<HowItWorksPage />);
 
-      expect(screen.getByRole('banner')).toBeTruthy();
-      expect(screen.getByRole('main')).toBeTruthy();
-      expect(screen.getByRole('contentinfo')).toBeTruthy();
+      const header = screen.getByRole('banner');
+      const main = screen.getByRole('main');
+      const footer = screen.getByRole('contentinfo');
+
+      expect(header).toBeTruthy();
+      expect(main).toBeTruthy();
+      expect(footer).toBeTruthy();
       expect(
         screen.getByRole('navigation', { name: /navegación principal/i }),
       ).toBeTruthy();
 
+      const headerBrandLink = within(header).getByRole('link', {
+        name: /¿da para ir\?/i,
+      });
+      const footerBrandLink = within(footer).getByRole('link', {
+        name: /¿da para ir\?/i,
+      });
+      expect(headerBrandLink.getAttribute('href')).toBe('/');
+      expect(footerBrandLink.getAttribute('href')).toBe('/');
+
       const primaryLinks = [
-        screen.getByRole('link', { name: /probar el mapa/i }),
-        screen.getByRole('link', { name: /abrir el radar/i }),
+        within(header).getByRole('link', { name: /abrir el mapa/i }),
+        within(main).getByRole('link', { name: /abrir el mapa/i }),
         screen.getByRole('link', { name: /abrir ¿da para ir\?/i }),
+        within(footer).getByRole('link', { name: /abrir el mapa/i }),
       ];
 
       for (const link of primaryLinks) {
         expect(link.getAttribute('href')).toBe('/');
       }
+
+      expect(
+        within(header)
+          .getByRole('link', { name: /¿cómo funciona\?/i })
+          .getAttribute('aria-current'),
+      ).toBe('page');
+      expect(
+        within(header)
+          .getByRole('link', { name: /instalar app/i })
+          .getAttribute('href'),
+      ).toBe('/instalar');
+      expect(
+        within(header)
+          .getByRole('link', { name: /términos/i })
+          .getAttribute('href'),
+      ).toBe('/terminos');
+
+      expect(
+        within(footer)
+          .getByRole('link', { name: /instalar app/i })
+          .getAttribute('href'),
+      ).toBe('/instalar');
+      expect(
+        within(footer)
+          .getByRole('link', { name: /términos y privacidad/i })
+          .getAttribute('href'),
+      ).toBe('/terminos');
+      expect(
+        within(footer).getByText(/android apk & iphone/i),
+      ).toBeTruthy();
+
+      const menuButton = within(header).getByRole('button', {
+        name: /abrir menú/i,
+      });
+      expect(menuButton.getAttribute('aria-expanded')).toBe('false');
+      fireEvent.click(menuButton);
+      expect(menuButton.getAttribute('aria-expanded')).toBe('true');
+
+      const mobileMenu = within(header).getByRole('navigation', {
+        name: /menú móvil/i,
+      });
+      expect(
+        within(mobileMenu)
+          .getByRole('link', { name: /abrir el mapa/i })
+          .getAttribute('href'),
+      ).toBe('/');
+      expect(
+        within(mobileMenu)
+          .getByRole('link', { name: /instalar app/i })
+          .getAttribute('href'),
+      ).toBe('/instalar');
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(menuButton.getAttribute('aria-expanded')).toBe('false');
 
       const architectureAnchor = screen.getByRole('link', {
         name: /ver arquitectura aws/i,
@@ -56,13 +124,13 @@ describe('HowItWorksPage', () => {
       expect(
         screen.getByRole('heading', {
           level: 3,
-          name: /compartí desde whatsapp o pegá un link/i,
+          name: /abrí desde whatsapp o pegá un link/i,
         }),
       ).toBeTruthy();
       expect(
         screen.getByRole('heading', {
           level: 3,
-          name: /cruce por hexágono h3/i,
+          name: /analizamos la zona al instante/i,
         }),
       ).toBeTruthy();
       expect(
@@ -74,7 +142,7 @@ describe('HowItWorksPage', () => {
 
       const architectureHeading = screen.getByRole('heading', {
         level: 2,
-        name: /por qué hexágonos h3 y arquitectura pre-indexada en aws/i,
+        name: /por qué hexágonos h3 y caché geoespacial bajo demanda en aws/i,
       });
       const architectureSection = architectureHeading.closest('section');
       expect(architectureSection?.getAttribute('id')).toBe('arquitectura');

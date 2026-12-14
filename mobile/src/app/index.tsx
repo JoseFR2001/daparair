@@ -1,5 +1,5 @@
 import * as Linking from 'expo-linking';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -31,7 +31,12 @@ type ThemeMode = 'light' | 'dark';
 const LIGHT_BACKGROUND = '#F7F8FA';
 const DARK_BACKGROUND = '#090E1A';
 
+// Module-level guard so stale Android Activity.getIntent() URIs returned by
+// Linking.getInitialURL() are never re-applied across screen remounts.
+let consumedColdStartRawUrl: string | null = null;
+
 export default function HomeScreen() {
+  const router = useRouter();
   const { incoming } = useLocalSearchParams<{ incoming?: string | string[] }>();
   const incomingParam = Array.isArray(incoming) ? incoming[0] : incoming;
 
@@ -68,13 +73,17 @@ export default function HomeScreen() {
   useEffect(() => {
     if (!didSkipInitialParamRef.current) {
       didSkipInitialParamRef.current = true;
+      if (incomingParam) {
+        router.replace('/');
+      }
       return;
     }
 
     if (incomingParam) {
       applyIncomingUrl(incomingParam);
+      router.replace('/');
     }
-  }, [incomingParam, applyIncomingUrl]);
+  }, [incomingParam, applyIncomingUrl, router]);
 
   useEffect(() => {
     let active = true;
@@ -84,6 +93,11 @@ export default function HomeScreen() {
         if (!active || !initialLinkingUrl) {
           return;
         }
+
+        if (consumedColdStartRawUrl === initialLinkingUrl) {
+          return;
+        }
+        consumedColdStartRawUrl = initialLinkingUrl;
 
         const resolved = resolveExplicitTargetWebUrl(initialLinkingUrl);
         if (!resolved) {

@@ -2,16 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import {
   CheckCircle2,
   Download,
-  Moon,
   PlusSquare,
   Share,
-  Sun,
 } from 'lucide-react';
-import { BrandMark } from '@/features/how-it-works/BrandMark';
+import { PublicFooter } from '@/features/navigation/PublicFooter';
+import { PublicHeader } from '@/features/navigation/PublicHeader';
 import { useAppTheme } from '@/features/theme/useAppTheme';
 import { MobileFlowVisuals } from './MobileFlowVisuals';
 
@@ -27,26 +25,29 @@ interface BeforeInstallPromptEvent extends Event {
 type InstallStatus = 'idle' | 'prompt-ready' | 'installing' | 'installed';
 type PlatformTab = 'android' | 'iphone';
 
+const ANDROID_APK_DOWNLOAD_URL =
+  'https://github.com/JoseFR2001/daparair/releases/download/v1.0.0-android/DaParaIr.apk';
+
 const FLOATING_STATS = [
   {
     id: 'size',
-    value: '0 MB',
-    label: 'sin APK ni tiendas',
+    value: 'APK',
+    label: 'directo para Android',
   },
   {
     id: 'whatsapp',
     value: '1 toque',
-    label: 'desde WhatsApp',
-  },
-  {
-    id: 'speed',
-    value: '15 seg',
-    label: 'de instalación',
+    label: 'Abrir cualquier ubicación',
   },
   {
     id: 'freshness',
     value: '100%',
     label: 'siempre actualizada',
+  },
+  {
+    id: 'iphone',
+    value: 'iPhone',
+    label: 'en 2 toques (Safari)',
   },
 ] as const;
 
@@ -125,65 +126,11 @@ export function InstallAppPage() {
           : 'bg-[#F7F8FA] text-[#0F172A]'
       }`}
     >
-      <header
-        className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors duration-200 ${
-          isDark
-            ? 'border-[#1F2937] bg-[#090E1A]/90'
-            : 'border-[#E2E8F0] bg-white/90'
-        }`}
-      >
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link
-            href="/"
-            className={`inline-flex items-center gap-2.5 rounded-lg transition hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 ${
-              isDark
-                ? 'text-[#F8FAFC] focus-visible:outline-[#3B82F6]'
-                : 'text-[#0F172A] focus-visible:outline-[#1D4ED8]'
-            }`}
-          >
-            <BrandMark className="h-8 w-8" isDark={isDark} />
-            <span className="text-base font-extrabold tracking-[-0.02em]">
-              ¿Da para ir?
-            </span>
-          </Link>
-
-          <nav
-            aria-label="Navegación principal"
-            className="flex items-center gap-2.5 sm:gap-3"
-          >
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={
-                isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
-              }
-              aria-pressed={isDark}
-              className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                isDark
-                  ? 'border-[#334155] bg-[#111827] text-[#FBBF24] hover:border-[#475569] hover:bg-[#1E293B] focus-visible:outline-[#3B82F6]'
-                  : 'border-[#CBD5E1] bg-white text-[#334155] hover:border-[#94A3B8] hover:bg-[#F8FAFC] focus-visible:outline-[#1D4ED8]'
-              }`}
-            >
-              {isDark ? (
-                <Sun className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Moon className="h-4 w-4" aria-hidden="true" />
-              )}
-            </button>
-
-            <Link
-              href="/"
-              className={`inline-flex h-10 items-center justify-center rounded-full px-4 text-sm font-semibold text-white shadow-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                isDark
-                  ? 'bg-[#3B82F6] hover:bg-[#2563EB] focus-visible:outline-[#3B82F6]'
-                  : 'bg-[#1D4ED8] hover:bg-[#1E40AF] focus-visible:outline-[#1D4ED8]'
-              }`}
-            >
-              Abrir el mapa
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <PublicHeader
+        activeRoute="instalar"
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
+      />
 
       <main>
         <section
@@ -197,6 +144,7 @@ export function InstallAppPage() {
               src="/install-hero-3d.jpg"
               alt="Ilustración 3D de un repartidor usando ¿Da para ir? sobre un mapa hexagonal"
               fill
+              sizes="(max-width: 1024px) 100vw, 50vw"
               priority
               className="object-cover object-right"
             />
@@ -220,55 +168,64 @@ export function InstallAppPage() {
               </h1>
 
               <p className="mt-4 text-base leading-relaxed text-slate-200 sm:text-lg">
-                0 MB, sin tiendas ni APK. En Android aparece directo en
-                Compartir de WhatsApp; en iPhone se abre a pantalla completa.
+                Llevá el radar en tu bolsillo para saber en segundos si conviene
+                ir antes de salir o aceptar un viaje: tocá cualquier ubicación
+                que te compartan y abrila directo con &laquo;Abrir con → ¿Da
+                para ir?&raquo;. En iPhone, agregala a inicio en 2 toques desde
+                Safari.
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                {installStatus === 'prompt-ready' ||
-                installStatus === 'installing' ? (
-                  <button
-                    type="button"
-                    disabled={installStatus === 'installing'}
-                    onClick={() => {
-                      void handleInstallClick();
-                    }}
-                    className="inline-flex h-12 items-center gap-2 rounded-xl bg-[#3B82F6] px-6 text-sm font-semibold text-white shadow-lg shadow-blue-950/30 transition hover:bg-[#2563EB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B82F6] disabled:opacity-60"
-                  >
-                    <Download className="h-4 w-4" aria-hidden="true" />
-                    <span>
-                      {installStatus === 'installing'
-                        ? 'Abriendo instalador...'
-                        : 'Instalar ahora'}
-                    </span>
-                  </button>
-                ) : installStatus === 'installed' ? (
-                  <div
-                    role="status"
-                    className="inline-flex h-12 items-center gap-2 rounded-xl border border-emerald-400/35 bg-emerald-950/75 px-4 text-sm font-semibold text-emerald-300 backdrop-blur-md"
-                  >
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    <span>Ya está instalada en este dispositivo</span>
-                  </div>
-                ) : (
+              <div className="mt-7 flex flex-col items-start gap-2.5">
+                <div className="flex flex-wrap items-center gap-3">
                   <a
-                    href="#guia-instalacion"
+                    href={ANDROID_APK_DOWNLOAD_URL}
+                    download="DaParaIr.apk"
                     className="inline-flex h-12 items-center gap-2 rounded-xl bg-[#3B82F6] px-6 text-sm font-semibold text-white shadow-lg shadow-blue-950/30 transition hover:bg-[#2563EB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B82F6]"
                   >
                     <Download className="h-4 w-4" aria-hidden="true" />
-                    <span>Instalar ahora</span>
+                    <span>Descargar DaParaIr.apk (~97 MB)</span>
                   </a>
-                )}
+                  {installStatus === 'prompt-ready' ||
+                  installStatus === 'installing' ? (
+                    <button
+                      type="button"
+                      disabled={installStatus === 'installing'}
+                      onClick={() => {
+                        void handleInstallClick();
+                      }}
+                      className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B82F6] disabled:opacity-60"
+                    >
+                      <span>
+                        {installStatus === 'installing'
+                          ? 'Abriendo...'
+                          : 'Usar acceso web'}
+                      </span>
+                    </button>
+                  ) : installStatus === 'installed' ? (
+                    <div
+                      role="status"
+                      className="inline-flex h-12 items-center gap-2 rounded-xl border border-emerald-400/35 bg-emerald-950/75 px-4 text-sm font-semibold text-emerald-300 backdrop-blur-md"
+                    >
+                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                      <span>Acceso web instalado</span>
+                    </div>
+                  ) : null}
+                </div>
+                <p className="text-xs text-slate-300">
+                  Android APK (~97 MB). Si aparece Google Play Protect, tocá
+                  &laquo;Instalar de todas formas&raquo;.
+                </p>
               </div>
 
               <div className="relative mt-8 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-white/10 sm:hidden">
                 <Image
-                  src="/install-hero-3d.jpg"
+                  src="/install-hero-3d-mobile.jpg"
                   alt=""
                   aria-hidden="true"
                   fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                   priority
-                  className="object-cover object-right"
+                  className="object-cover object-center"
                 />
               </div>
             </div>
@@ -326,7 +283,7 @@ export function InstallAppPage() {
                 isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
               }`}
             >
-              Tarda menos de 15 segundos. Sin descargas.
+              Elegí tu celular: app para Android o acceso directo en iPhone.
             </p>
           </div>
 
@@ -396,7 +353,7 @@ export function InstallAppPage() {
                     isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
                   }`}
                 >
-                  Android (Chrome)
+                  Android (APK oficial)
                 </h3>
                 <span
                   className={`whitespace-nowrap shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
@@ -405,7 +362,7 @@ export function InstallAppPage() {
                       : 'bg-[#ECFDF5] text-[#047857]'
                   }`}
                 >
-                  Menú WhatsApp
+                  Abrir ubicaciones
                 </span>
               </div>
 
@@ -424,11 +381,11 @@ export function InstallAppPage() {
                         isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
                       }`}
                     >
-                      Abrí el menú de Chrome (⋮)
+                      Descargá e instalá el archivo .apk
                     </p>
                     <p className={isDark ? 'text-[#94A3B8]' : 'text-[#475569]'}>
-                      Tocá los tres puntos en la esquina superior derecha de
-                      Chrome.
+                      Abrilo desde Descargas. Si aparece Google Play Protect,
+                      tocá &ldquo;Instalar de todas formas&rdquo;.
                     </p>
                   </div>
                 </li>
@@ -447,11 +404,11 @@ export function InstallAppPage() {
                         isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
                       }`}
                     >
-                      Tocá &ldquo;Instalar aplicación&rdquo;
+                      Tocá una ubicación compartida
                     </p>
                     <p className={isDark ? 'text-[#94A3B8]' : 'text-[#475569]'}>
-                      Confirmá en el diálogo y el ícono se agrega a tu pantalla
-                      de inicio.
+                      Android te va a ofrecer &ldquo;Abrir con → ¿Da para
+                      ir?&rdquo; al lado de Google Maps y Uber.
                     </p>
                   </div>
                 </li>
@@ -469,15 +426,27 @@ export function InstallAppPage() {
                     isDark ? 'text-[#3B82F6]' : 'text-[#1D4ED8]'
                   }`}
                 >
-                  Cómo compartir desde WhatsApp
+                  Flujo directo desde cualquier app
                 </p>
                 <p
                   className={`mt-1.5 text-sm font-medium ${
                     isDark ? 'text-[#E2E8F0]' : 'text-[#0F172A]'
                   }`}
                 >
-                  Ubicación en WhatsApp → Compartir → ¿Da para ir?
+                  Cualquier ubicación → Abrir con → ¿Da para ir?
                 </p>
+                <a
+                  href={ANDROID_APK_DOWNLOAD_URL}
+                  download="DaParaIr.apk"
+                  className={`mt-3 inline-flex items-center gap-1.5 text-xs font-semibold transition ${
+                    isDark
+                      ? 'text-[#60A5FA] hover:text-[#93C5FD]'
+                      : 'text-[#1D4ED8] hover:text-[#1E40AF]'
+                  }`}
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Descargar DaParaIr.apk (~97 MB)</span>
+                </a>
               </div>
             </article>
 
@@ -591,95 +560,7 @@ export function InstallAppPage() {
         <MobileFlowVisuals isDark={isDark} />
       </main>
 
-      <footer
-        className={`border-t py-12 transition-colors duration-200 ${
-          isDark
-            ? 'border-[#1F2937] bg-[#090E1A] text-[#94A3B8]'
-            : 'border-[#E2E8F0] bg-[#F7F8FA] text-[#64748B]'
-        }`}
-      >
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-8 md:flex-row md:items-start">
-            <div className="max-w-sm">
-              <div className="inline-flex items-center gap-2.5">
-                <BrandMark className="h-8 w-8" isDark={isDark} />
-                <span
-                  className={`text-base font-extrabold tracking-[-0.02em] ${
-                    isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
-                  }`}
-                >
-                  ¿Da para ir?
-                </span>
-              </div>
-              <p
-                className={`mt-3 text-sm leading-relaxed ${
-                  isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
-                }`}
-              >
-                Radar situacional urbano y climático para decidir antes de
-                salir.
-              </p>
-            </div>
-
-            <nav
-              aria-label="Enlaces del pie de página"
-              className="-mx-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm md:mx-0 md:justify-end"
-            >
-              <Link
-                href="/"
-                className={`inline-flex min-h-[44px] items-center px-2 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                  isDark
-                    ? 'text-[#F8FAFC] hover:text-[#60A5FA] focus-visible:outline-[#3B82F6]'
-                    : 'text-[#0F172A] hover:text-[#1D4ED8] focus-visible:outline-[#1D4ED8]'
-                }`}
-              >
-                Abrir el mapa
-              </Link>
-              <Link
-                href="/como-funciona"
-                className={`inline-flex min-h-[44px] items-center px-2 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                  isDark
-                    ? 'text-[#CBD5E1] hover:text-[#F8FAFC] focus-visible:outline-[#3B82F6]'
-                    : 'text-[#475569] hover:text-[#0F172A] focus-visible:outline-[#1D4ED8]'
-                }`}
-              >
-                ¿Cómo funciona?
-              </Link>
-              <a
-                href="#guia-instalacion"
-                className={`inline-flex min-h-[44px] items-center px-2 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                  isDark
-                    ? 'text-[#60A5FA] hover:text-[#93C5FD] focus-visible:outline-[#3B82F6]'
-                    : 'text-[#1D4ED8] hover:text-[#1E40AF] focus-visible:outline-[#1D4ED8]'
-                }`}
-              >
-                Instalar app
-              </a>
-              <Link
-                href="/terminos"
-                className={`inline-flex min-h-[44px] items-center px-2 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                  isDark
-                    ? 'text-[#CBD5E1] hover:text-[#F8FAFC] focus-visible:outline-[#3B82F6]'
-                    : 'text-[#475569] hover:text-[#0F172A] focus-visible:outline-[#1D4ED8]'
-                }`}
-              >
-                Términos y privacidad
-              </Link>
-            </nav>
-          </div>
-
-          <div
-            className={`mt-8 flex flex-col items-start justify-between gap-2 border-t pt-6 text-xs sm:flex-row sm:items-center ${
-              isDark
-                ? 'border-[#1F2937] text-[#64748B]'
-                : 'border-[#E2E8F0] text-[#64748B]'
-            }`}
-          >
-            <p>Info orientativa. Ante emergencias, llamá al 911.</p>
-            <p className="font-medium">PWA · Android &amp; iPhone</p>
-          </div>
-        </div>
-      </footer>
+      <PublicFooter activeRoute="instalar" isDark={isDark} />
     </div>
   );
 }

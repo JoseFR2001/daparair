@@ -1,6 +1,6 @@
-# Especificación Móvil Android (APK Wrapper) — ¿Da para ir?
+# Especificación Móvil Android (`DaParaIr.apk` Wrapper) — ¿Da para ir?
 
-Especificación arquitectónica, funcional (`RF-M01–RF-M06`) y no funcional (`RNF-M01–RNF-M04`) de la extensión móvil Android alojada en `mobile/`, diseñada como puente nativo entre ubicaciones de WhatsApp (`geo:`) y la aplicación web en producción ([`https://daparair.amplify.app`](https://daparair.amplify.app)).
+Especificación arquitectónica, funcional (`RF-M01–RF-M06`) y no funcional (`RNF-M01–RNF-M04`) de la extensión móvil Android **`DaParaIr.apk`** alojada en `mobile/` (distribuida vía GitHub Release [`v1.0.0-android`](https://github.com/JoseFR2001/daparair/releases/tag/v1.0.0-android) y enlace directo en `/instalar`), diseñada como puente nativo entre ubicaciones de WhatsApp (`geo:`) y la aplicación web en producción ([`https://daparair.amplify.app`](https://daparair.amplify.app)).
 
 ---
 
@@ -90,4 +90,4 @@ flowchart LR
 | **RNF-M01** | Seguridad | Lista blanca estricta de origen en el `WebView` (`https://daparair.amplify.app`); bloqueo explícito de esquemas peligrosos (`javascript:`, `file:`, `data:`, `intent:`) en toda solicitud de navegación. | Validación en `onShouldStartLoadWithRequest` y pruebas unitarias del filtro de URLs/esquemas. |
 | **RNF-M02** | Huella y Mantenibilidad | Cero duplicación de dependencias de Leaflet, Uber H3 (`h3-js`) o AWS SDK (`@aws-sdk/*`) dentro de `mobile/package.json`. | Inspección de `mobile/package.json`. |
 | **RNF-M03** | Aislamiento de Workspace | Aislamiento completo respecto de `tsconfig.json`, `eslint.config.mjs` y `amplify.jsonc` en la raíz del proyecto Next.js. | `pnpm check` y `pnpm build` en la raíz se ejecutan sin interferencia de `mobile/`. |
-| **RNF-M04** | Empaquetado Reproducible | Perfil de compilación reproducible de APK Android en `mobile/eas.json` con `buildType: "apk"` (perfil `preview`). | Validación de `mobile/eas.json` y comando `cd mobile && npx eas-cli build -p android --profile preview`. |
+| **RNF-M04** | Empaquetado y Distribución Reproducible | Perfil de compilación reproducible de **`DaParaIr.apk`** en `mobile/eas.json` con `buildType: "apk"` (perfil `preview`), distribuido en GitHub Releases ([`v1.0.0-android`](https://github.com/JoseFR2001/daparair/releases/download/v1.0.0-android/DaParaIr.apk)) y enlazado desde `/instalar`, con código fuente completo auditable en `mobile/` (licencia MIT en `mobile/LICENSE`). | Validación de `mobile/eas.json`, comando `cd mobile && npx eas-cli build -p android --profile preview` y descarga directa verificada de `DaParaIr.apk` (confirmando «Instalar de todas formas» ante aviso de Play Protect). |

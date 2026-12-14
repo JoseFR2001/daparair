@@ -32,7 +32,7 @@ Este documento detalla **cada interacción entre los usuarios y el sistema ¿Da 
 | **CU-06** | Enviar reporte ciudadano anónimo en vivo | `/`, `POST /api/reports` | RF6, RNF2, RNF3 |
 | **CU-07** | Comprender funcionamiento y arquitectura AWS | `/como-funciona` | RF8, RNF6 |
 | **CU-08** | Consultar alcance orientativo, términos y privacidad | `/terminos`, selector global de tema | RF8, RNF2, RNF6 |
-| **CU-09** | Abrir ubicación compartida desde WhatsApp (APK Android) | `geo:` → `/?lat=...&lng=...` / `/?q=...` (`mobile/`) | RF-M01–RF-M06, RNF-M01 |
+| **CU-09** | Abrir ubicación compartida desde WhatsApp (`DaParaIr.apk`) | `geo:` → `/?lat=...&lng=...` / `/?q=...` (`mobile/`, `/instalar`) | RF-M01–RF-M06, RNF-M01 |
 
 ---
 
@@ -130,13 +130,13 @@ Este documento detalla **cada interacción entre los usuarios y el sistema ¿Da 
 ### CU-05 — Instalar PWA y compartir ubicación desde WhatsApp
 
 - **Actor principal:** Usuario / Trabajador de Última Milla.
-- **Objetivo:** Instalar la aplicación en el celular (0 MB, sin APK ni tiendas) y enviar ubicaciones recibidas en WhatsApp directo al radar en 1 toque.
+- **Objetivo:** Instalar la aplicación en el celular (PWA de 0 MB o descarga directa de **`DaParaIr.apk`** en Android) y enviar ubicaciones recibidas en WhatsApp directo al radar en 1 toque.
 - **Precondiciones:** Navegador móvil compatible (Chrome en Android o Safari en iPhone).
 
 **Flujo principal:**
 1. El usuario accede a `/instalar` desde el acceso superior del mapa o del pie de página.
-2. Revisa las métricas clave (`0 MB`, `1 toque`, `15 seg`, `100%`) y sigue los 2 pasos de su plataforma (Android Chrome o iPhone Safari), o pulsa **Instalar ahora** si el navegador ofrece el evento nativo `beforeinstallprompt`.
-3. Una vez instalada en Android, al recibir una ubicación en WhatsApp, el usuario toca **Compartir → ¿Da para ir?**.
+2. Revisa las métricas clave (`0 MB`, `1 toque`, `15 seg`, `100%`) y elige entre la instalación PWA (Android Chrome / iPhone Safari o botón **Instalar ahora** vía `beforeinstallprompt`) o la descarga directa de **`DaParaIr.apk`** (GitHub Release `v1.0.0-android`) para el flujo nativo `geo:` en Android (**CU-09**).
+3. Una vez instalada la PWA en Android, al recibir una ubicación en WhatsApp, el usuario toca **Compartir → ¿Da para ir?**.
 4. El `share_target` de `public/manifest.json` abre `/?text=...&url=...`; `extractShareTargetRequest` extrae el enlace de Maps y ejecuta **CU-02** automáticamente.
 
 - **Postcondición:** El usuario accede al veredicto del destino compartido sin copiar ni pegar direcciones manualmente.
@@ -194,12 +194,12 @@ Este documento detalla **cada interacción entre los usuarios y el sistema ¿Da 
 
 ---
 
-### CU-09 — Abrir ubicación compartida desde WhatsApp (APK Android)
+### CU-09 — Abrir ubicación compartida desde WhatsApp (`DaParaIr.apk`)
 
 - **Actor principal:** Usuario / Trabajador de Última Milla.
-- **Actores secundarios:** Android OS (*intent* `ACTION_VIEW` con esquema `geo:`), WhatsApp, contenedor móvil Expo (`com.daparair.app`), `https://daparair.amplify.app` (`extractShareTargetRequest`) y aplicaciones externas de movilidad (Google Maps, Waze, Uber).
+- **Actores secundarios:** Android OS (*intent* `ACTION_VIEW` con esquema `geo:`), WhatsApp, contenedor móvil Expo (**`DaParaIr.apk`**, paquete `com.daparair.app`), `https://daparair.amplify.app` (`extractShareTargetRequest`) y aplicaciones externas de movilidad (Google Maps, Waze, Uber).
 - **Objetivo:** Abrir una ubicación recibida en WhatsApp directamente desde el menú nativo «Abrir con» de Android y obtener el análisis situacional H3 sin copiar ni pegar coordenadas manualmente.
-- **Precondiciones:** El usuario tiene instalado el APK Android de **¿Da para ir?** (`com.daparair.app`) y cuenta con conexión a internet.
+- **Precondiciones:** El usuario descargó e instaló **`DaParaIr.apk`** desde `/instalar` o el GitHub Release [`v1.0.0-android`](https://github.com/JoseFR2001/daparair/releases/tag/v1.0.0-android) (aceptando **«Instalar de todas formas»** en Google Play Protect si aparece) y cuenta con conexión a internet.
 
 **Flujo principal:**
 1. El usuario recibe una burbuja de ubicación en WhatsApp y la toca para abrirla.

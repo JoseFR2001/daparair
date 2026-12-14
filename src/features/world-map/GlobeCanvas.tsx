@@ -16,10 +16,10 @@ export interface GlobeCanvasProps {
 
 const GLOBE_RADIUS_RATIO = 0.8;
 
-function projectCanvasPointToLatLng(
+export function projectCanvasPointToLatLng(
   clientX: number,
   clientY: number,
-  rect: DOMRect,
+  rect: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>,
   phi: number,
   theta: number,
 ): { lat: number; lng: number } | null {
@@ -32,20 +32,25 @@ function projectCanvasPointToLatLng(
     return null;
   }
 
+  // Exact 3D inverse of Cobe's vertex/fragment pipeline:
+  // 1) Invert X-rotation by theta (d = R_x(theta) * b => b = R_x(-theta) * d)
   const nz = Math.sqrt(1 - r2);
   const cosT = Math.cos(theta);
   const sinT = Math.sin(theta);
-  const y1 = ny * cosT + nz * sinT;
-  const z1 = -ny * sinT + nz * cosT;
-  const x1 = nx;
+  const bx = nx;
+  const by = cosT * ny + sinT * nz;
+  const bz = -sinT * ny + cosT * nz;
 
-  const lat = Math.asin(Math.max(-1, Math.min(1, y1))) * (180 / Math.PI);
-  const angle = Math.atan2(x1, z1) - phi;
-  let lng = ((angle * 180) / Math.PI + 180) % 360;
-  if (lng < 0) {
-    lng += 360;
-  }
-  lng -= 180;
+  // 2) Invert Y-rotation by phi (b = R_y(phi) * a => a = R_y(-phi) * b)
+  const cosP = Math.cos(phi);
+  const sinP = Math.sin(phi);
+  const ax = cosP * bx - sinP * bz;
+  const ay = by;
+  const az = sinP * bx + cosP * bz;
+
+  // 3) Invert Cobe's I([lat, lng]) = [cos(lat)*cos(lng), sin(lat), -cos(lat)*sin(lng)]
+  const lat = Math.asin(Math.max(-1, Math.min(1, ay))) * (180 / Math.PI);
+  const lng = Math.atan2(-az, ax) * (180 / Math.PI);
 
   return {
     lat: Number(lat.toFixed(4)),
@@ -68,7 +73,7 @@ export function GlobeCanvas({ onSelectPoint, isDark = false }: GlobeCanvasProps)
     }
 
     let animationFrameId = 0;
-    let currentPhi = 4.25;
+    let currentPhi = 5.65;
     let currentTheta = -0.25;
     let width = canvas.offsetWidth || 420;
     let pointerDown = false;

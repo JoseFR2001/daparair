@@ -35,28 +35,50 @@ describe('InstallAppPage', () => {
       });
       expect(headerBrandLink.getAttribute('href')).toBe('/');
       expect(headerMapLink.getAttribute('href')).toBe('/');
+      expect(
+        within(header)
+          .getByRole('link', { name: /instalar app/i })
+          .getAttribute('aria-current'),
+      ).toBe('page');
 
+      const menuButton = within(header).getByRole('button', {
+        name: /abrir menú/i,
+      });
+      expect(menuButton.getAttribute('aria-expanded')).toBe('false');
+      fireEvent.click(menuButton);
+      expect(menuButton.getAttribute('aria-expanded')).toBe('true');
+      expect(
+        within(header).getByRole('navigation', { name: /menú móvil/i }),
+      ).toBeTruthy();
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(menuButton.getAttribute('aria-expanded')).toBe('false');
+
+      const footerBrandLink = within(footer).getByRole('link', {
+        name: /¿da para ir\?/i,
+      });
       const footerMapLink = within(footer).getByRole('link', {
         name: /abrir el mapa/i,
       });
       const howItWorksLink = within(footer).getByRole('link', {
         name: /¿cómo funciona\?/i,
       });
-      const installAnchorLink = within(footer).getByRole('link', {
+      const installFooterLink = within(footer).getByRole('link', {
         name: /instalar app/i,
       });
       const termsLink = within(footer).getByRole('link', {
         name: /términos y privacidad/i,
       });
 
+      expect(footerBrandLink.getAttribute('href')).toBe('/');
       expect(footerMapLink.getAttribute('href')).toBe('/');
       expect(howItWorksLink.getAttribute('href')).toBe('/como-funciona');
-      expect(installAnchorLink.getAttribute('href')).toBe('#guia-instalacion');
+      expect(installFooterLink.getAttribute('href')).toBe('/instalar');
+      expect(installFooterLink.getAttribute('aria-current')).toBe('page');
       expect(termsLink.getAttribute('href')).toBe('/terminos');
 
       expect(footerMapLink.className).toContain('min-h-[44px]');
       expect(howItWorksLink.className).toContain('min-h-[44px]');
-      expect(installAnchorLink.className).toContain('min-h-[44px]');
+      expect(installFooterLink.className).toContain('min-h-[44px]');
       expect(termsLink.className).toContain('min-h-[44px]');
 
       expect(
@@ -70,7 +92,7 @@ describe('InstallAppPage', () => {
         ),
       ).toBeTruthy();
       expect(
-        within(footer).getByText(/pwa · android & iphone/i),
+        within(footer).getByText(/android apk & iphone/i),
       ).toBeTruthy();
     });
   });
@@ -88,18 +110,17 @@ describe('InstallAppPage', () => {
 
       expect(
         screen.getByText(
-          /0 mb, sin tiendas ni apk\. en android aparece directo en compartir de whatsapp; en iphone se abre a pantalla completa\./i,
+          /llevá el radar en tu bolsillo para saber en segundos si conviene ir antes de salir/i,
         ),
       ).toBeTruthy();
 
-      expect(screen.getByText('0 MB')).toBeTruthy();
-      expect(screen.getByText('sin APK ni tiendas')).toBeTruthy();
+      expect(screen.getByText('APK')).toBeTruthy();
+      expect(screen.getByText('directo para Android')).toBeTruthy();
       expect(screen.getByText('1 toque')).toBeTruthy();
-      expect(screen.getByText('desde WhatsApp')).toBeTruthy();
-      expect(screen.getByText('15 seg')).toBeTruthy();
-      expect(screen.getByText('de instalación')).toBeTruthy();
+      expect(screen.getByText('Abrir cualquier ubicación')).toBeTruthy();
       expect(screen.getByText('100%')).toBeTruthy();
       expect(screen.getByText('siempre actualizada')).toBeTruthy();
+      expect(screen.getByText('en 2 toques (Safari)')).toBeTruthy();
 
       expect(
         screen.queryByRole('heading', {
@@ -109,20 +130,22 @@ describe('InstallAppPage', () => {
       ).toBeNull();
 
       expect(
-        screen.getByText(/tarda menos de 15 segundos\. sin descargas\./i),
+        screen.getByText(
+          /elegí tu celular: app para android o acceso directo en iphone\./i,
+        ),
       ).toBeTruthy();
 
       expect(
         screen.getByRole('heading', {
           level: 3,
-          name: /android \(chrome\)/i,
+          name: /android \(apk oficial\)/i,
         }),
       ).toBeTruthy();
       expect(
-        screen.getByText(/ubicación en whatsapp → compartir → ¿da para ir\?/i),
+        screen.getByText(/cualquier ubicación → abrir con → ¿da para ir\?/i),
       ).toBeTruthy();
 
-      const whatsappBadge = screen.getByText('Menú WhatsApp');
+      const whatsappBadge = screen.getByText('Abrir ubicaciones');
       expect(whatsappBadge.className).toContain('whitespace-nowrap');
       expect(whatsappBadge.className).toContain('shrink-0');
 
@@ -161,8 +184,16 @@ describe('InstallAppPage', () => {
       expect(heroImage.className).toContain('object-cover');
       expect(heroImage.className).toContain('object-right');
 
-      const installCta = screen.getByRole('link', { name: /instalar ahora/i });
-      expect(installCta.getAttribute('href')).toBe('#guia-instalacion');
+      const apkDownloadLinks = screen.getAllByRole('link', {
+        name: /descargar daparair\.apk \(~97 mb\)/i,
+      });
+      expect(apkDownloadLinks).toHaveLength(2);
+      for (const link of apkDownloadLinks) {
+        expect(link.getAttribute('href')).toBe(
+          'https://github.com/JoseFR2001/daparair/releases/download/v1.0.0-android/DaParaIr.apk',
+        );
+        expect(link.getAttribute('download')).toBe('DaParaIr.apk');
+      }
 
       expect(screen.queryByRole('link', { name: /ver pasos/i })).toBeNull();
     });
@@ -184,13 +215,13 @@ describe('InstallAppPage', () => {
       const step1 = screen
         .getByRole('heading', {
           level: 3,
-          name: /^agregá a inicio \(0 mb\)$/i,
+          name: /^instalá en tu celular$/i,
         })
         .closest('article');
       const step2 = screen
         .getByRole('heading', {
           level: 3,
-          name: /^compartí desde whatsapp$/i,
+          name: /^abrí desde whatsapp$/i,
         })
         .closest('article');
       const step3 = screen
@@ -219,7 +250,7 @@ describe('InstallAppPage', () => {
         within(step2 as HTMLElement).getByText('Cliente · Marketplace'),
       ).toBeTruthy();
       expect(
-        within(step2 as HTMLElement).getByText('Compartir ubicación con'),
+        within(step2 as HTMLElement).getByText('Abrir ubicación con'),
       ).toBeTruthy();
       expect(
         within(step2 as HTMLElement).getByText('Google Maps'),

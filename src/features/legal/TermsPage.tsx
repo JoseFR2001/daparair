@@ -7,14 +7,13 @@ import {
   FileWarning,
   Hexagon,
   Lock,
-  Moon,
   Newspaper,
   Scale,
   ShieldAlert,
-  Sun,
   Users,
 } from 'lucide-react';
-import { BrandMark } from '@/features/how-it-works/BrandMark';
+import { PublicFooter } from '@/features/navigation/PublicFooter';
+import { PublicHeader } from '@/features/navigation/PublicHeader';
 import { useAppTheme } from '@/features/theme/useAppTheme';
 
 const VERDICT_LEGEND = [
@@ -52,21 +51,21 @@ const RADAR_SOURCES = [
     id: 'weather',
     title: 'Clima en tiempo real (Open-Meteo)',
     description:
-      'Temperatura, lluvia, viento, calor extremo y niebla densa evaluados en vivo para la coordenada consultada.',
+      'Temperatura, lluvia, viento, calor extremo y niebla densa medidos en vivo para el punto consultado. Se actualiza cada 30 minutos por zona.',
     icon: CloudSun,
   },
   {
     id: 'news',
     title: 'Prensa pública local (30 días / 72 horas)',
     description:
-      'Noticias públicas locales con ventana máxima de 30 días y decaimiento temporal. Los eventos efímeros —como piquetes, cortes de calle o tormentas— caducan automáticamente a las 72 horas.',
+      'Noticias locales de los últimos 30 días (las más viejas pesan menos). Los piquetes, cortes de calle y tormentas vencen automáticamente a las 72 horas.',
     icon: Newspaper,
   },
   {
     id: 'community',
     title: 'Reportes comunitarios anónimos',
     description:
-      'Avisos recientes de personas que circularon por la zona, filtrados y anonimizados antes de impactar el puntaje.',
+      'Avisos temporales (duran 30 minutos), revisados y anonimizados automáticamente con límite antispam (máximo 3 avisos cada 10 minutos).',
     icon: Users,
   },
 ] as const;
@@ -82,13 +81,13 @@ const PRIVACY_PILLARS = [
     id: 'no-gps',
     title: 'Sin rastreo GPS persistente',
     description:
-      'No guardamos recorridos ni historial personal de dónde estuviste. Las consultas se indexan solo por celda geográfica agregada.',
+      'No guardamos recorridos ni historial de dónde estuviste. Solo registramos datos agrupados por zona y el control antispam nunca guarda tu IP.',
   },
   {
     id: 'pii-redaction',
     title: 'Anonimización automática (Ley 25.326)',
     description:
-      'Antes de persistir cualquier reporte en Amazon DynamoDB se eliminan nombres propios, patentes, DNI, teléfonos y alturas catastrales exactas.',
+      'Antes de guardar cualquier aviso eliminamos automáticamente nombres propios, patentes, DNI, teléfonos y direcciones exactas.',
   },
 ] as const;
 
@@ -104,65 +103,11 @@ export function TermsPage() {
           : 'bg-[#F7F8FA] text-[#0F172A]'
       }`}
     >
-      <header
-        className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors duration-200 ${
-          isDark
-            ? 'border-[#1F2937] bg-[#090E1A]/90'
-            : 'border-[#E2E8F0] bg-white/90'
-        }`}
-      >
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link
-            href="/"
-            className={`inline-flex min-h-[44px] items-center gap-2.5 rounded-lg px-1 transition hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 ${
-              isDark
-                ? 'text-[#F8FAFC] focus-visible:outline-[#3B82F6]'
-                : 'text-[#0F172A] focus-visible:outline-[#1D4ED8]'
-            }`}
-          >
-            <BrandMark className="h-8 w-8" isDark={isDark} />
-            <span className="text-base font-extrabold tracking-[-0.02em]">
-              ¿Da para ir?
-            </span>
-          </Link>
-
-          <nav
-            aria-label="Navegación principal"
-            className="flex items-center gap-2.5 sm:gap-3"
-          >
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={
-                isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
-              }
-              aria-pressed={isDark}
-              className={`inline-flex h-11 w-11 items-center justify-center rounded-full border transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                isDark
-                  ? 'border-[#334155] bg-[#111827] text-[#FBBF24] hover:border-[#475569] hover:bg-[#1E293B] focus-visible:outline-[#3B82F6]'
-                  : 'border-[#CBD5E1] bg-white text-[#334155] hover:border-[#94A3B8] hover:bg-[#F8FAFC] focus-visible:outline-[#1D4ED8]'
-              }`}
-            >
-              {isDark ? (
-                <Sun className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Moon className="h-4 w-4" aria-hidden="true" />
-              )}
-            </button>
-
-            <Link
-              href="/"
-              className={`inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-sm font-semibold text-white shadow-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                isDark
-                  ? 'bg-[#3B82F6] hover:bg-[#2563EB] focus-visible:outline-[#3B82F6]'
-                  : 'bg-[#1D4ED8] hover:bg-[#1E40AF] focus-visible:outline-[#1D4ED8]'
-              }`}
-            >
-              Abrir el mapa
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <PublicHeader
+        activeRoute="terminos"
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
+      />
 
       <main>
         <section
@@ -231,7 +176,7 @@ export function TermsPage() {
                     isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
                   }`}
                 >
-                  Naturaleza orientativa y limitación de responsabilidad
+                  Información orientativa y responsabilidad
                 </h2>
                 <p
                   className={`mt-3 text-sm leading-relaxed sm:text-base ${
@@ -533,75 +478,7 @@ export function TermsPage() {
         </div>
       </main>
 
-      <footer
-        className={`border-t py-10 transition-colors duration-200 ${
-          isDark
-            ? 'border-[#1F2937] bg-[#090E1A] text-[#94A3B8]'
-            : 'border-[#E2E8F0] bg-white text-[#475569]'
-        }`}
-      >
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-            <div className="inline-flex items-center gap-2.5">
-              <BrandMark className="h-7 w-7" isDark={isDark} />
-              <span
-                className={`text-sm font-bold ${
-                  isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
-                }`}
-              >
-                ¿Da para ir?
-              </span>
-            </div>
-
-            <nav
-              aria-label="Enlaces del pie de página"
-              className="-mx-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm md:mx-0"
-            >
-              <Link
-                href="/"
-                className={`inline-flex min-h-[44px] items-center px-2 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                  isDark
-                    ? 'text-[#F8FAFC] hover:text-[#60A5FA] focus-visible:outline-[#3B82F6]'
-                    : 'text-[#0F172A] hover:text-[#1D4ED8] focus-visible:outline-[#1D4ED8]'
-                }`}
-              >
-                Abrir el mapa
-              </Link>
-              <Link
-                href="/como-funciona"
-                className={`inline-flex min-h-[44px] items-center px-2 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                  isDark
-                    ? 'text-[#CBD5E1] hover:text-[#F8FAFC] focus-visible:outline-[#3B82F6]'
-                    : 'text-[#475569] hover:text-[#0F172A] focus-visible:outline-[#1D4ED8]'
-                }`}
-              >
-                ¿Cómo funciona?
-              </Link>
-              <Link
-                href="/instalar"
-                className={`inline-flex min-h-[44px] items-center px-2 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                  isDark
-                    ? 'text-[#CBD5E1] hover:text-[#F8FAFC] focus-visible:outline-[#3B82F6]'
-                    : 'text-[#475569] hover:text-[#0F172A] focus-visible:outline-[#1D4ED8]'
-                }`}
-              >
-                Instalar app
-              </Link>
-            </nav>
-          </div>
-
-          <div
-            className={`mt-6 flex flex-col items-start justify-between gap-2 border-t pt-6 text-xs sm:flex-row sm:items-center ${
-              isDark
-                ? 'border-[#1F2937] text-[#94A3B8]'
-                : 'border-[#E2E8F0] text-[#475569]'
-            }`}
-          >
-            <p>Info orientativa. Ante emergencias, llamá al 911.</p>
-            <p className="font-medium">Ley 25.326 · Datos anónimos</p>
-          </div>
-        </div>
-      </footer>
+      <PublicFooter activeRoute="terminos" isDark={isDark} />
     </div>
   );
 }

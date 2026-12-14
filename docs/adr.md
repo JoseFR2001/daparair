@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADRs) — ¿Da para ir?
 
-Registro conciso de las seis decisiones arquitectónicas clave que definen la arquitectura V2 de **¿Da para ir?** en producción. Cada registro sigue el formato **Contexto → Decisión → Alternativas descartadas → Consecuencias**.
+Registro conciso de las siete decisiones arquitectónicas clave que definen la arquitectura V2 de **¿Da para ir?** en producción. Cada registro sigue el formato **Contexto → Decisión → Alternativas descartadas → Consecuencias**.
 
 | ID | Decisión | Estado |
 |---|---|---|
@@ -10,6 +10,7 @@ Registro conciso de las seis decisiones arquitectónicas clave que definen la ar
 | [ADR-004](#adr-004-decaimiento-temporal-diferenciado-72-h--30-días) | Decaimiento temporal diferenciado (`72 h` efímeros / `30 días` contexto) | Aceptada |
 | [ADR-005](#adr-005-validación-server-authoritative-con-bloqueo-de-agua-y-soporte-rural) | Validación server-authoritative con rechazo de cuerpos de agua y soporte rural | Aceptada |
 | [ADR-006](#adr-006-anonimización-pii-en-doble-capa-ley-25326) | Anonimización PII en doble capa (`pii.ts` + Amazon Bedrock) | Aceptada |
+| [ADR-007](#adr-007-contenedor-android-apk-daparairapk-con-expo-webview-vs-reescritura-nativa) | Contenedor Android APK (`DaParaIr.apk`) con Expo WebView vs. Reescritura Nativa | Aceptada |
 
 ---
 
@@ -138,3 +139,27 @@ Implementar sanitización PII en **doble capa**:
 ### Consecuencias
 - **Positivas:** defensa en profundidad alineada con la Ley 25.326, verificada incluso cuando Bedrock no está disponible (`HeuristicZoneAnalyzer` también ejecuta `sanitizePiiText`).
 - **Compromisos:** las expresiones regulares deben mantenerse actualizadas ante nuevos formatos locales de identificación y verificarse mediante pruebas unitarias de regresión.
+
+---
+
+## ADR-007: Contenedor Android APK (`DaParaIr.apk`) con Expo WebView vs. Reescritura Nativa
+
+- **Estado:** Aceptada
+- **Archivos clave:** `mobile/app.json`, `mobile/eas.json`, `mobile/src/app/+native-intent.ts`, `mobile/src/app/index.tsx`, `src/features/install-app/InstallAppPage.tsx`
+
+### Contexto
+Aunque la PWA con `share_target` (`ADR-003`) permite recibir ubicaciones mediante **Compartir → ¿Da para ir?**, en Android la interacción más directa al recibir una burbuja de ubicación en WhatsApp consiste en tocarla para abrir el selector nativo **«Abrir con»**, el cual dispara un *intent* `ACTION_VIEW` con el esquema `geo:`. Las aplicaciones web instaladas (PWA) no pueden registrarse en Android como manejadoras del esquema `geo:`, dejando fuera ese flujo de un solo toque para repartidores y conductores.
+
+### Decisión
+Construir un **contenedor Android APK liviano (`DaParaIr.apk`, paquete `com.daparair.app`)** en el subdirectorio aislado `mobile/` usando **Expo SDK 58**, **`react-native-webview`** y **`expo-linking`**:
+1. Declarar el `intentFilter` nativo `ACTION_VIEW` (`scheme: "geo"`, categorías `BROWSABLE` y `DEFAULT`) en `mobile/app.json` e interceptar las rutas `geo:` en `mobile/src/app/+native-intent.ts`.
+2. Validar límites geográficos (`lat ∈ [-90, 90]`, `lng ∈ [-180, 180]`) y traducir las URIs hacia `https://daparair.amplify.app/?lat=...&lng=...` o `/?q=...` dentro de un `WebView` con lista blanca estricta de origen y derivación externa vía `Linking.openURL` para Google Maps, Waze, Uber, `tel:` y `mailto:`.
+3. Distribuir el artefacto **`DaParaIr.apk`** mediante **GitHub Releases** (`v1.0.0-android`) con descarga directa desde `/instalar` y `README.md`, manteniendo el código fuente completo auditable en `mobile/`.
+
+### Alternativas descartadas
+- **Reescritura nativa completa en React Native o Kotlin:** exigiría duplicar el renderizado cartográfico (Leaflet/Cobe), la teselación hexagonal (Uber H3), la validación de contratos y el mantenimiento paralelo de dos clientes, aumentando la superficie de errores y el esfuerzo de mantenimiento.
+- **Depender exclusivamente de PWA `share_target`:** impide capturar el *intent* `geo:` del menú «Abrir con» al tocar directamente una ubicación en WhatsApp sobre Android.
+
+### Consecuencias
+- **Positivas:** cero duplicación de **Leaflet**, **Uber H3** ni **AWS SDK**; actualizaciones instantáneas de la UI y del motor situacional desde AWS Amplify sin recompilar el APK; aislamiento total del workspace raíz (`pnpm check` y `pnpm build` no se ven afectados); soporte real de un toque desde WhatsApp en Android.
+- **Compromisos:** al distribuirse por descarga directa fuera de Google Play Store, Google Play Protect puede mostrar un aviso preventivo que requiere confirmar **«Instalar de todas formas»**; el contenedor depende de conectividad a `https://daparair.amplify.app` (mitigado con pantalla nativa *offline* y botón **Reintentar**).

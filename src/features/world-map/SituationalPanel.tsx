@@ -13,11 +13,11 @@ import {
   Hexagon,
   Loader2,
   Navigation,
+  Newspaper,
   ShieldCheck,
   Sparkles,
   Zap,
 } from 'lucide-react';
-import { formatRelativeAgeEs } from '@/features/risk-analysis/freshness';
 import type { AnalyzeResponse, RiskLevel } from '@/features/risk-analysis/types';
 import { useAppTheme } from '@/features/theme/useAppTheme';
 import {
@@ -31,11 +31,17 @@ import { ReportFormPanel } from './ReportFormPanel';
 
 export interface SituationalPanelProps {
   analysis: AnalyzeResponse;
+  destination?: {
+    lat: number;
+    lng: number;
+    label: string;
+  };
   showNeighbors: boolean;
   isComparingNeighbors: boolean;
   showNavMenu: boolean;
   onSetNavMenuOpen: (open: boolean) => void;
   onCompareNeighbors: () => void;
+  onOpenNews?: () => void;
   onReportSubmitted: (updated: AnalyzeResponse) => void;
 }
 
@@ -53,16 +59,19 @@ const DARK_RISK_TEXT_MAP: Record<RiskLevel, string> = {
 
 export function SituationalPanel({
   analysis,
+  destination,
   showNeighbors,
   isComparingNeighbors,
   showNavMenu,
   onSetNavMenuOpen,
   onCompareNeighbors,
+  onOpenNews,
   onReportSubmitted,
 }: SituationalPanelProps) {
   const { isDark } = useAppTheme();
   const [showReportForm, setShowReportForm] = useState(false);
   const [isMobileExpanded, setIsMobileExpanded] = useState(false);
+  const [expandedAdviceH3, setExpandedAdviceH3] = useState<string | null>(null);
   const [copiedLocation, setCopiedLocation] = useState(false);
 
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -85,6 +94,23 @@ export function SituationalPanel({
   }, [showNavMenu, onSetNavMenuOpen]);
 
   useEffect(() => {
+    if (!showReportForm) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowReportForm(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showReportForm]);
+
+  useEffect(() => {
     return () => {
       if (copyTimerRef.current) {
         clearTimeout(copyTimerRef.current);
@@ -93,10 +119,7 @@ export function SituationalPanel({
   }, []);
 
   const { record } = analysis;
-  const referenceNowMs = Date.parse(record.updatedAt);
-  const relativeTimeNowMs = Number.isFinite(referenceNowMs)
-    ? referenceNowMs
-    : undefined;
+  const isAdviceExpanded = expandedAdviceH3 === record.h3Index;
   const risk = getRiskVisualConfig(record.riskLevel);
   const sourceBadge = formatAnalysisSourceBadge(
     analysis.cacheHit,
@@ -108,13 +131,22 @@ export function SituationalPanel({
     record.city,
     record.country,
   );
-  const navLinks = buildNavigationLinks(record.lat, record.lng, locationTitle);
+  const navTarget = destination ?? {
+    lat: record.lat,
+    lng: record.lng,
+    label: locationTitle,
+  };
+  const navLinks = buildNavigationLinks(
+    navTarget.lat,
+    navTarget.lng,
+    navTarget.label,
+  );
   const activeCategories = (
     ['security', 'weather', 'infrastructure'] as const
   ).filter((key) => record.categories[key] > 0);
 
   const handleCopyLocation = async () => {
-    const text = `${record.lat.toFixed(5)}, ${record.lng.toFixed(5)} (${locationTitle})`;
+    const text = `${navTarget.lat.toFixed(5)}, ${navTarget.lng.toFixed(5)} (${navTarget.label})`;
     try {
       await navigator.clipboard?.writeText(text);
       setCopiedLocation(true);
@@ -130,13 +162,7 @@ export function SituationalPanel({
   };
 
   const handleToggleReportForm = () => {
-    setShowReportForm((current) => {
-      const next = !current;
-      if (next) {
-        setIsMobileExpanded(true);
-      }
-      return next;
-    });
+    setShowReportForm((current) => !current);
   };
 
   return (
@@ -144,16 +170,16 @@ export function SituationalPanel({
       aria-label="Resumen situacional de la zona"
       className={`pointer-events-auto w-full max-w-2xl overflow-visible rounded-2xl border backdrop-blur-md transition-colors duration-200 ${
         isDark
-          ? 'border-[#1F2937] bg-[#111827]/95 shadow-[0_16px_48px_rgba(0,0,0,0.5)]'
+          ? 'border-[#1E293B] bg-[#0F172A]/95 shadow-[0_16px_48px_rgba(0,0,0,0.5)]'
           : 'border-[#E2E8F0] bg-white/96 shadow-[0_16px_48px_rgba(15,23,42,0.12)]'
       }`}
     >
       <div
-        className={`flex flex-wrap items-center justify-between gap-2.5 border-b px-4 py-3 ${
+        className={`flex flex-nowrap items-start justify-between gap-2.5 border-b px-4 py-3 ${
           isDark ? 'border-[#1F2937]' : 'border-[#E2E8F0]'
         }`}
       >
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2.5">
             <span
               className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-bold ${
@@ -180,7 +206,7 @@ export function SituationalPanel({
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           <div className="hidden flex-wrap items-center gap-1.5 sm:flex">
             {activeCategories.length === 0 ? (
               <span
@@ -224,7 +250,7 @@ export function SituationalPanel({
             type="button"
             onClick={() => setIsMobileExpanded((prev) => !prev)}
             aria-expanded={isMobileExpanded}
-            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition sm:hidden ${
+            className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition sm:hidden ${
               isDark
                 ? 'border-[#1F2937] bg-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC]'
                 : 'border-[#E2E8F0] bg-[#F7F8FA] text-[#475569] hover:text-[#0F172A]'
@@ -253,21 +279,28 @@ export function SituationalPanel({
       <div
         className={`${
           isMobileExpanded ? 'block' : 'hidden'
-        } max-h-[42vh] space-y-3 overflow-y-auto px-4 py-3.5 sm:block sm:max-h-[40vh]`}
+        } max-h-[30vh] space-y-3 overflow-y-auto px-4 py-3.5 sm:block sm:max-h-[36vh]`}
       >
         <p
-          className={`line-clamp-3 text-sm leading-relaxed ${
+          className={`text-sm leading-relaxed ${
             isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
           }`}
         >
           {record.aiSummary}
         </p>
 
-        <div
-          className={`flex items-start gap-2.5 rounded-xl border px-3 py-2.5 ${
+        <button
+          type="button"
+          onClick={() =>
+            setExpandedAdviceH3((prev) =>
+              prev === record.h3Index ? null : record.h3Index,
+            )
+          }
+          aria-expanded={isAdviceExpanded}
+          className={`group flex w-full items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left transition ${
             isDark
-              ? 'border-[#1F2937] bg-[#0B1220]'
-              : 'border-[#E2E8F0] bg-[#F7F8FA]'
+              ? 'border-[#1F2937] bg-[#0B1220] hover:border-[#334155]'
+              : 'border-[#E2E8F0] bg-[#F7F8FA] hover:border-[#CBD5E1]'
           }`}
         >
           <ShieldCheck
@@ -276,7 +309,9 @@ export function SituationalPanel({
             }`}
           />
           <p
-            className={`text-xs leading-relaxed ${
+            className={`${
+              isAdviceExpanded ? '' : 'line-clamp-1'
+            } min-w-0 flex-1 text-xs leading-relaxed ${
               isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
             }`}
           >
@@ -289,7 +324,21 @@ export function SituationalPanel({
             </span>
             {record.preventiveAdvice}
           </p>
-        </div>
+          <span
+            aria-hidden="true"
+            className={`mt-0.5 shrink-0 transition ${
+              isDark
+                ? 'text-[#94A3B8] group-hover:text-[#F8FAFC]'
+                : 'text-[#64748B] group-hover:text-[#0F172A]'
+            }`}
+          >
+            {isAdviceExpanded ? (
+              <ChevronUp className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" />
+            )}
+          </span>
+        </button>
 
         <div className="flex flex-wrap items-center gap-1.5 sm:hidden">
           {activeCategories.length === 0 ? (
@@ -330,61 +379,35 @@ export function SituationalPanel({
           )}
         </div>
 
-        {sources.length > 0 ? (
-          <div className="flex gap-2 overflow-x-auto pb-1 sm:hidden">
-            {sources.slice(0, 4).map((source, index) => {
-              const meta = getCategoryMeta(source.category);
-              const relativeAge = formatRelativeAgeEs(
-                source.publishedAt,
-                relativeTimeNowMs,
-              );
-              return (
-                <a
-                  key={`${source.url}-${index}`}
-                  href={source.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`inline-flex max-w-[240px] shrink-0 items-start gap-2 rounded-xl border px-2.5 py-2 text-xs ${
-                    isDark
-                      ? 'border-[#1F2937] bg-[#1E293B] text-[#F8FAFC]'
-                      : 'border-[#E2E8F0] bg-white text-[#0F172A]'
-                  }`}
-                >
-                  <span
-                    className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${meta.dotClass}`}
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">
-                      {source.title}
-                    </span>
-                    <span
-                      className={`mt-0.5 block truncate text-[11px] ${
-                        isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
-                      }`}
-                    >
-                      {source.source} · {relativeAge}
-                    </span>
-                  </span>
-                  <ExternalLink
-                    aria-hidden="true"
-                    className={`mt-0.5 h-3 w-3 shrink-0 ${
-                      isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
-                    }`}
-                  />
-                </a>
-              );
-            })}
-          </div>
-        ) : null}
-
-        {showReportForm ? (
-          <ReportFormPanel
-            lat={record.lat}
-            lng={record.lng}
-            onReportSubmitted={onReportSubmitted}
-            onCancel={() => setShowReportForm(false)}
-          />
-        ) : null}
+        {sources.length > 0 && onOpenNews ? (
+          <button
+            type="button"
+            onClick={onOpenNews}
+            className={`inline-flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition lg:hidden ${
+              isDark
+                ? 'border-[#1F2937] bg-[#0B1220] text-[#60A5FA] hover:border-[#3B82F6]/50 hover:bg-[#1E293B]'
+                : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#1D4ED8] hover:border-[#1D4ED8]/40 hover:bg-[#EFF6FF]'
+            }`}
+          >
+            <span className="inline-flex items-center gap-2">
+              <Newspaper className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>
+                Ver {sources.length}{' '}
+                {sources.length === 1 ? 'noticia pública' : 'noticias públicas'}
+              </span>
+            </span>
+            <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </button>
+        ) : (
+          <p
+            className={`text-[11px] leading-relaxed ${
+              isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
+            }`}
+          >
+            Evaluación basada en clima en tiempo real y señales locales (sin
+            noticias públicas en los últimos 30 días).
+          </p>
+        )}
       </div>
 
       <div
@@ -428,6 +451,8 @@ export function SituationalPanel({
             </span>
             <button
               type="button"
+              aria-haspopup="dialog"
+              aria-expanded={showReportForm}
               onClick={handleToggleReportForm}
               className={`inline-flex items-center gap-1.5 text-xs font-medium transition ${
                 isDark
@@ -436,9 +461,7 @@ export function SituationalPanel({
               }`}
             >
               <Flag aria-hidden="true" className="h-3.5 w-3.5" />
-              <span>
-                {showReportForm ? 'Ocultar formulario' : 'Reportar incidente'}
-              </span>
+              <span>Reportar incidente</span>
             </button>
             <span
               aria-hidden="true"
@@ -480,7 +503,7 @@ export function SituationalPanel({
               type="button"
               disabled={isComparingNeighbors}
               onClick={onCompareNeighbors}
-              className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition disabled:opacity-60 sm:order-1 sm:w-auto ${
+              className={`inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-4 text-sm font-semibold transition disabled:opacity-60 sm:order-1 sm:w-auto ${
                 isDark
                   ? showNeighbors
                     ? 'border-[#334155] bg-[#1E293B] text-[#F8FAFC] hover:bg-[#334155]'
@@ -514,6 +537,31 @@ export function SituationalPanel({
           </div>
         </div>
 
+        {showReportForm && typeof document !== 'undefined'
+          ? createPortal(
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Reportar incidente en esta zona"
+                onClick={() => setShowReportForm(false)}
+                className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+              >
+                <div
+                  onClick={(event) => event.stopPropagation()}
+                  className="w-full max-w-md"
+                >
+                  <ReportFormPanel
+                    lat={record.lat}
+                    lng={record.lng}
+                    onReportSubmitted={onReportSubmitted}
+                    onCancel={() => setShowReportForm(false)}
+                  />
+                </div>
+              </div>,
+              document.body,
+            )
+          : null}
+
         {showNavMenu && typeof document !== 'undefined'
           ? createPortal(
               <div
@@ -529,7 +577,7 @@ export function SituationalPanel({
                   onClick={(event) => event.stopPropagation()}
                   className={`w-full max-w-xs rounded-2xl border p-4 ${
                     isDark
-                      ? 'border-[#1F2937] bg-[#111827] shadow-[0_24px_60px_rgba(0,0,0,0.6)]'
+                      ? 'border-[#1E293B] bg-[#0F172A]/95 shadow-[0_24px_60px_rgba(0,0,0,0.6)]'
                       : 'border-[#E2E8F0] bg-white shadow-[0_24px_60px_rgba(15,23,42,0.28)]'
                   }`}
                 >
@@ -547,7 +595,7 @@ export function SituationalPanel({
                           isDark ? 'text-[#94A3B8]' : 'text-[#64748B]'
                         }`}
                       >
-                        {locationTitle}
+                        {navTarget.label}
                       </p>
                     </div>
                     <button
@@ -598,24 +646,6 @@ export function SituationalPanel({
                       <ExternalLink
                         className={`h-4 w-4 ${
                           isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
-                        }`}
-                      />
-                    </a>
-                    <a
-                      href={navLinks.waze}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => onSetNavMenuOpen(false)}
-                      className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-semibold transition ${
-                        isDark
-                          ? 'border-[#1F2937] bg-[#0B1220] text-[#F8FAFC] hover:border-[#0D9488]/50 hover:bg-[#1E293B]'
-                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#0D9488]/40 hover:bg-[#ECFDF5]'
-                      }`}
-                    >
-                      <span>Waze</span>
-                      <ExternalLink
-                        className={`h-4 w-4 ${
-                          isDark ? 'text-[#2DD4BF]' : 'text-[#0D9488]'
                         }`}
                       />
                     </a>

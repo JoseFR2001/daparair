@@ -7,12 +7,12 @@ import {
   extractShareTargetRequest,
   formatAnalysisSourceBadge,
   formatCoordinates,
-  formatLatencyPill,
   formatLocationTitle,
   getCategoryMeta,
   getRiskVisualConfig,
   isValidBoundary,
 } from './mapHelpers';
+import { projectCanvasPointToLatLng } from './GlobeCanvas';
 
 describe('world-map helpers', () => {
   describe('DEMO_PRESETS', () => {
@@ -80,29 +80,6 @@ describe('world-map helpers', () => {
 
     it('formats northern and eastern coordinates with N and E hemispheres', () => {
       expect(formatCoordinates(40.4168, 3.7038)).toBe('40.4168° N, 3.7038° E');
-    });
-  });
-
-  describe('formatLatencyPill', () => {
-    it('returns DynamoDB pill when served from cache under 100ms', () => {
-      const pill = formatLatencyPill(true, 42);
-      expect(pill.isCached).toBe(true);
-      expect(pill.label).toBe('DynamoDB <100ms');
-      expect(pill.detail).toContain('42 ms');
-    });
-
-    it('returns Bedrock IA pill in seconds when uncached latency >= 1000ms', () => {
-      const pill = formatLatencyPill(false, 1450);
-      expect(pill.isCached).toBe(false);
-      expect(pill.label).toBe('Bedrock IA');
-      expect(pill.detail).toBe('1.5 s');
-    });
-
-    it('returns Bedrock IA pill in milliseconds when uncached latency < 1000ms', () => {
-      const pill = formatLatencyPill(false, 680);
-      expect(pill.isCached).toBe(false);
-      expect(pill.label).toBe('Bedrock IA');
-      expect(pill.detail).toBe('680 ms');
     });
   });
 
@@ -192,7 +169,7 @@ describe('world-map helpers', () => {
   });
 
   describe('buildNavigationLinks', () => {
-    it('builds Google Maps, Uber, and Waze deep links with encoded label', () => {
+    it('builds Google Maps and Uber deep links with encoded label', () => {
       const links = buildNavigationLinks(
         -26.1849,
         -58.1731,
@@ -204,9 +181,6 @@ describe('world-map helpers', () => {
       );
       expect(links.uber).toBe(
         'https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[latitude]=-26.1849&dropoff[longitude]=-58.1731&dropoff[nickname]=Centro%2C%20Formosa%2C%20Argentina',
-      );
-      expect(links.waze).toBe(
-        'https://waze.com/ul?ll=-26.1849,-58.1731&navigate=yes',
       );
     });
   });
@@ -262,6 +236,28 @@ describe('world-map helpers', () => {
 
     it('clamps sub-millisecond latencies to at least 1 ms', () => {
       expect(formatAnalysisSourceBadge(true, 0).label).toBe('Índice H3 · 1 ms');
+    });
+  });
+
+  describe('projectCanvasPointToLatLng (Cobe 3D inverse)', () => {
+    const rect = { left: 0, top: 0, width: 400, height: 400 };
+
+    it('projects center of globe at phi=5.65, theta=-0.25 to central South America', () => {
+      const coords = projectCanvasPointToLatLng(200, 200, rect, 5.65, -0.25);
+      expect(coords).not.toBeNull();
+      expect(coords?.lat).toBeCloseTo(-14.32, 1);
+      expect(coords?.lng).toBeCloseTo(-53.72, 1);
+    });
+
+    it('projects center of globe at phi=4.35, theta=0.20 to Northern/Central Africa', () => {
+      const coords = projectCanvasPointToLatLng(200, 200, rect, 4.35, 0.2);
+      expect(coords).not.toBeNull();
+      expect(coords?.lat).toBeCloseTo(11.46, 1);
+      expect(coords?.lng).toBeCloseTo(20.76, 1);
+    });
+
+    it('returns null outside the sphere limb', () => {
+      expect(projectCanvasPointToLatLng(5, 5, rect, 5.65, -0.25)).toBeNull();
     });
   });
 });

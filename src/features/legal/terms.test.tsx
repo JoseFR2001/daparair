@@ -37,8 +37,25 @@ describe('TermsPage', () => {
       });
       expect(headerBrandLink.getAttribute('href')).toBe('/');
       expect(headerMapLink.getAttribute('href')).toBe('/');
-      expect(headerBrandLink.className).toContain('min-h-[44px]');
-      expect(headerMapLink.className).toContain('min-h-[44px]');
+      expect(headerBrandLink.className).toContain('h-10');
+      expect(headerMapLink.className).toContain('h-10');
+      expect(
+        within(header)
+          .getByRole('link', { name: /términos/i })
+          .getAttribute('aria-current'),
+      ).toBe('page');
+
+      const menuButton = within(header).getByRole('button', {
+        name: /abrir menú/i,
+      });
+      expect(menuButton.getAttribute('aria-expanded')).toBe('false');
+      fireEvent.click(menuButton);
+      expect(menuButton.getAttribute('aria-expanded')).toBe('true');
+      expect(
+        within(header).getByRole('navigation', { name: /menú móvil/i }),
+      ).toBeTruthy();
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(menuButton.getAttribute('aria-expanded')).toBe('false');
 
       const mainMapLink = within(main).getByRole('link', {
         name: /abrir el mapa/i,
@@ -51,6 +68,9 @@ describe('TermsPage', () => {
       expect(mainMapLink.className).toContain('min-h-[44px]');
       expect(mainHowItWorksLink.className).toContain('min-h-[44px]');
 
+      const footerBrandLink = within(footer).getByRole('link', {
+        name: /¿da para ir\?/i,
+      });
       const footerMapLink = within(footer).getByRole('link', {
         name: /abrir el mapa/i,
       });
@@ -60,12 +80,20 @@ describe('TermsPage', () => {
       const footerInstallLink = within(footer).getByRole('link', {
         name: /instalar app/i,
       });
+      const footerTermsLink = within(footer).getByRole('link', {
+        name: /términos y privacidad/i,
+      });
+      expect(footerBrandLink.getAttribute('href')).toBe('/');
       expect(footerMapLink.getAttribute('href')).toBe('/');
       expect(footerHowItWorksLink.getAttribute('href')).toBe('/como-funciona');
       expect(footerInstallLink.getAttribute('href')).toBe('/instalar');
+      expect(footerTermsLink.getAttribute('href')).toBe('/terminos');
+      expect(footerTermsLink.getAttribute('aria-current')).toBe('page');
       expect(footerMapLink.className).toContain('min-h-[44px]');
       expect(footerHowItWorksLink.className).toContain('min-h-[44px]');
       expect(footerInstallLink.className).toContain('min-h-[44px]');
+      expect(footerTermsLink.className).toContain('min-h-[44px]');
+      expect(within(footer).getByText(/android apk & iphone/i)).toBeTruthy();
     });
   });
 
@@ -83,7 +111,7 @@ describe('TermsPage', () => {
       expect(
         screen.getByRole('heading', {
           level: 2,
-          name: /naturaleza orientativa y limitación de responsabilidad/i,
+          name: /información orientativa y responsabilidad/i,
         }),
       ).toBeTruthy();
       expect(
@@ -114,10 +142,10 @@ describe('TermsPage', () => {
 
       expect(within(main).getByText(/open-meteo/i)).toBeTruthy();
       expect(
-        within(main).getByText(/ventana máxima de 30 días/i),
+        within(main).getByText(/últimos 30 días/i),
       ).toBeTruthy();
       expect(
-        within(main).getByText(/caducan automáticamente a las 72 horas/i),
+        within(main).getByText(/vencen automáticamente a las 72 horas/i),
       ).toBeTruthy();
       expect(within(main).getByText(/índice hexagonal h3/i)).toBeTruthy();
 
@@ -127,7 +155,9 @@ describe('TermsPage', () => {
       expect(
         within(main).getByText(/sin rastreo gps persistente/i),
       ).toBeTruthy();
-      expect(within(main).getByText(/amazon dynamodb/i)).toBeTruthy();
+      expect(
+        within(main).getByText(/eliminamos automáticamente nombres propios, patentes, dni/i),
+      ).toBeTruthy();
       expect(
         within(main).getByText(/ley 25\.326 de protección de datos personales/i),
       ).toBeTruthy();
